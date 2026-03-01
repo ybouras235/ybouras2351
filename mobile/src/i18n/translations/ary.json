@@ -1,0 +1,117 @@
+{
+  "common": {
+    "loading": "كيحمّل...",
+    "error": "وقع شي مشكيل",
+    "retry": "عاود",
+    "cancel": "لا",
+    "confirm": "واخا",
+    "save": "سجّل",
+    "back": "ارجع",
+    "next": "لي جاي",
+    "close": "سد",
+    "yes": "آه",
+    "no": "لا",
+    "edit": "بدّل",
+    "delete": "حيّد",
+    "search": "قلّب",
+    "filter": "صافي",
+    "today": "اليوم",
+    "or": "ولا"
+  },
+  "auth": {
+    "login": {
+      "title": "دخل للحساب",
+      "subtitle": "دخل لفضاء الصحة ديالك",
+      "phone_label": "النومرو ديالك",
+      "phone_placeholder": "+212 6XX XXX XXX",
+      "password_label": "كلمة السر",
+      "forgot_password": "نسيتي كلمة السر؟",
+      "submit": "دخل",
+      "no_account": "ماعندكش حساب؟",
+      "register_link": "دير حساب بلاش"
+    },
+    "register": {
+      "title": "دير حساب",
+      "subtitle": "نضام لطبيب ما",
+      "first_name": "الاسم الأول",
+      "last_name": "الاسم الأخير",
+      "phone_label": "النومرو ديالك",
+      "role_patient": "أنا مريض",
+      "role_doctor": "أنا طبيب",
+      "submit": "دير الحساب"
+    },
+    "otp": {
+      "title": "تحقّق",
+      "description": "بعثنا كود من 6 أرقام لـ {{phone}}",
+      "submit": "تحقّق",
+      "resend": "عاود بعث الكود",
+      "resend_in": "عاود بعث بعد {{seconds}} ثانية"
+    },
+    "errors": {
+      "invalid_credentials": "النومرو ولا كلمة السر ماشي صحيحة",
+      "phone_not_verified": "خصّك تتحقق من النومرو ديالك"
+    }
+  },
+  "nav": {
+    "home": "الديار",
+    "consultations": "الشاور",
+    "medications": "الدوا",
+    "profile": "حسابي"
+  },
+  "home": {
+    "welcome": "مرحبا، {{name}}",
+    "upcoming_appointments": "المواعيد الجاية",
+    "todays_medications": "دواء اليوم",
+    "no_appointments": "ماكاينش مواعيد",
+    "book_now": "دير موعد"
+  },
+  "consultation": {
+    "title": "الشاور",
+    "book": "دير موعد",
+    "upcoming": "الجاية",
+    "history": "التاريخ",
+    "search_doctors": "قلّب على طبيب",
+    "status": {
+      "pending": "كايتسنى",
+      "confirmed": "مأكّد",
+      "in_progress": "كادير",
+      "completed": "خلص",
+      "cancelled": "ملغى"
+    },
+    "call": {
+      "connecting": "كيتوصّل...",
+      "end_call": "سدّ التلفون",
+      "mute": "سكّت الميكرو",
+      "camera_off": "طفي الكاميرا"
+    }
+  },
+  "medication": {
+    "title": "دواويك",
+    "add": "زيد دواء",
+    "taken": "شربتيه",
+    "skip": "خلّيه",
+    "snooze": "فكّرني بعد 15 دقيقة",
+    "adherence": "الالتزام: {{percent}}%",
+    "no_reminders_today": "ماكاينش دواء اليوم"
+  },
+  "profile": {
+    "title": "حسابي",
+    "logout": "خروج"
+  },
+  "onboarding": {
+    "slide1": {
+      "title": "مرحبا بيك في طبيب ما",
+      "description": "الصحة ديالك هي المهمة. شاور الطبيب من الدار."
+    },
+    "slide2": {
+      "title": "شاور بالفيديو",
+      "description": "شاور أحسن أطباء بالفيديو بكليك."
+    },
+    "slide3": {
+      "title": "تفاكر الدوا",
+      "description": "ما تنسيش الدواء مع التفاكر ديال طبيب ما."
+    },
+    "get_started": "ابدا",
+    "skip": "تخطا"
+  }
+}
