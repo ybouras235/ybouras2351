@@ -1,0 +1,183 @@
+{
+  "common": {
+    "loading": "Chargement...",
+    "error": "Une erreur s'est produite",
+    "retry": "Réessayer",
+    "cancel": "Annuler",
+    "confirm": "Confirmer",
+    "save": "Enregistrer",
+    "back": "Retour",
+    "next": "Suivant",
+    "close": "Fermer",
+    "yes": "Oui",
+    "no": "Non",
+    "edit": "Modifier",
+    "delete": "Supprimer",
+    "search": "Rechercher",
+    "filter": "Filtrer",
+    "today": "Aujourd'hui",
+    "or": "ou"
+  },
+  "auth": {
+    "login": {
+      "title": "Connexion",
+      "subtitle": "Accédez à votre espace santé",
+      "phone_label": "Numéro de téléphone",
+      "phone_placeholder": "+212 6XX XXX XXX",
+      "password_label": "Mot de passe",
+      "password_placeholder": "Votre mot de passe",
+      "forgot_password": "Mot de passe oublié?",
+      "submit": "Se connecter",
+      "no_account": "Pas encore de compte?",
+      "register_link": "S'inscrire gratuitement"
+    },
+    "register": {
+      "title": "Créer un compte",
+      "subtitle": "Rejoignez TabibMa",
+      "first_name": "Prénom",
+      "last_name": "Nom",
+      "phone_label": "Numéro de téléphone",
+      "email_label": "Email (optionnel)",
+      "password_label": "Mot de passe",
+      "password_hint": "Min. 8 caractères, une majuscule, un chiffre",
+      "role_patient": "Je suis patient",
+      "role_doctor": "Je suis médecin",
+      "submit": "Créer mon compte",
+      "have_account": "Déjà un compte?",
+      "login_link": "Se connecter"
+    },
+    "otp": {
+      "title": "Vérification",
+      "description": "Un code à 6 chiffres a été envoyé au {{phone}}",
+      "code_label": "Code de vérification",
+      "submit": "Vérifier",
+      "resend": "Renvoyer le code",
+      "resend_in": "Renvoyer dans {{seconds}}s"
+    },
+    "forgot_password": {
+      "title": "Mot de passe oublié",
+      "description": "Entrez votre numéro de téléphone pour recevoir un code de réinitialisation",
+      "submit": "Envoyer le code"
+    },
+    "errors": {
+      "invalid_credentials": "Numéro ou mot de passe incorrect",
+      "phone_not_verified": "Veuillez vérifier votre numéro de téléphone",
+      "account_deactivated": "Votre compte a été désactivé"
+    }
+  },
+  "nav": {
+    "home": "Accueil",
+    "consultations": "Consultations",
+    "medications": "Médicaments",
+    "profile": "Profil"
+  },
+  "home": {
+    "welcome": "Bonjour, {{name}}",
+    "upcoming_appointments": "Prochains rendez-vous",
+    "todays_medications": "Médicaments du jour",
+    "no_appointments": "Aucun rendez-vous à venir",
+    "no_medications": "Aucun médicament pour aujourd'hui",
+    "book_now": "Prendre un rendez-vous"
+  },
+  "consultation": {
+    "title": "Consultations",
+    "book": "Prendre rendez-vous",
+    "upcoming": "À venir",
+    "history": "Historique",
+    "search_doctors": "Rechercher un médecin",
+    "filter_specialty": "Spécialité",
+    "filter_city": "Ville",
+    "filter_language": "Langue",
+    "doctor_fee": "{{fee}} MAD",
+    "doctor_rating": "{{rating}}/5 ({{count}} avis)",
+    "available_slots": "Créneaux disponibles",
+    "book_slot": "Réserver ce créneau",
+    "chief_complaint": "Motif de consultation",
+    "status": {
+      "pending": "En attente",
+      "confirmed": "Confirmé",
+      "in_progress": "En cours",
+      "completed": "Terminé",
+      "cancelled": "Annulé",
+      "no_show": "Absent"
+    },
+    "call": {
+      "connecting": "Connexion en cours...",
+      "connected": "Connecté",
+      "end_call": "Terminer l'appel",
+      "mute": "Couper le micro",
+      "unmute": "Activer le micro",
+      "camera_off": "Éteindre la caméra",
+      "camera_on": "Allumer la caméra",
+      "flip_camera": "Retourner la caméra",
+      "connection_lost": "Connexion perdue. Reconnexion..."
+    },
+    "prescription": {
+      "title": "Ordonnance",
+      "no_prescription": "Pas d'ordonnance pour cette consultation"
+    },
+    "review": {
+      "title": "Évaluer la consultation",
+      "rating_label": "Note",
+      "comment_label": "Commentaire (optionnel)",
+      "submit": "Soumettre l'évaluation"
+    }
+  },
+  "medication": {
+    "title": "Mes médicaments",
+    "add": "Ajouter un médicament",
+    "name_fr": "Nom du médicament",
+    "dosage": "Dosage",
+    "unit": "Unité",
+    "start_date": "Date de début",
+    "end_date": "Date de fin (optionnel)",
+    "notes": "Notes",
+    "reminders": "Rappels",
+    "add_reminder": "Ajouter un rappel",
+    "reminder_time": "Heure du rappel",
+    "days_of_week": "Jours de la semaine",
+    "taken": "Pris",
+    "skip": "Ignorer",
+    "snooze": "Rappeler dans 15 min",
+    "adherence": "Observance: {{percent}}%",
+    "stock": "Stock: {{count}} restants",
+    "stock_low": "Stock faible",
+    "active": "Actif",
+    "inactive": "Terminé",
+    "today_reminders": "Rappels d'aujourd'hui",
+    "no_reminders_today": "Aucun rappel pour aujourd'hui",
+    "stats": {
+      "title": "Statistiques d'observance",
+      "total_scheduled": "Prises programmées",
+      "total_taken": "Prises effectuées",
+      "adherence_rate": "Taux d'observance",
+      "period": "{{days}} derniers jours"
+    }
+  },
+  "profile": {
+    "title": "Mon profil",
+    "edit": "Modifier le profil",
+    "language": "Langue",
+    "security": "Sécurité",
+    "two_fa": "Authentification à deux facteurs",
+    "change_password": "Changer le mot de passe",
+    "logout": "Se déconnecter",
+    "logout_confirm": "Êtes-vous sûr de vouloir vous déconnecter?"
+  },
+  "onboarding": {
+    "slide1": {
+      "title": "Bienvenue sur TabibMa",
+      "description": "Votre santé entre de bonnes mains. Consultez un médecin depuis chez vous."
+    },
+    "slide2": {
+      "title": "Téléconsultation vidéo",
+      "description": "Consultez les meilleurs spécialistes par vidéo en quelques clics."
+    },
+    "slide3": {
+      "title": "Rappels de médicaments",
+      "description": "Ne ratez plus jamais une prise de médicament grâce à nos rappels intelligents."
+    },
+    "get_started": "Commencer",
+    "skip": "Passer"
+  }
+}

@@ -1,0 +1,136 @@
+version: "3.9"
+
+services:
+  # ─── PostgreSQL ────────────────────────────────────────────────
+  postgres:
+    image: postgres:16-alpine
+    container_name: tabibma_postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-tabibma}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-tabibma_dev}
+      POSTGRES_DB: ${POSTGRES_DB:-tabibma_db}
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-tabibma} -d ${POSTGRES_DB:-tabibma_db}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    networks:
+      - tabibma_net
+
+  # ─── MongoDB ───────────────────────────────────────────────────
+  mongo:
+    image: mongo:7-jammy
+    container_name: tabibma_mongo
+    restart: unless-stopped
+    environment:
+      MONGO_INITDB_DATABASE: ${MONGO_INITDB_DATABASE:-tabibma_logs}
+    ports:
+      - "27017:27017"
+    volumes:
+      - mongo_data:/data/db
+    healthcheck:
+      test: ["CMD", "mongosh", "--eval", "db.adminCommand('ping')"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+    networks:
+      - tabibma_net
+
+  # ─── Redis ─────────────────────────────────────────────────────
+  redis:
+    image: redis:7-alpine
+    container_name: tabibma_redis
+    restart: unless-stopped
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis_data:/data
+    command: >
+      redis-server
+      --appendonly yes
+      --maxmemory 256mb
+      --maxmemory-policy allkeys-lru
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+    networks:
+      - tabibma_net
+
+  # ─── MinIO (S3-compatible file storage) ───────────────────────
+  minio:
+    image: minio/minio:latest
+    container_name: tabibma_minio
+    restart: unless-stopped
+    environment:
+      MINIO_ROOT_USER: ${MINIO_ACCESS_KEY:-minioadmin}
+      MINIO_ROOT_PASSWORD: ${MINIO_SECRET_KEY:-minioadmin}
+    ports:
+      - "9000:9000"
+      - "9001:9001"
+    volumes:
+      - minio_data:/data
+    command: server /data --console-address ":9001"
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:9000/minio/health/live"]
+      interval: 30s
+      timeout: 20s
+      retries: 3
+    networks:
+      - tabibma_net
+
+  # ─── Backend API ───────────────────────────────────────────────
+  api:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+      target: development
+    container_name: tabibma_api
+    restart: unless-stopped
+    ports:
+      - "8000:8000"
+    environment:
+      DATABASE_URL: "postgresql+asyncpg://${POSTGRES_USER:-tabibma}:${POSTGRES_PASSWORD:-tabibma_dev}@postgres:5432/${POSTGRES_DB:-tabibma_db}"
+      MONGODB_URL: "mongodb://mongo:27017/${MONGO_INITDB_DATABASE:-tabibma_logs}"
+      REDIS_URL: "redis://redis:6379/0"
+      SECRET_KEY: "${SECRET_KEY:-dev_secret_key_change_in_production_min32}"
+      ENCRYPTION_KEY: "${ENCRYPTION_KEY:-}"
+      ENVIRONMENT: "${ENVIRONMENT:-development}"
+      CORS_ORIGINS: "http://localhost:19006,http://localhost:3000,http://localhost:8081"
+      TWILIO_ACCOUNT_SID: "${TWILIO_ACCOUNT_SID:-}"
+      TWILIO_AUTH_TOKEN: "${TWILIO_AUTH_TOKEN:-}"
+      TWILIO_FROM_NUMBER: "${TWILIO_FROM_NUMBER:-}"
+      FCM_SERVER_KEY: "${FCM_SERVER_KEY:-}"
+      MINIO_ENDPOINT: "minio:9000"
+      MINIO_ACCESS_KEY: "${MINIO_ACCESS_KEY:-minioadmin}"
+      MINIO_SECRET_KEY: "${MINIO_SECRET_KEY:-minioadmin}"
+      MINIO_BUCKET_NAME: "${MINIO_BUCKET_NAME:-tabibma-medical-files}"
+      MINIO_SECURE: "false"
+    volumes:
+      - ./backend:/app
+    depends_on:
+      postgres:
+        condition: service_healthy
+      mongo:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    command: uvicorn app.main:app --host 0.0.0.0 --port 8000 --reload --log-level info
+    networks:
+      - tabibma_net
+
+volumes:
+  postgres_data:
+  mongo_data:
+  redis_data:
+  minio_data:
+
+networks:
+  tabibma_net:
+    driver: bridge

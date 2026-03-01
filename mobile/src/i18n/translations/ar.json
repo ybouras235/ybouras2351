@@ -1,0 +1,117 @@
+{
+  "common": {
+    "loading": "جار التحميل...",
+    "error": "حدث خطأ ما",
+    "retry": "إعادة المحاولة",
+    "cancel": "إلغاء",
+    "confirm": "تأكيد",
+    "save": "حفظ",
+    "back": "رجوع",
+    "next": "التالي",
+    "close": "إغلاق",
+    "yes": "نعم",
+    "no": "لا",
+    "edit": "تعديل",
+    "delete": "حذف",
+    "search": "بحث",
+    "filter": "تصفية",
+    "today": "اليوم",
+    "or": "أو"
+  },
+  "auth": {
+    "login": {
+      "title": "تسجيل الدخول",
+      "subtitle": "ادخل إلى مساحتك الصحية",
+      "phone_label": "رقم الهاتف",
+      "phone_placeholder": "+212 6XX XXX XXX",
+      "password_label": "كلمة المرور",
+      "forgot_password": "نسيت كلمة المرور؟",
+      "submit": "دخول",
+      "no_account": "لا تملك حساباً؟",
+      "register_link": "إنشاء حساب مجاني"
+    },
+    "register": {
+      "title": "إنشاء حساب",
+      "subtitle": "انضم إلى طبيب ما",
+      "first_name": "الاسم الأول",
+      "last_name": "اسم العائلة",
+      "phone_label": "رقم الهاتف",
+      "role_patient": "أنا مريض",
+      "role_doctor": "أنا طبيب",
+      "submit": "إنشاء حسابي"
+    },
+    "otp": {
+      "title": "التحقق",
+      "description": "تم إرسال رمز مكون من 6 أرقام إلى {{phone}}",
+      "submit": "تحقق",
+      "resend": "إعادة إرسال الرمز",
+      "resend_in": "إعادة الإرسال بعد {{seconds}} ثانية"
+    },
+    "errors": {
+      "invalid_credentials": "رقم الهاتف أو كلمة المرور غير صحيحة",
+      "phone_not_verified": "يرجى التحقق من رقم هاتفك"
+    }
+  },
+  "nav": {
+    "home": "الرئيسية",
+    "consultations": "الاستشارات",
+    "medications": "الأدوية",
+    "profile": "الملف الشخصي"
+  },
+  "home": {
+    "welcome": "مرحباً، {{name}}",
+    "upcoming_appointments": "المواعيد القادمة",
+    "todays_medications": "أدوية اليوم",
+    "no_appointments": "لا توجد مواعيد قادمة",
+    "book_now": "حجز موعد"
+  },
+  "consultation": {
+    "title": "الاستشارات",
+    "book": "حجز موعد",
+    "upcoming": "القادمة",
+    "history": "التاريخ",
+    "search_doctors": "البحث عن طبيب",
+    "status": {
+      "pending": "في الانتظار",
+      "confirmed": "مؤكد",
+      "in_progress": "جارٍ",
+      "completed": "مكتمل",
+      "cancelled": "ملغى"
+    },
+    "call": {
+      "connecting": "جار الاتصال...",
+      "end_call": "إنهاء المكالمة",
+      "mute": "كتم الميكروفون",
+      "camera_off": "إيقاف الكاميرا"
+    }
+  },
+  "medication": {
+    "title": "أدويتي",
+    "add": "إضافة دواء",
+    "taken": "تم الأخذ",
+    "skip": "تخطي",
+    "snooze": "تذكير بعد 15 دقيقة",
+    "adherence": "الالتزام: {{percent}}%",
+    "no_reminders_today": "لا تذكيرات لليوم"
+  },
+  "profile": {
+    "title": "ملفي الشخصي",
+    "logout": "تسجيل الخروج"
+  },
+  "onboarding": {
+    "slide1": {
+      "title": "مرحباً بك في طبيب ما",
+      "description": "صحتك في أيدٍ أمينة. استشر طبيباً من منزلك."
+    },
+    "slide2": {
+      "title": "استشارة طبية بالفيديو",
+      "description": "استشر أفضل الأطباء المتخصصين عبر الفيديو."
+    },
+    "slide3": {
+      "title": "تذكيرات الأدوية",
+      "description": "لا تفوّت جرعة دواء مع تذكيراتنا الذكية."
+    },
+    "get_started": "ابدأ الآن",
+    "skip": "تخطي"
+  }
+}
