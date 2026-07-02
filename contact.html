@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Contact - Landixo | Demander un devis</title>
+  <meta name="description" content="Contactez Landixo pour discuter de votre projet digital. Demandez un devis gratuit et sans engagement. Réponse sous 24h.">
+  <meta property="og:title" content="Contact - Landixo">
+  <meta property="og:description" content="Contactez-nous pour discuter de votre projet digital.">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="fr_FR">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+  <header class="header scrolled">
+    <div class="container">
+      <a href="index.html" class="logo">Landi<span>xo</span></a>
+      <nav class="nav-links">
+        <a href="index.html">Accueil</a>
+        <a href="a-propos.html">À propos</a>
+        <a href="services.html">Services</a>
+        <a href="realisations.html">Réalisations</a>
+        <a href="temoignages.html">Témoignages</a>
+        <a href="blog.html">Blog</a>
+        <a href="contact.html" class="active">Contact</a>
+        <a href="contact.html" class="nav-cta">Demander un devis</a>
+      </nav>
+      <button class="hamburger" aria-label="Menu"><span></span><span></span><span></span></button>
+    </div>
+  </header>
+  <div class="nav-overlay"></div>
+
+  <section class="page-hero">
+    <div class="container">
+      <h1>Contactez-nous</h1>
+      <p>Une question, un projet ? N'hésitez pas à nous contacter. Nous vous répondons sous 24h.</p>
+      <div class="breadcrumb">
+        <a href="index.html">Accueil</a> <span>/</span> <span>Contact</span>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="container">
+      <div class="contact-grid">
+        <div>
+          <div class="contact-form fade-in">
+            <h2 style="margin-bottom:0.5rem;">Envoyez-nous un message</h2>
+            <p style="margin-bottom:2rem;">Remplissez le formulaire ci-dessous et nous vous recontacterons rapidement.</p>
+
+            <form id="contactForm">
+              <div class="form-row">
+                <div class="form-group" data-required>
+                  <label>Nom <span class="required">*</span></label>
+                  <input type="text" placeholder="Votre nom">
+                  <div class="form-error">Ce champ est requis.</div>
+                </div>
+                <div class="form-group" data-required>
+                  <label>Prénom <span class="required">*</span></label>
+                  <input type="text" placeholder="Votre prénom">
+                  <div class="form-error">Ce champ est requis.</div>
+                </div>
+              </div>
+              <div class="form-row">
+                <div class="form-group" data-required>
+                  <label>Email <span class="required">*</span></label>
+                  <input type="email" placeholder="votre@email.com">
+                  <div class="form-error">Veuillez entrer un email valide.</div>
+                </div>
+                <div class="form-group">
+                  <label>Téléphone</label>
+                  <input type="tel" placeholder="06 12 34 56 78">
+                </div>
+              </div>
+              <div class="form-group">
+                <label>Entreprise</label>
+                <input type="text" placeholder="Nom de votre entreprise">
+              </div>
+              <div class="form-group" data-required>
+                <label>Sujet <span class="required">*</span></label>
+                <select>
+                  <option value="">Sélectionnez un sujet</option>
+                  <option>Demande de devis</option>
+                  <option>Développement Web</option>
+                  <option>SEO & Référencement</option>
+                  <option>Design UX/UI</option>
+                  <option>Stratégie Digitale</option>
+                  <option>Marketing Digital</option>
+                  <option>Autre</option>
+                </select>
+                <div class="form-error">Veuillez sélectionner un sujet.</div>
+              </div>
+              <div class="form-group" data-required>
+                <label>Message <span class="required">*</span></label>
+                <textarea placeholder="Décrivez votre projet ou votre demande..." rows="5"></textarea>
+                <div class="form-error">Ce champ est requis.</div>
+              </div>
+              <div class="form-group">
+                <div class="checkbox-group">
+                  <input type="checkbox" id="rgpdConsent">
+                  <label for="rgpdConsent">J'accepte que mes données soient traitées conformément à la <a href="politique-confidentialite.html" style="color:var(--primary);text-decoration:underline;">politique de confidentialité</a> de Landixo. <span class="required">*</span></label>
+                </div>
+                <div class="form-error">Vous devez accepter la politique de confidentialité.</div>
+              </div>
+              <button type="submit" class="btn btn-accent btn-lg" style="width:100%;justify-content:center;">Envoyer le message →</button>
+            </form>
+
+            <div class="form-success">
+              ✓ Merci pour votre message ! Nous vous recontacterons dans les plus brefs délais.
+            </div>
+          </div>
+        </div>
+
+        <div class="contact-sidebar fade-in">
+          <div class="contact-info-card">
+            <h3>Nos coordonnées</h3>
+            <div class="contact-info-item">
+              <div class="contact-info-icon">📍</div>
+              <div>
+                <h4>Adresse</h4>
+                <p>12 Rue de l'Innovation<br>75008 Paris, France</p>
+              </div>
+            </div>
+            <div class="contact-info-item">
+              <div class="contact-info-icon">📞</div>
+              <div>
+                <h4>Téléphone</h4>
+                <p><a href="tel:+33123456789">01 23 45 67 89</a></p>
+              </div>
+            </div>
+            <div class="contact-info-item">
+              <div class="contact-info-icon">✉️</div>
+              <div>
+                <h4>Email</h4>
+                <p><a href="mailto:contact@landixo.fr">contact@landixo.fr</a></p>
+              </div>
+            </div>
+            <div class="contact-info-item">
+              <div class="contact-info-icon">🕐</div>
+              <div>
+                <h4>Horaires</h4>
+                <p>Lun - Ven : 9h00 - 18h00</p>
+              </div>
+            </div>
+            <div class="social-links">
+              <a href="#" class="social-link" aria-label="LinkedIn">in</a>
+              <a href="#" class="social-link" aria-label="Twitter">𝕏</a>
+              <a href="#" class="social-link" aria-label="Facebook">f</a>
+              <a href="#" class="social-link" aria-label="Instagram">◻</a>
+            </div>
+          </div>
+
+          <div class="map-placeholder">
+            📍 Carte interactive
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- FAQ -->
+  <section class="bg-gray">
+    <div class="container">
+      <div class="section-header fade-in">
+        <span class="badge">FAQ</span>
+        <h2>Questions fréquentes</h2>
+      </div>
+      <div class="faq-list fade-in">
+        <div class="faq-item">
+          <button class="faq-question">Quel est le délai moyen pour un projet web ? <span class="icon">+</span></button>
+          <div class="faq-answer">
+            <p>Le délai dépend de la complexité du projet. Un site vitrine prend généralement 4 à 6 semaines, tandis qu'un projet e-commerce ou une application web peut nécessiter 8 à 12 semaines. Nous définissons ensemble un planning précis lors de la phase de cadrage.</p>
+          </div>
+        </div>
+        <div class="faq-item">
+          <button class="faq-question">Quel budget prévoir pour un site web ? <span class="icon">+</span></button>
+          <div class="faq-answer">
+            <p>Le budget varie selon vos besoins : un site vitrine démarre à partir de 3 000€, un site e-commerce à partir de 5 000€. Nous établissons un devis détaillé et transparent après avoir compris vos objectifs et vos contraintes.</p>
+          </div>
+        </div>
+        <div class="faq-item">
+          <button class="faq-question">Proposez-vous un service de maintenance ? <span class="icon">+</span></button>
+          <div class="faq-answer">
+            <p>Oui, nous proposons des contrats de maintenance mensuelle incluant les mises à jour de sécurité, les sauvegardes, le monitoring et un support technique réactif. Plusieurs formules sont disponibles selon vos besoins.</p>
+          </div>
+        </div>
+        <div class="faq-item">
+          <button class="faq-question">Comment se déroule un projet type ? <span class="icon">+</span></button>
+          <div class="faq-answer">
+            <p>Notre processus suit 4 étapes : découverte et cadrage, conception (maquettes et prototypes), développement et intégration, puis mise en ligne et suivi. Vous êtes impliqué à chaque étape avec des points d'avancement réguliers.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <footer class="footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div class="footer-brand">
+          <a href="index.html" class="logo">Landi<span>xo</span></a>
+          <p>Agence digitale spécialisée dans la conception de sites web performants et la stratégie digitale.</p>
+          <div class="footer-social">
+            <a href="#" aria-label="LinkedIn">in</a>
+            <a href="#" aria-label="Twitter">𝕏</a>
+            <a href="#" aria-label="Facebook">f</a>
+            <a href="#" aria-label="Instagram">◻</a>
+          </div>
+        </div>
+        <div>
+          <h4>Liens rapides</h4>
+          <ul class="footer-links">
+            <li><a href="index.html">Accueil</a></li>
+            <li><a href="a-propos.html">À propos</a></li>
+            <li><a href="services.html">Services</a></li>
+            <li><a href="realisations.html">Réalisations</a></li>
+            <li><a href="contact.html">Contact</a></li>
+          </ul>
+        </div>
+        <div>
+          <h4>Services</h4>
+          <ul class="footer-links">
+            <li><a href="services.html">Développement Web</a></li>
+            <li><a href="services.html">Stratégie Digitale</a></li>
+            <li><a href="services.html">SEO & Référencement</a></li>
+            <li><a href="services.html">Design UX/UI</a></li>
+          </ul>
+        </div>
+        <div class="footer-newsletter">
+          <h4>Newsletter</h4>
+          <p>Recevez nos dernières actualités et conseils.</p>
+          <form class="newsletter-form" onsubmit="event.preventDefault(); this.querySelector('input').value=''; alert('Merci !');">
+            <input type="email" placeholder="Votre email" required>
+            <button type="submit">OK</button>
+          </form>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <p>&copy; 2026 Landixo. Tous droits réservés.</p>
+        <div class="footer-bottom-links">
+          <a href="mentions-legales.html">Mentions légales</a>
+          <a href="politique-confidentialite.html">Politique de confidentialité</a>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <div class="cookie-banner">
+    <div class="cookie-content">
+      <p>Nous utilisons des cookies pour améliorer votre expérience. <a href="politique-confidentialite.html">En savoir plus</a>.</p>
+      <div class="cookie-buttons">
+        <button class="cookie-accept">Accepter</button>
+        <button class="cookie-decline">Refuser</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="js/main.js"></script>
+</body>
+</html>
