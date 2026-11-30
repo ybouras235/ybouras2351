@@ -23,6 +23,25 @@ export const envSchema = z
       .min(32, 'SESSION_SECRET doit contenir au moins 32 caractères'),
     RATE_LIMIT_TTL_SECONDS: z.coerce.number().int().positive().default(60),
     RATE_LIMIT_MAX: z.coerce.number().int().positive().default(300),
+    /** Limite dédiée aux endpoints sensibles (connexion, inscription, mot de passe oublié…). */
+    AUTH_RATE_LIMIT_TTL_SECONDS: z.coerce.number().int().positive().default(900),
+    AUTH_RATE_LIMIT_MAX: z.coerce.number().int().positive().default(10),
+    /** Durée de vie d'une session (prolongée à l'usage). */
+    SESSION_TTL_DAYS: z.coerce.number().int().min(1).max(90).default(14),
+    /**
+     * Valeur Express « trust proxy » : proxys de confiance pour déterminer l'IP réelle du client
+     * (limitation de débit, audit). Par défaut : loopback (frontend Next.js sur la même machine).
+     */
+    TRUST_PROXY: z.string().default('loopback'),
+    SMTP_HOST: z.string({ error: 'SMTP_HOST est obligatoire' }).min(1),
+    SMTP_PORT: z.coerce.number().int().min(1).max(65_535).default(1025),
+    SMTP_SECURE: z
+      .enum(['true', 'false'])
+      .default('false')
+      .transform((value) => value === 'true'),
+    SMTP_USER: z.string().optional(),
+    SMTP_PASSWORD: z.string().optional(),
+    SMTP_FROM: z.string({ error: 'SMTP_FROM est obligatoire' }).min(3),
   })
   .superRefine((env, ctx) => {
     if (env.NODE_ENV === 'production' && env.SESSION_SECRET.startsWith('dev-only')) {

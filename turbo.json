@@ -27,6 +27,11 @@
     "test:unit": {
       "dependsOn": ["^build"],
       "outputs": ["coverage/**"]
+    },
+    "dev:worker": {
+      "dependsOn": ["^build"],
+      "cache": false,
+      "persistent": true
     }
   }
 }

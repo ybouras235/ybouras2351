@@ -14,7 +14,7 @@ Navigateur ──► apps/web (Next.js)
 ```
 
 - **Monolithe modulaire** ([ADR 0001](adr/0001-monolithe-modulaire.md)) : un seul code backend et deux points d'entrée, `src/main.ts` (HTTP) et `src/worker.ts` (consommateurs de files).
-- **Même origine** : le navigateur n'appelle que `/api/*` sur le domaine du frontend, et Next.js relaie vers l'API (`API_INTERNAL_URL`). Le CORS n'est activé qu'en développement.
+- **Même origine** : le navigateur n'appelle que `/api/*` sur le domaine du frontend. Un relais Next.js (`src/app/api/[...path]/route.ts`) transmet ces appels à l'API, dont l'adresse est lue à l'exécution (`API_INTERNAL_URL`, [ADR 0007](adr/0007-relais-api-meme-origine.md)). Le CORS n'est activé qu'en développement.
 
 ## Backend (`apps/api`)
 
@@ -29,6 +29,30 @@ Navigateur ──► apps/web (Next.js)
 | Base de données     | `src/infra/prisma`                             | Client Prisma à connexion paresseuse : l'API démarre même si la base est indisponible, et `/health` le signale                                                                         |
 | Files               | `src/infra/queue`                              | BullMQ. `QueueModule.producer()` côté API, `QueueModule.worker()` côté worker. Tentatives avec backoff exponentiel par défaut.                                                         |
 | Santé               | `src/modules/health`                           | `GET /api/v1/health` : 200 si PostgreSQL et Redis répondent, 503 sinon                                                                                                                 |
+
+### Sécurité des requêtes (Sprint 1)
+
+Cinq gardes globaux s'exécutent dans cet ordre (`app.module.ts`) :
+
+| Garde              | Rôle                                                                                                                                                              | Échec                                                                          |
+| ------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------ |
+| `ThrottlerGuard`   | Limitation de débit stockée dans Redis. Limite globale, et limite renforcée sur les routes `@AuthRateLimit()` (connexion, inscription, mot de passe, invitations) | 429 `RATE_LIMITED`                                                             |
+| `CsrfGuard`        | Sur POST, PUT, PATCH et DELETE : en-tête `x-fp-csrf: 1` obligatoire, et `Origin` égale à `WEB_ORIGIN` si elle est présente                                        | 403 `CSRF_CHECK_FAILED`                                                        |
+| `SessionAuthGuard` | Cookie de session obligatoire, sauf sur les routes `@Public()`                                                                                                    | 401 `UNAUTHENTICATED`                                                          |
+| `OrgAccessGuard`   | Toute route `:orgId` exige d'être membre de l'organisation                                                                                                        | **404** `ORGANIZATION_NOT_FOUND` (ne révèle pas l'existence de l'organisation) |
+| `PermissionGuard`  | Permission `@RequirePermission()` du rôle (matrice dans `packages/contracts`)                                                                                     | 403 `FORBIDDEN`                                                                |
+
+- **Sessions** (`modules/auth`) : jeton aléatoire de 256 bits dans un cookie `HttpOnly; SameSite=Lax`, qui devient `__Host-…; Secure` en production. Seule son empreinte HMAC est stockée. La session est prolongée à mi-vie et révocable : déconnexion, réinitialisation du mot de passe.
+- **Jetons envoyés par email** (vérification, réinitialisation, invitation) : à usage unique, consommés de façon atomique, expirants, stockés sous forme d'empreinte. Ils sont placés dans le **fragment** de l'URL (`#token=…`), qui n'est jamais transmis aux serveurs, puis retirés de la barre d'adresse.
+- **Pas d'énumération de comptes** : l'inscription et le mot de passe oublié renvoient une réponse identique. La connexion renvoie la même erreur, en un temps comparable, que le compte existe ou non.
+- **Emails** (`modules/mail`) : modèles fr/en/ar, mis en file BullMQ et envoyés par le worker. Un email envoyé est retiré de Redis aussitôt.
+- **Audit** (`modules/audit`) : `AuditService.record()` est appelé dans la même transaction que la modification. L'IP, l'user-agent et l'identifiant de requête proviennent du contexte de requête (`AsyncLocalStorage`). Un trigger PostgreSQL interdit UPDATE et DELETE sur `audit_logs`.
+- **Règles des membres** (`organizations/domain/member-rules.ts`) : fonctions pures. Seul un Owner gère le rôle Owner, et il reste toujours au moins un Owner. Les lignes Owner sont verrouillées (`FOR UPDATE`) pour que deux opérations simultanées ne puissent pas retirer les deux derniers.
+- **Test matriciel d'isolation** (`test/tenancy.int-spec.ts`) : il découvre toutes les routes, vérifie que chaque route `:orgId` déclare une permission, et qu'un membre d'une autre organisation reçoit 404 partout. Toute nouvelle route hors organisation doit être ajoutée explicitement à la liste revue.
+
+### IP du client derrière un proxy
+
+L'API applique `trust proxy = TRUST_PROXY` (par défaut `loopback`). En production, derrière un répartiteur de charge, il faut lui faire confiance (ex. `TRUST_PROXY=2` : répartiteur + Next.js). Sinon tous les utilisateurs partagent la même IP pour la limitation de débit.
 
 ### Ajouter un module métier
 
@@ -47,7 +71,10 @@ src/modules/<module>/
 - Routage `/[locale]/...` (`fr`, `en`, `ar`). La langue est détectée par `src/proxy.ts` (next-intl) et lue via `next/root-params`.
 - `<html lang dir>` est positionné selon la langue (`rtl` pour l'arabe). Seules les classes Tailwind **logiques** sont utilisées (`ms-*`, `start-*`, `border-e`…).
 - Design tokens dans `src/app/globals.css` (clair et sombre selon le système), exposés à Tailwind via `@theme`.
-- Coque applicative : `src/components/app-shell.tsx`. Barre latérale fixe sur desktop, tiroir sur mobile, lien d'évitement, navigation ARIA avec `aria-current`.
+- Routes : écrans publics dans `(auth)` (connexion, inscription, liens reçus par email) et `/status` ; espace connecté dans `(app)`, avec l'assistant `onboarding` et les modules d'une organisation sous `o/[orgId]/…`.
+- Le layout de `(app)` vérifie la session côté serveur (`getMe`) ; celui de `o/[orgId]` renvoie 404 si l'utilisateur n'est pas membre. `useCan(permission)` sert uniquement à adapter l'interface : l'API reste seule juge.
+- Formulaires : react-hook-form avec les **mêmes schémas Zod** que l'API, et messages de validation dans la langue de l'interface (`z.locales`). Les erreurs de l'API sont traduites à partir de leur `code` (catalogue `errors`).
+- Coque applicative : `src/components/app-shell.tsx`. Barre latérale fixe sur desktop, tiroir sur mobile, sélecteur d'organisation, lien d'évitement, navigation ARIA avec `aria-current`. Les noms saisis par les utilisateurs sont isolés par `<bdi>` pour rester lisibles en arabe.
 - Les catalogues de traduction sont typés (`src/global.d.ts`) et testés pour vérifier que les trois langues ont les mêmes clés.
 
 ## Paquets partagés

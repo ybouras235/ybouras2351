@@ -21,6 +21,8 @@ env:
   # Secret factice réservé à la CI (aucune donnée réelle).
   SESSION_SECRET: ci-only-secret-ci-only-secret-ci-only-0000
   API_INTERNAL_URL: http://localhost:3001
+  SMTP_HOST: localhost
+  SMTP_FROM: FinancePilot CI <no-reply@financepilot.test>
   LOG_LEVEL: warn
 
 jobs:
@@ -66,6 +68,7 @@ jobs:
         run: |
           psql -h localhost -U financepilot -d financepilot -c "CREATE DATABASE financepilot_test;"
           psql -h localhost -U financepilot -d financepilot -c "CREATE DATABASE financepilot_shadow;"
+          psql -h localhost -U financepilot -d financepilot -c "CREATE DATABASE financepilot_e2e;"
 
       - name: Vérifier le formatage
         run: pnpm format:check

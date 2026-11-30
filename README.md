@@ -2,7 +2,7 @@
 
 SaaS de pilotage financier pour PME. Marché de lancement : Maroc (devise par défaut MAD). Langues : français, anglais et arabe (interface RTL).
 
-> **État : Sprint 0 (fondations).** Le socle technique est en place, mais aucune fonctionnalité métier n'est encore livrée.
+> **État : Sprint 1 terminé.** Comptes utilisateurs, organisations, membres et rôles, invitations, isolation des organisations et journal d'audit sont livrés. Les modules financiers arrivent à partir du Sprint 2.
 > Cadrage et plan : [`docs/00-CADRAGE-SPRINT0.md`](docs/00-CADRAGE-SPRINT0.md). Cahier des charges : [`docs/CAHIER_DES_CHARGES.md`](docs/CAHIER_DES_CHARGES.md).
 
 ## Stack
@@ -30,38 +30,47 @@ cp .env.example .env         # configuration locale (valeurs de développement)
 docker compose up -d         # PostgreSQL, Redis, Mailpit
 pnpm db:migrate              # applique les migrations
 pnpm build                   # compile les paquets partagés (requis une fois)
-pnpm dev                     # API sur :3001, web sur :3000
+pnpm dev                     # API sur :3001, worker (emails), web sur :3000
 ```
 
-Dans un second terminal, lancez le worker de tâches asynchrones :
+Ouvrez http://localhost:3000 : vous arrivez sur la connexion. Créez un compte, puis ouvrez l'email de confirmation dans Mailpit (http://localhost:8025) pour pouvoir créer votre organisation.
 
-```bash
-pnpm --filter @financepilot/api dev:worker
-```
-
-| URL                                 | Service                                                                           |
-| ----------------------------------- | --------------------------------------------------------------------------------- |
-| http://localhost:3000               | Application web (redirige vers `/fr/dashboard`, ou selon la langue du navigateur) |
-| http://localhost:3000/fr/status     | État de l'API et de ses dépendances                                               |
-| http://localhost:3001/api/v1/health | Endpoint de santé                                                                 |
-| http://localhost:3001/api/docs      | Documentation OpenAPI (Swagger)                                                   |
-| http://localhost:8025               | Mailpit (emails de développement)                                                 |
+| URL                                 | Service                                                                        |
+| ----------------------------------- | ------------------------------------------------------------------------------ |
+| http://localhost:3000               | Application web (connexion, puis tableau de bord ; langue selon le navigateur) |
+| http://localhost:3000/fr/status     | État de l'API et de ses dépendances                                            |
+| http://localhost:3001/api/v1/health | Endpoint de santé                                                              |
+| http://localhost:3001/api/docs      | Documentation OpenAPI (Swagger)                                                |
+| http://localhost:8025               | Mailpit (emails de développement)                                              |
 
 ## Commandes
 
 | Commande                                     | Effet                                                                    |
 | -------------------------------------------- | ------------------------------------------------------------------------ |
-| `pnpm dev`                                   | API et web en mode développement                                         |
+| `pnpm dev`                                   | API, worker et web en mode développement                                 |
 | `pnpm build`                                 | Build de tous les paquets                                                |
 | `pnpm lint` / `pnpm typecheck`               | ESLint / vérification TypeScript                                         |
 | `pnpm test`                                  | Tests unitaires et d'intégration (PostgreSQL et Redis requis)            |
 | `pnpm test:unit`                             | Tests unitaires uniquement (aucune dépendance)                           |
-| `pnpm test:e2e`                              | Parcours Playwright (lance l'API et le web compilés si besoin)           |
+| `pnpm test:e2e`                              | Compile puis lance les parcours Playwright sur une pile isolée           |
 | `pnpm verify`                                | Formatage, lint, types, tests et build : à lancer avant chaque PR        |
 | `pnpm db:migrate` / `db:reset` / `db:seed`   | Migrations Prisma / réinitialisation / données de démonstration `[DEMO]` |
 | `pnpm --filter @financepilot/api queue:ping` | Diagnostic de bout en bout API → Redis → worker (après `pnpm build`)     |
 
-Les tests d'intégration utilisent la base `financepilot_test` (variable `TEST_DATABASE_URL`), créée automatiquement par Docker Compose. Ils n'utilisent jamais la base de développement.
+Les tests n'utilisent jamais les données de développement :
+
+- tests d'intégration : base `financepilot_test` et Redis n°15 ;
+- tests de bout en bout : base `financepilot_e2e`, Redis n°14, API sur le port 3101 et web sur le port 3100.
+
+Ces bases sont créées automatiquement par Docker Compose (`infra/postgres/init`). Si vos volumes datent d'avant le Sprint 1, créez la base e2e une fois : `docker compose exec postgres createdb -U financepilot financepilot_e2e`.
+
+## Comptes et accès
+
+- **Inscription** par email et mot de passe (12 caractères minimum, haché en argon2id), puis confirmation de l'adresse par un lien envoyé par email.
+- **Session** dans un cookie `HttpOnly`, révocable côté serveur, prolongée à l'usage (14 jours par défaut).
+- **Organisations** : un utilisateur peut appartenir à plusieurs organisations, avec un rôle par organisation : Owner, Admin, Finance Manager, Accountant, Analyst ou Viewer. La matrice des permissions est dans `packages/contracts/src/permissions.ts` et elle est **appliquée côté serveur**.
+- **Invitations** par email, valables 7 jours. Le destinataire accepte avec un compte qui porte la même adresse.
+- **Journal d'audit** de toutes les actions sensibles, que la base de données interdit de modifier ou de supprimer.
 
 ## Structure
 

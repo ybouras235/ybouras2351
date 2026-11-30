@@ -1,6 +1,6 @@
 # ADR 0003 — Isolation des organisations sans RLS au MVP
 
-**Statut :** accepté (Sprint 0, décision D4) — à réévaluer avant la mise en production
+**Statut :** accepté (Sprint 0, décision D4) — à réévaluer avant la mise en production · **Implémenté au Sprint 1**
 
 ## Contexte
 

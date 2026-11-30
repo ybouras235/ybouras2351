@@ -1,6 +1,9 @@
 import { type INestApplication, VersioningType } from '@nestjs/common';
 import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
+import cookieParser from 'cookie-parser';
+import { type Express, type NextFunction, type Request, type Response } from 'express';
 import helmet from 'helmet';
+import { RequestContext } from './common/context/request-context';
 import { appVersion } from './config/app-version';
 import { type Env } from './config/env.schema';
 
@@ -13,6 +16,15 @@ export const DOCS_PATH = `${API_PREFIX}/docs`;
  * documentation OpenAPI et arrêt propre.
  */
 export function configureApp(app: INestApplication, env: Env): void {
+  const express = app.getHttpAdapter().getInstance() as Express;
+  // IP réelle du client derrière le frontend / répartiteur (limitation de débit, audit).
+  express.set('trust proxy', parseTrustProxy(env.TRUST_PROXY));
+
+  app.use(cookieParser());
+  app.use((req: Request, _res: Response, next: NextFunction) => {
+    RequestContext.run(req, next);
+  });
+
   app.setGlobalPrefix(API_PREFIX);
   app.enableVersioning({ type: VersioningType.URI, defaultVersion: '1' });
 
@@ -42,9 +54,18 @@ export function configureApp(app: INestApplication, env: Env): void {
           'erreurs au format application/problem+json (RFC 9457).',
       )
       .setVersion(appVersion())
+      .addCookieAuth(env.NODE_ENV === 'production' ? '__Host-fp_session' : 'fp_session')
+      .addApiKey({ type: 'apiKey', in: 'header', name: 'x-fp-csrf' }, 'csrf')
       .build(),
   );
   SwaggerModule.setup(DOCS_PATH, app, document, { jsonDocumentUrl: `${DOCS_PATH}/openapi.json` });
 
   app.enableShutdownHooks();
+}
+
+function parseTrustProxy(value: string): boolean | number | string {
+  if (value === 'true') return true;
+  if (value === 'false') return false;
+  if (/^\d+$/.test(value)) return Number(value);
+  return value;
 }

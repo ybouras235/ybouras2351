@@ -5,6 +5,8 @@ const valid = {
   DATABASE_URL: 'postgresql://u:p@localhost:5432/db',
   REDIS_URL: 'redis://localhost:6379',
   SESSION_SECRET: 'x'.repeat(32),
+  SMTP_HOST: 'localhost',
+  SMTP_FROM: 'FinancePilot <no-reply@example.test>',
 };
 
 describe('validateEnv', () => {
@@ -17,6 +19,11 @@ describe('validateEnv', () => {
       WEB_ORIGIN: 'http://localhost:3000',
       RATE_LIMIT_TTL_SECONDS: 60,
       RATE_LIMIT_MAX: 300,
+      AUTH_RATE_LIMIT_MAX: 10,
+      SESSION_TTL_DAYS: 14,
+      TRUST_PROXY: 'loopback',
+      SMTP_PORT: 1025,
+      SMTP_SECURE: false,
     });
   });
 
@@ -31,7 +38,7 @@ describe('validateEnv', () => {
     } catch (error) {
       expect(error).toBeInstanceOf(ConfigValidationError);
       const { issues, message } = error as ConfigValidationError;
-      expect(issues).toHaveLength(3);
+      expect(issues).toHaveLength(5);
       expect(message).toContain('DATABASE_URL est obligatoire');
       expect(message).toContain('REDIS_URL est obligatoire');
       expect(message).toContain('SESSION_SECRET est obligatoire');

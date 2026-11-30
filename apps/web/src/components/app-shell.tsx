@@ -5,7 +5,10 @@ import { useTranslations } from 'next-intl';
 import { type ReactNode, useEffect, useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
+import { EmailVerificationBanner } from './email-verification-banner';
 import { LocaleSwitcher } from './locale-switcher';
+import { OrganizationSwitcher } from './organization-switcher';
+import { UserMenu } from './user-menu';
 import { SidebarNav } from './sidebar-nav';
 
 /**
@@ -55,7 +58,7 @@ export function AppShell({ children }: { children: ReactNode }) {
           !open && 'max-lg:invisible max-lg:ltr:-translate-x-full max-lg:rtl:translate-x-full',
         )}
       >
-        <div className="mb-6 flex items-center justify-between px-3">
+        <div className="mb-4 flex items-center justify-between px-3">
           <div>
             <p className="text-lg font-semibold text-white">{t('common.appName')}</p>
             <p className="text-xs text-sidebar-muted">{t('common.tagline')}</p>
@@ -71,6 +74,9 @@ export function AppShell({ children }: { children: ReactNode }) {
           >
             <X aria-hidden="true" />
           </Button>
+        </div>
+        <div className="mb-4 px-1">
+          <OrganizationSwitcher />
         </div>
         <SidebarNav
           onNavigate={() => {
@@ -95,10 +101,12 @@ export function AppShell({ children }: { children: ReactNode }) {
             <Menu aria-hidden="true" />
           </Button>
           <span className="font-semibold lg:hidden">{t('common.appName')}</span>
-          <div className="ms-auto">
+          <div className="ms-auto flex items-center gap-2">
             <LocaleSwitcher />
+            <UserMenu />
           </div>
         </header>
+        <EmailVerificationBanner />
         <main
           id="main-content"
           tabIndex={-1}

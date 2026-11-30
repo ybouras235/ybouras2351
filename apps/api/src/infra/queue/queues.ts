@@ -1,6 +1,7 @@
 /** Noms des files BullMQ. Une file par famille de traitements (imports, exports, alertes…). */
 export const QueueName = {
   SYSTEM: 'system',
+  MAIL: 'mail',
 } as const;
 
 export type QueueName = (typeof QueueName)[keyof typeof QueueName];

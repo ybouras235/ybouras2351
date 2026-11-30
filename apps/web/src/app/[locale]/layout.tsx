@@ -5,6 +5,7 @@ import type { ReactNode } from 'react';
 import { resolveLocale } from '@/i18n/locale';
 import { routing } from '@/i18n/routing';
 import { directionOf } from '@/lib/direction';
+import { ZodLocale } from '@/components/zod-locale';
 import '../globals.css';
 
 interface LocaleLayoutProps {
@@ -29,7 +30,10 @@ export default async function LocaleLayout({ children, params }: LocaleLayoutPro
   return (
     <html lang={locale} dir={directionOf(locale)}>
       <body>
-        <NextIntlClientProvider>{children}</NextIntlClientProvider>
+        <NextIntlClientProvider>
+          <ZodLocale />
+          {children}
+        </NextIntlClientProvider>
       </body>
     </html>
   );

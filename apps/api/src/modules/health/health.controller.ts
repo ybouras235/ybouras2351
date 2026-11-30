@@ -8,10 +8,12 @@ import {
 } from '@nestjs/swagger';
 import { SkipThrottle } from '@nestjs/throttler';
 import { type Response } from 'express';
+import { Public } from '../../common/auth/decorators';
 import { zodToOpenApi } from '../../common/openapi/zod-to-openapi';
 import { HealthService } from './health.service';
 
 @ApiTags('Santé')
+@Public()
 @SkipThrottle()
 @Controller({ path: 'health', version: '1' })
 export class HealthController {

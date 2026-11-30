@@ -1,19 +1,35 @@
+import { ThrottlerStorageRedisService } from '@nest-lab/throttler-storage-redis';
 import { type DynamicModule, Module } from '@nestjs/common';
 import { APP_FILTER, APP_GUARD } from '@nestjs/core';
 import { ThrottlerGuard, ThrottlerModule } from '@nestjs/throttler';
 import { LoggerModule } from 'nestjs-pino';
+import { CsrfGuard } from './common/auth/csrf.guard';
+import { AUTH_RATE_LIMITED } from './common/auth/decorators';
+import { OrgAccessGuard } from './common/auth/org-access.guard';
+import { PermissionGuard } from './common/auth/permission.guard';
+import { SessionAuthGuard } from './common/auth/session-auth.guard';
 import { ProblemDetailsFilter } from './common/filters/problem-details.filter';
 import { loggerOptions } from './common/logging/logger.options';
-import { AppConfigModule } from './config/config.module';
+import { APP_CONFIG, AppConfigModule } from './config/config.module';
 import { type Env } from './config/env.schema';
 import { PrismaModule } from './infra/prisma/prisma.module';
 import { QueueModule } from './infra/queue/queue.module';
+import { redisOptionsFromUrl } from './infra/redis/redis-options';
 import { RedisModule } from './infra/redis/redis.module';
+import { AuditModule } from './modules/audit/audit.module';
+import { AuthModule } from './modules/auth/auth.module';
 import { HealthModule } from './modules/health/health.module';
+import { OrganizationsModule } from './modules/organizations/organizations.module';
 
 /**
- * Module racine du serveur HTTP. Les modules métier (Auth, Organizations, Transactions…)
- * s'ajoutent ici sprint par sprint, chacun restant indépendant (monolithe modulaire).
+ * Module racine du serveur HTTP (monolithe modulaire : un module par domaine métier).
+ *
+ * Gardes globaux, dans l'ordre d'exécution :
+ * 1. ThrottlerGuard    — limitation de débit (Redis), renforcée sur les routes @AuthRateLimit()
+ * 2. CsrfGuard         — en-tête anti-CSRF et origine sur les méthodes non sûres
+ * 3. SessionAuthGuard  — session obligatoire sauf @Public()
+ * 4. OrgAccessGuard    — appartenance à l'organisation :orgId (404 sinon)
+ * 5. PermissionGuard   — permission @RequirePermission() du rôle
  */
 @Module({})
 export class AppModule {
@@ -23,17 +39,40 @@ export class AppModule {
       imports: [
         AppConfigModule.forRoot(env),
         LoggerModule.forRoot(loggerOptions(env)),
-        ThrottlerModule.forRoot({
-          // Stockage en mémoire au Sprint 0 ; stockage Redis partagé au Sprint 1 (endpoints d'auth).
-          throttlers: [{ ttl: env.RATE_LIMIT_TTL_SECONDS * 1_000, limit: env.RATE_LIMIT_MAX }],
+        ThrottlerModule.forRootAsync({
+          inject: [APP_CONFIG],
+          useFactory: (config: Env) => ({
+            throttlers: [
+              {
+                name: 'default',
+                ttl: config.RATE_LIMIT_TTL_SECONDS * 1_000,
+                limit: config.RATE_LIMIT_MAX,
+              },
+              {
+                name: 'auth',
+                ttl: config.AUTH_RATE_LIMIT_TTL_SECONDS * 1_000,
+                limit: config.AUTH_RATE_LIMIT_MAX,
+                skipIf: (context) =>
+                  Reflect.getMetadata(AUTH_RATE_LIMITED, context.getHandler()) !== true,
+              },
+            ],
+            storage: new ThrottlerStorageRedisService(redisOptionsFromUrl(config.REDIS_URL)),
+          }),
         }),
         PrismaModule,
         RedisModule,
         QueueModule.producer(),
+        AuditModule,
+        AuthModule,
+        OrganizationsModule,
         HealthModule,
       ],
       providers: [
         { provide: APP_GUARD, useClass: ThrottlerGuard },
+        { provide: APP_GUARD, useClass: CsrfGuard },
+        { provide: APP_GUARD, useClass: SessionAuthGuard },
+        { provide: APP_GUARD, useClass: OrgAccessGuard },
+        { provide: APP_GUARD, useClass: PermissionGuard },
         { provide: APP_FILTER, useClass: ProblemDetailsFilter },
       ],
     };

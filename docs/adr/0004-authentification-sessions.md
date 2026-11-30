@@ -1,6 +1,6 @@
 # ADR 0004 — Authentification maison par sessions serveur
 
-**Statut :** accepté (Sprint 0, décision D5) — implémentation au Sprint 1
+**Statut :** accepté (Sprint 0, décision D5) · **Implémenté au Sprint 1**
 
 ## Contexte
 

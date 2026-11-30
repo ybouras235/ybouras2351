@@ -4,6 +4,7 @@ import { APP_CONFIG } from '../../config/config.module';
 import { type Env } from '../../config/env.schema';
 import { redisOptionsFromUrl } from '../redis/redis-options';
 import { QueueName } from './queues';
+import { MailProcessor } from '../../modules/mail/mail.processor';
 import { SystemProcessor } from './system.processor';
 
 /**
@@ -18,13 +19,14 @@ export class QueueModule {
   }
 
   static worker(): DynamicModule {
-    return QueueModule.build([SystemProcessor]);
+    return QueueModule.build([SystemProcessor, MailProcessor]);
   }
 
   private static build(processors: DynamicModule['providers']): DynamicModule {
-    const queues = BullModule.registerQueue({ name: QueueName.SYSTEM });
+    const queues = BullModule.registerQueue({ name: QueueName.SYSTEM }, { name: QueueName.MAIL });
     return {
       module: QueueModule,
+      global: true,
       imports: [
         BullModule.forRootAsync({
           inject: [APP_CONFIG],
