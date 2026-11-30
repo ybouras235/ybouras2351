@@ -1,0 +1,119 @@
+@import 'tailwindcss';
+@import 'tw-animate-css';
+
+/*
+ * Design tokens FinancePilot.
+ * Toutes les couleurs passent par ces variables (thème clair par défaut, sombre selon le système).
+ * Les contrastes texte/fond respectent WCAG AA (≥ 4,5:1), vérifiés par les tests axe.
+ * Convention RTL : utiliser uniquement les utilitaires logiques (ms-*, pe-*, start-*, border-e…).
+ */
+:root {
+  --radius: 0.625rem;
+
+  --background: oklch(0.985 0.003 250);
+  --foreground: oklch(0.21 0.03 260);
+  --surface: oklch(1 0 0);
+  --surface-foreground: oklch(0.21 0.03 260);
+  --muted: oklch(0.955 0.006 250);
+  --muted-foreground: oklch(0.45 0.025 260);
+  --border: oklch(0.9 0.01 255);
+  --ring: oklch(0.5 0.15 255);
+
+  --primary: oklch(0.45 0.15 258);
+  --primary-foreground: oklch(0.985 0 0);
+  --accent: oklch(0.94 0.03 255);
+  --accent-foreground: oklch(0.3 0.1 258);
+
+  --success: oklch(0.48 0.12 150);
+  --success-soft: oklch(0.95 0.04 150);
+  --warning: oklch(0.5 0.12 70);
+  --warning-soft: oklch(0.96 0.05 85);
+  --danger: oklch(0.5 0.19 27);
+  --danger-soft: oklch(0.95 0.03 27);
+
+  --sidebar: oklch(0.21 0.04 262);
+  --sidebar-foreground: oklch(0.93 0.01 255);
+  --sidebar-muted: oklch(0.75 0.02 255);
+  --sidebar-active: oklch(0.32 0.07 260);
+
+  --font-sans:
+    system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans', 'Noto Sans Arabic', 'Helvetica Neue',
+    Arial, sans-serif;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --background: oklch(0.17 0.02 262);
+    --foreground: oklch(0.94 0.01 255);
+    --surface: oklch(0.21 0.025 262);
+    --surface-foreground: oklch(0.94 0.01 255);
+    --muted: oklch(0.25 0.025 262);
+    --muted-foreground: oklch(0.75 0.02 255);
+    --border: oklch(0.32 0.03 262);
+    --ring: oklch(0.7 0.13 255);
+
+    --primary: oklch(0.72 0.13 255);
+    --primary-foreground: oklch(0.18 0.03 262);
+    --accent: oklch(0.3 0.06 260);
+    --accent-foreground: oklch(0.92 0.03 255);
+
+    --success: oklch(0.75 0.13 150);
+    --success-soft: oklch(0.28 0.05 150);
+    --warning: oklch(0.8 0.12 80);
+    --warning-soft: oklch(0.3 0.05 80);
+    --danger: oklch(0.72 0.15 25);
+    --danger-soft: oklch(0.3 0.06 25);
+
+    --sidebar: oklch(0.14 0.02 262);
+    --sidebar-active: oklch(0.27 0.05 260);
+  }
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-surface: var(--surface);
+  --color-surface-foreground: var(--surface-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-border: var(--border);
+  --color-ring: var(--ring);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-success: var(--success);
+  --color-success-soft: var(--success-soft);
+  --color-warning: var(--warning);
+  --color-warning-soft: var(--warning-soft);
+  --color-danger: var(--danger);
+  --color-danger-soft: var(--danger-soft);
+  --color-sidebar: var(--sidebar);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar-muted: var(--sidebar-muted);
+  --color-sidebar-active: var(--sidebar-active);
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
+  --font-sans: var(--font-sans);
+}
+
+@layer base {
+  * {
+    border-color: var(--color-border);
+  }
+  html {
+    color-scheme: light dark;
+  }
+  body {
+    background-color: var(--color-background);
+    color: var(--color-foreground);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+  }
+  /* Montants : chiffres tabulaires pour l'alignement dans les tableaux. */
+  .tabular-nums {
+    font-variant-numeric: tabular-nums;
+  }
+}

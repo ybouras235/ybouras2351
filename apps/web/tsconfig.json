@@ -1,0 +1,10 @@
+{
+  "extends": "@financepilot/tsconfig/nextjs.json",
+  "compilerOptions": {
+    "baseUrl": ".",
+    "paths": { "@/*": ["./src/*"] },
+    "types": ["node"]
+  },
+  "include": ["next-env.d.ts", "src", "e2e", "*.config.ts", "*.config.mjs", ".next/types/**/*.ts"],
+  "exclude": ["node_modules", ".next"]
+}

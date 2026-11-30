@@ -1,0 +1,108 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+env:
+  CI: true
+  NODE_ENV: test
+  DATABASE_URL: postgresql://financepilot:financepilot@localhost:5432/financepilot?schema=public
+  TEST_DATABASE_URL: postgresql://financepilot:financepilot@localhost:5432/financepilot_test?schema=public
+  REDIS_URL: redis://localhost:6379
+  # Secret factice réservé à la CI (aucune donnée réelle).
+  SESSION_SECRET: ci-only-secret-ci-only-secret-ci-only-0000
+  API_INTERNAL_URL: http://localhost:3001
+  LOG_LEVEL: warn
+
+jobs:
+  verify:
+    name: Lint, types, tests, build, e2e
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_USER: financepilot
+          POSTGRES_PASSWORD: financepilot
+          POSTGRES_DB: financepilot
+        ports: ['5432:5432']
+        options: >-
+          --health-cmd "pg_isready -U financepilot" --health-interval 5s
+          --health-timeout 3s --health-retries 10
+      redis:
+        image: redis:7-alpine
+        ports: ['6379:6379']
+        options: >-
+          --health-cmd "redis-cli ping" --health-interval 5s
+          --health-timeout 3s --health-retries 10
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: pnpm/action-setup@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+
+      - name: Installer les dépendances
+        run: pnpm install --frozen-lockfile
+
+      - name: Créer les bases de test et de contrôle des migrations
+        env:
+          PGPASSWORD: financepilot
+        run: |
+          psql -h localhost -U financepilot -d financepilot -c "CREATE DATABASE financepilot_test;"
+          psql -h localhost -U financepilot -d financepilot -c "CREATE DATABASE financepilot_shadow;"
+
+      - name: Vérifier le formatage
+        run: pnpm format:check
+
+      - name: Lint
+        run: pnpm lint
+
+      - name: Types
+        run: pnpm typecheck
+
+      - name: Migrations et absence de dérive entre schéma et migrations
+        working-directory: apps/api
+        run: |
+          pnpm exec prisma migrate deploy
+          pnpm exec prisma migrate diff \
+            --from-migrations prisma/migrations \
+            --to-schema-datamodel prisma/schema.prisma \
+            --shadow-database-url "postgresql://financepilot:financepilot@localhost:5432/financepilot_shadow" \
+            --exit-code
+
+      - name: Tests unitaires et d'intégration
+        run: pnpm test
+
+      - name: Build
+        run: pnpm build
+
+      - name: Installer Chromium pour Playwright
+        working-directory: apps/web
+        run: pnpm exec playwright install --with-deps chromium
+
+      - name: Tests de bout en bout
+        run: pnpm test:e2e
+
+      - name: Rapport Playwright
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-report
+          path: apps/web/playwright-report
+          retention-days: 7

@@ -1,0 +1,29 @@
+// Schéma de données FinancePilot.
+// Conventions (cf. docs/00-CADRAGE-SPRINT0.md §5) :
+// - tables/colonnes en snake_case via @@map / @map ;
+// - identifiants UUID v7 générés par l'application ;
+// - montants en Decimal @db.Decimal(19, 4), jamais Float ;
+// - dates métier en @db.Date, horodatages en @db.Timestamptz(3) ;
+// - toute donnée financière porte organization_id.
+// Les entités sont ajoutées sprint par sprint.
+
+generator client {
+  provider        = "prisma-client-js"
+  previewFeatures = ["postgresqlExtensions"]
+}
+
+datasource db {
+  provider   = "postgresql"
+  url        = env("DATABASE_URL")
+  extensions = [citext]
+}
+
+/// Table technique : version des données de référence (catégories système, plans…)
+/// et témoin que les migrations sont appliquées. Aucune donnée métier.
+model SystemSetting {
+  key       String   @id
+  value     Json
+  updatedAt DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  @@map("system_settings")
+}

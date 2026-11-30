@@ -1,0 +1,10 @@
+{
+  "extends": "@financepilot/tsconfig/nestjs.json",
+  "compilerOptions": {
+    "outDir": "dist",
+    "rootDir": ".",
+    "baseUrl": ".",
+    "types": ["node"]
+  },
+  "include": ["src", "test", "prisma", "*.config.ts"]
+}

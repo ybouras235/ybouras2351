@@ -1,0 +1,57 @@
+import { z } from 'zod';
+
+const LOG_LEVELS = ['fatal', 'error', 'warn', 'info', 'debug', 'trace', 'silent'] as const;
+
+/**
+ * Schéma des variables d'environnement. L'application refuse de démarrer si la configuration
+ * est invalide : aucune valeur par défaut n'est fournie pour les secrets et les connexions.
+ */
+export const envSchema = z
+  .object({
+    NODE_ENV: z.enum(['development', 'test', 'production']).default('development'),
+    LOG_LEVEL: z.enum(LOG_LEVELS).default('info'),
+    API_PORT: z.coerce.number().int().min(1).max(65_535).default(3001),
+    WEB_ORIGIN: z.url().default('http://localhost:3000'),
+    DATABASE_URL: z
+      .string({ error: 'DATABASE_URL est obligatoire' })
+      .regex(/^postgres(ql)?:\/\//, 'DATABASE_URL doit être une URL postgresql://'),
+    REDIS_URL: z
+      .string({ error: 'REDIS_URL est obligatoire' })
+      .regex(/^rediss?:\/\//, 'REDIS_URL doit être une URL redis:// ou rediss://'),
+    SESSION_SECRET: z
+      .string({ error: 'SESSION_SECRET est obligatoire' })
+      .min(32, 'SESSION_SECRET doit contenir au moins 32 caractères'),
+    RATE_LIMIT_TTL_SECONDS: z.coerce.number().int().positive().default(60),
+    RATE_LIMIT_MAX: z.coerce.number().int().positive().default(300),
+  })
+  .superRefine((env, ctx) => {
+    if (env.NODE_ENV === 'production' && env.SESSION_SECRET.startsWith('dev-only')) {
+      ctx.addIssue({
+        code: 'custom',
+        path: ['SESSION_SECRET'],
+        message: 'SESSION_SECRET de développement interdit en production',
+      });
+    }
+  });
+
+export type Env = z.infer<typeof envSchema>;
+
+export class ConfigValidationError extends Error {
+  constructor(public readonly issues: string[]) {
+    super(`Configuration invalide :\n${issues.map((issue) => `  - ${issue}`).join('\n')}`);
+    this.name = 'ConfigValidationError';
+  }
+}
+
+/** Valide un objet d'environnement brut et renvoie une configuration typée. */
+export function validateEnv(raw: Record<string, string | undefined>): Env {
+  const result = envSchema.safeParse(raw);
+  if (!result.success) {
+    throw new ConfigValidationError(
+      result.error.issues.map(
+        (issue) => `${issue.path.join('.') || '(racine)'} : ${issue.message}`,
+      ),
+    );
+  }
+  return result.data;
+}

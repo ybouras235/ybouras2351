@@ -1,0 +1,64 @@
+{
+  "metadata": {
+    "title": "FinancePilot",
+    "description": "Pilotage financier pour PME"
+  },
+  "common": {
+    "skipToContent": "Aller au contenu principal",
+    "language": "Langue",
+    "appName": "FinancePilot",
+    "tagline": "Pilotage financier des PME"
+  },
+  "nav": {
+    "label": "Navigation principale",
+    "openMenu": "Ouvrir le menu",
+    "closeMenu": "Fermer le menu",
+    "status": "État du système",
+    "dashboard": "Tableau de bord",
+    "transactions": "Transactions",
+    "revenues": "Revenus",
+    "expenses": "Dépenses",
+    "customers": "Clients",
+    "suppliers": "Fournisseurs",
+    "receivables": "Créances",
+    "payables": "Dettes",
+    "budgets": "Budgets",
+    "treasury": "Trésorerie",
+    "reports": "Rapports",
+    "settings": "Paramètres"
+  },
+  "sections": {
+    "dashboard": "Vos indicateurs clés : chiffre d'affaires, marges, trésorerie, créances et dettes.",
+    "transactions": "Tous les mouvements financiers de vos comptes, à saisir, importer et valider.",
+    "revenues": "Vos factures clients, leur échéance et leur encaissement.",
+    "expenses": "Vos factures fournisseurs et dépenses, leur échéance et leur paiement.",
+    "customers": "Vos clients, leur historique et leur solde restant dû.",
+    "suppliers": "Vos fournisseurs, leur historique et les montants à payer.",
+    "receivables": "Ce que vos clients vous doivent, classé par ancienneté.",
+    "payables": "Ce que vous devez à vos fournisseurs et les échéances à venir.",
+    "budgets": "Vos budgets par catégorie et la comparaison avec le réel.",
+    "treasury": "Votre solde de trésorerie et sa prévision à 30, 60 et 90 jours.",
+    "reports": "Vos rapports financiers exportables en PDF, CSV et Excel.",
+    "settings": "Votre organisation, vos membres et vos préférences."
+  },
+  "emptyState": {
+    "title": "Module en préparation",
+    "comingSoon": "Ce module sera livré au sprint {sprint}."
+  },
+  "status": {
+    "title": "État du système",
+    "description": "Disponibilité de l'API et de ses dépendances.",
+    "refresh": "Actualiser",
+    "loading": "Vérification en cours…",
+    "overall": "État global",
+    "ok": "Opérationnel",
+    "degraded": "Dégradé",
+    "unreachable": "API injoignable",
+    "api": "API",
+    "database": "Base de données",
+    "redis": "Redis (files de traitement)",
+    "up": "Disponible",
+    "down": "Indisponible",
+    "version": "Version {version}"
+  }
+}

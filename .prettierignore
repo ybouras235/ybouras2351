@@ -1,0 +1,12 @@
+node_modules
+dist
+.next
+coverage
+.turbo
+pnpm-lock.yaml
+apps/api/prisma/migrations
+docs/CAHIER_DES_CHARGES.md
+LICENSE
+playwright-report
+test-results
+next-env.d.ts

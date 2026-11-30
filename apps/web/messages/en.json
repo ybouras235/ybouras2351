@@ -1,0 +1,64 @@
+{
+  "metadata": {
+    "title": "FinancePilot",
+    "description": "Financial management for SMEs"
+  },
+  "common": {
+    "skipToContent": "Skip to main content",
+    "language": "Language",
+    "appName": "FinancePilot",
+    "tagline": "Financial steering for SMEs"
+  },
+  "nav": {
+    "label": "Main navigation",
+    "openMenu": "Open menu",
+    "closeMenu": "Close menu",
+    "status": "System status",
+    "dashboard": "Dashboard",
+    "transactions": "Transactions",
+    "revenues": "Revenue",
+    "expenses": "Expenses",
+    "customers": "Customers",
+    "suppliers": "Suppliers",
+    "receivables": "Receivables",
+    "payables": "Payables",
+    "budgets": "Budgets",
+    "treasury": "Cash",
+    "reports": "Reports",
+    "settings": "Settings"
+  },
+  "sections": {
+    "dashboard": "Your key indicators: revenue, margins, cash, receivables and payables.",
+    "transactions": "Every financial movement on your accounts, to enter, import and validate.",
+    "revenues": "Your customer invoices, their due dates and collection.",
+    "expenses": "Your supplier bills and expenses, their due dates and payment.",
+    "customers": "Your customers, their history and outstanding balance.",
+    "suppliers": "Your suppliers, their history and amounts to pay.",
+    "receivables": "What your customers owe you, grouped by age.",
+    "payables": "What you owe your suppliers and upcoming due dates.",
+    "budgets": "Your budgets by category compared with actuals.",
+    "treasury": "Your cash balance and its 30, 60 and 90-day forecast.",
+    "reports": "Your financial reports, exportable to PDF, CSV and Excel.",
+    "settings": "Your organization, members and preferences."
+  },
+  "emptyState": {
+    "title": "Module in preparation",
+    "comingSoon": "This module will ship in sprint {sprint}."
+  },
+  "status": {
+    "title": "System status",
+    "description": "Availability of the API and its dependencies.",
+    "refresh": "Refresh",
+    "loading": "Checking…",
+    "overall": "Overall status",
+    "ok": "Operational",
+    "degraded": "Degraded",
+    "unreachable": "API unreachable",
+    "api": "API",
+    "database": "Database",
+    "redis": "Redis (job queues)",
+    "up": "Available",
+    "down": "Unavailable",
+    "version": "Version {version}"
+  }
+}
