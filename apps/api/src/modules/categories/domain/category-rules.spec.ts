@@ -49,12 +49,17 @@ describe('checkPnlClass et checkDeletion', () => {
     expect(checkPnlClass('INCOME', 'TAX')).toBe('PNL_CLASS_INCOMPATIBLE');
   });
 
-  it('ne supprime ni une catégorie système ni une catégorie qui a des sous-catégories', () => {
-    expect(checkDeletion({ isSystem: true, hasChildren: false })).toBe(
+  it('ne supprime ni une catégorie système, ni un parent, ni une catégorie utilisée', () => {
+    expect(checkDeletion({ isSystem: true, hasChildren: false, inUse: false })).toBe(
       'SYSTEM_CATEGORY_NOT_DELETABLE',
     );
-    expect(checkDeletion({ isSystem: false, hasChildren: true })).toBe('CATEGORY_HAS_CHILDREN');
-    expect(checkDeletion({ isSystem: false, hasChildren: false })).toBeNull();
+    expect(checkDeletion({ isSystem: false, hasChildren: true, inUse: false })).toBe(
+      'CATEGORY_HAS_CHILDREN',
+    );
+    expect(checkDeletion({ isSystem: false, hasChildren: false, inUse: true })).toBe(
+      'CATEGORY_IN_USE',
+    );
+    expect(checkDeletion({ isSystem: false, hasChildren: false, inUse: false })).toBeNull();
   });
 });
 

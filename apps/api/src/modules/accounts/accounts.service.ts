@@ -19,6 +19,7 @@ import { compact } from '../../common/utils/compact';
 import { PrismaService } from '../../infra/prisma/prisma.service';
 import { AuditService, changedFields } from '../audit/audit.service';
 import { ExchangeRatesService } from '../exchange-rates/exchange-rates.service';
+import { computeBalance } from './domain/balance';
 import { computeTreasury } from './domain/treasury';
 
 type CreateInput = z.output<typeof createFinancialAccountSchema>;
@@ -29,15 +30,36 @@ const accountNotFound = () =>
 const nameTaken = () =>
   new AppException('ACCOUNT_NAME_TAKEN', 'Un compte porte déjà ce nom', HttpStatus.CONFLICT);
 
-/**
- * Solde courant d'un compte. Tant qu'aucune transaction n'existe (Sprint 3), il est égal au
- * solde initial ; la formule complète est : solde initial + entrées − sorties validées.
- */
-function balanceOf(account: FinancialAccount): Money {
-  return Money.of(account.openingBalance.toFixed(4), account.currency);
+/** Activité d'un compte, calculée en base : totaux validés et présence d'écritures. */
+export interface AccountActivity {
+  totalIn: string;
+  totalOut: string;
+  /** Nombre d'écritures non annulées (brouillons compris). */
+  activeCount: number;
+  /** Date de la première écriture non annulée. */
+  firstDate: string | null;
 }
 
-export function toAccountDto(account: FinancialAccount): FinancialAccountDto {
+const NO_ACTIVITY: AccountActivity = {
+  totalIn: '0',
+  totalOut: '0',
+  activeCount: 0,
+  firstDate: null,
+};
+
+function balanceOf(account: FinancialAccount, activity: AccountActivity): Money {
+  return computeBalance({
+    currency: account.currency,
+    openingBalance: account.openingBalance.toFixed(4),
+    totalIn: activity.totalIn,
+    totalOut: activity.totalOut,
+  });
+}
+
+export function toAccountDto(
+  account: FinancialAccount,
+  activity: AccountActivity = NO_ACTIVITY,
+): FinancialAccountDto {
   return {
     id: account.id,
     name: account.name,
@@ -46,7 +68,8 @@ export function toAccountDto(account: FinancialAccount): FinancialAccountDto {
     currency: account.currency,
     openingBalance: Money.of(account.openingBalance.toFixed(4), account.currency).toString(),
     openingBalanceDate: toBusinessDate(account.openingBalanceDate),
-    balance: balanceOf(account).toString(),
+    balance: balanceOf(account, activity).toString(),
+    hasTransactions: activity.activeCount > 0,
     isActive: account.isActive,
     createdAt: account.createdAt.toISOString(),
   };
@@ -73,15 +96,22 @@ export class AccountsService {
   ) {}
 
   async list(organizationId: string): Promise<FinancialAccountDto[]> {
-    const accounts = await this.prisma.financialAccount.findMany({
-      where: { organizationId },
-      orderBy: [{ isActive: 'desc' }, { name: 'asc' }],
-    });
-    return accounts.map(toAccountDto);
+    const [accounts, activity] = await Promise.all([
+      this.prisma.financialAccount.findMany({
+        where: { organizationId },
+        orderBy: [{ isActive: 'desc' }, { name: 'asc' }],
+      }),
+      this.activity(organizationId),
+    ]);
+    return accounts.map((account) => toAccountDto(account, activity.get(account.id)));
   }
 
   async get(organizationId: string, accountId: string): Promise<FinancialAccountDto> {
-    return toAccountDto(await this.find(this.prisma, organizationId, accountId));
+    const [account, activity] = await Promise.all([
+      this.find(this.prisma, organizationId, accountId),
+      this.activity(organizationId),
+    ]);
+    return toAccountDto(account, activity.get(account.id));
   }
 
   async create(
@@ -134,6 +164,31 @@ export class AccountsService {
     try {
       return await this.prisma.$transaction(async (tx) => {
         const before = await this.find(tx, membership.organizationId, accountId);
+        const activity =
+          (await this.activity(membership.organizationId, tx)).get(before.id) ?? NO_ACTIVITY;
+        // Les écritures existantes sont exprimées dans la devise du compte et datées après son solde initial.
+        if (
+          input.currency !== undefined &&
+          input.currency !== before.currency &&
+          activity.activeCount > 0
+        ) {
+          throw new AppException(
+            'ACCOUNT_CURRENCY_LOCKED',
+            'La devise d’un compte qui a des transactions ne peut plus changer',
+            HttpStatus.CONFLICT,
+          );
+        }
+        if (
+          openingBalanceDate !== undefined &&
+          activity.firstDate !== null &&
+          openingBalanceDate > activity.firstDate
+        ) {
+          throw new AppException(
+            'OPENING_DATE_AFTER_TRANSACTIONS',
+            `La date du solde initial ne peut pas dépasser la première transaction (${activity.firstDate})`,
+            HttpStatus.CONFLICT,
+          );
+        }
         Money.of(
           input.openingBalance ?? before.openingBalance.toFixed(4),
           input.currency ?? before.currency,
@@ -162,7 +217,7 @@ export class AccountsService {
             tx,
           );
         }
-        return toAccountDto(after);
+        return toAccountDto(after, activity);
       });
     } catch (error) {
       if (isUniqueViolation(error)) throw nameTaken();
@@ -177,19 +232,67 @@ export class AccountsService {
       select: { baseCurrency: true, timezone: true },
     });
     const asOf = todayIn(organization.timezone);
-    const [accounts, rates] = await Promise.all([
+    const [accounts, rates, activity] = await Promise.all([
       this.prisma.financialAccount.findMany({ where: { organizationId, isActive: true } }),
       this.exchangeRates.latestRates(organizationId, organization.baseCurrency, asOf),
+      this.activity(organizationId),
     ]);
     return computeTreasury({
       baseCurrency: organization.baseCurrency,
       asOf,
       accounts: accounts.map((account) => ({
         currency: account.currency,
-        balance: balanceOf(account).toStorageString(),
+        balance: balanceOf(account, activity.get(account.id) ?? NO_ACTIVITY).toStorageString(),
       })),
       rates,
     });
+  }
+
+  /**
+   * Totaux par compte, calculés en base (SUM sur NUMERIC, exact) : écritures VALIDÉES datées
+   * entre la date du solde initial et aujourd'hui (fuseau de l'organisation). Les brouillons et
+   * les écritures annulées ne comptent jamais dans un solde.
+   */
+  private async activity(
+    organizationId: string,
+    client: Prisma.TransactionClient | PrismaService = this.prisma,
+  ): Promise<Map<string, AccountActivity>> {
+    const organization = await client.organization.findUniqueOrThrow({
+      where: { id: organizationId },
+      select: { timezone: true },
+    });
+    const today = todayIn(organization.timezone);
+    const rows = await client.$queryRaw<
+      {
+        accountId: string;
+        totalIn: string;
+        totalOut: string;
+        activeCount: number;
+        firstDate: Date | null;
+      }[]
+    >`
+      SELECT t.account_id AS "accountId",
+        COALESCE(SUM(t.amount) FILTER (WHERE t.status = 'VALIDATED' AND t.direction = 'IN'
+          AND t.date >= a.opening_balance_date AND t.date <= ${today}::date), 0)::text AS "totalIn",
+        COALESCE(SUM(t.amount) FILTER (WHERE t.status = 'VALIDATED' AND t.direction = 'OUT'
+          AND t.date >= a.opening_balance_date AND t.date <= ${today}::date), 0)::text AS "totalOut",
+        (COUNT(*) FILTER (WHERE t.status <> 'VOIDED'))::int AS "activeCount",
+        MIN(t.date) FILTER (WHERE t.status <> 'VOIDED') AS "firstDate"
+      FROM transactions t
+      JOIN financial_accounts a ON a.organization_id = t.organization_id AND a.id = t.account_id
+      WHERE t.organization_id = ${organizationId}::uuid
+      GROUP BY t.account_id`;
+    return new Map(
+      rows.map((row) => [
+        row.accountId,
+        {
+          totalIn: row.totalIn,
+          totalOut: row.totalOut,
+          activeCount: row.activeCount,
+          firstDate: row.firstDate ? toBusinessDate(row.firstDate) : null,
+        },
+      ]),
+    );
   }
 
   private async find(

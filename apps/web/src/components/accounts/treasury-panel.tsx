@@ -197,9 +197,13 @@ export function TreasuryPanel() {
                     data-testid={`account-${account.name}`}
                   >
                     <td className="px-6 py-3">
-                      <div className="font-medium">
+                      <Link
+                        href={`/o/${organization.id}/transactions?accountId=${account.id}`}
+                        className="font-medium hover:underline"
+                        title={t('viewTransactions', { name: account.name })}
+                      >
                         <bdi>{account.name}</bdi>
-                      </div>
+                      </Link>
                       {account.institution ? (
                         <div className="text-xs text-muted-foreground">
                           <bdi>{account.institution}</bdi>

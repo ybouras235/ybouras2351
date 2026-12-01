@@ -15,7 +15,7 @@ generator client {
 datasource db {
   provider   = "postgresql"
   url        = env("DATABASE_URL")
-  extensions = [citext]
+  extensions = [citext, pg_trgm]
 }
 
 /// Table technique : version des données de référence (catégories système, plans…)
@@ -128,6 +128,7 @@ model Organization {
   financialAccounts FinancialAccount[]
   categories        Category[]
   exchangeRates     ExchangeRate[]
+  transactions      Transaction[]
 
   @@map("organizations")
 }
@@ -229,7 +230,8 @@ model FinancialAccount {
   createdAt          DateTime             @default(now()) @map("created_at") @db.Timestamptz(3)
   updatedAt          DateTime             @updatedAt @map("updated_at") @db.Timestamptz(3)
 
-  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+  organization Organization  @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+  transactions Transaction[]
 
   /// Clé composite : les transactions (Sprint 3) référenceront (organization_id, id), ce qui
   /// empêche en base de rattacher une écriture au compte d'une autre organisation.
@@ -252,10 +254,11 @@ model Category {
   createdAt      DateTime     @default(now()) @map("created_at") @db.Timestamptz(3)
   updatedAt      DateTime     @updatedAt @map("updated_at") @db.Timestamptz(3)
 
-  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+  organization Organization  @relation(fields: [organizationId], references: [id], onDelete: Restrict)
   /// Parent dans la MÊME organisation (clé étrangère composite).
-  parent       Category?    @relation("CategoryTree", fields: [organizationId, parentId], references: [organizationId, id], onDelete: Restrict, onUpdate: Restrict)
-  children     Category[]   @relation("CategoryTree")
+  parent       Category?     @relation("CategoryTree", fields: [organizationId, parentId], references: [organizationId, id], onDelete: Restrict, onUpdate: Restrict)
+  children     Category[]    @relation("CategoryTree")
+  transactions Transaction[]
 
   @@unique([organizationId, id])
   @@unique([organizationId, kind, name])
@@ -280,4 +283,78 @@ model ExchangeRate {
 
   @@unique([organizationId, currency, baseCurrency, rateDate])
   @@map("exchange_rates")
+}
+
+// ---------------------------------------------------------------------------
+// Sprint 3 — Transactions
+// ---------------------------------------------------------------------------
+
+enum TransactionType {
+  INCOME
+  EXPENSE
+  TRANSFER
+  ADJUSTMENT
+}
+
+enum TransactionDirection {
+  IN
+  OUT
+}
+
+enum TransactionStatus {
+  DRAFT
+  VALIDATED
+  VOIDED
+}
+
+enum TransactionSource {
+  MANUAL
+  IMPORT
+  INTEGRATION
+}
+
+/// Mouvement financier sur un compte. Montant toujours positif, sens porté par `direction`.
+/// Seules les transactions VALIDATED entrent dans les soldes et les indicateurs.
+model Transaction {
+  id              String               @id @default(uuid(7)) @db.Uuid
+  organizationId  String               @map("organization_id") @db.Uuid
+  accountId       String               @map("account_id") @db.Uuid
+  date            DateTime             @db.Date
+  description     String
+  amount          Decimal              @db.Decimal(19, 4)
+  direction       TransactionDirection
+  /// Copie de la devise du compte, figée à la saisie (la devise d'un compte se verrouille dès sa première transaction).
+  currency        String               @db.Char(3)
+  type            TransactionType
+  categoryId      String?              @map("category_id") @db.Uuid
+  externalRef     String?              @map("external_ref")
+  status          TransactionStatus    @default(DRAFT)
+  source          TransactionSource    @default(MANUAL)
+  /// Identifiant commun aux deux écritures d'un transfert entre comptes.
+  transferGroupId String?              @map("transfer_group_id") @db.Uuid
+  /// Empreinte de détection des doublons (compte, date, montant, sens, libellé normalisé, référence).
+  dedupHash       String               @map("dedup_hash")
+  voidReason      String?              @map("void_reason")
+  validatedAt     DateTime?            @map("validated_at") @db.Timestamptz(3)
+  validatedById   String?              @map("validated_by_id") @db.Uuid
+  voidedAt        DateTime?            @map("voided_at") @db.Timestamptz(3)
+  voidedById      String?              @map("voided_by_id") @db.Uuid
+  createdById     String?              @map("created_by_id") @db.Uuid
+  /// Verrouillage optimiste : incrémentée à chaque modification.
+  version         Int                  @default(1)
+  createdAt       DateTime             @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt       DateTime             @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  organization Organization     @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+  /// Clés composites : le compte et la catégorie appartiennent forcément à la même organisation.
+  account      FinancialAccount @relation(fields: [organizationId, accountId], references: [organizationId, id], onDelete: Restrict, onUpdate: Restrict)
+  category     Category?        @relation(fields: [organizationId, categoryId], references: [organizationId, id], onDelete: Restrict, onUpdate: Restrict)
+
+  @@index([organizationId, date(sort: Desc), id(sort: Desc)])
+  @@index([organizationId, accountId, status, date])
+  @@index([organizationId, categoryId])
+  @@index([organizationId, dedupHash])
+  @@index([transferGroupId])
+  @@index([description(ops: raw("gin_trgm_ops"))], type: Gin)
+  @@map("transactions")
 }

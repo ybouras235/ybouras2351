@@ -24,6 +24,7 @@ import { CategoriesModule } from './modules/categories/categories.module';
 import { ExchangeRatesModule } from './modules/exchange-rates/exchange-rates.module';
 import { HealthModule } from './modules/health/health.module';
 import { OrganizationsModule } from './modules/organizations/organizations.module';
+import { TransactionsModule } from './modules/transactions/transactions.module';
 
 /**
  * Module racine du serveur HTTP (monolithe modulaire : un module par domaine métier).
@@ -72,6 +73,7 @@ export class AppModule {
         AccountsModule,
         CategoriesModule,
         ExchangeRatesModule,
+        TransactionsModule,
         HealthModule,
       ],
       providers: [

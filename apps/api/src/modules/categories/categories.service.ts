@@ -43,6 +43,10 @@ const RULE_ERRORS: Record<CategoryRuleViolation, [string, HttpStatus]> = {
     'Une catégorie proposée par défaut peut être archivée, pas supprimée',
     HttpStatus.CONFLICT,
   ],
+  CATEGORY_IN_USE: [
+    'Des transactions utilisent cette catégorie : archivez-la plutôt que de la supprimer',
+    HttpStatus.CONFLICT,
+  ],
 };
 
 function ruleException(violation: CategoryRuleViolation): AppException {
@@ -248,9 +252,13 @@ export class CategoriesService {
       const children = await tx.category.count({
         where: { organizationId: membership.organizationId, parentId: category.id },
       });
+      const usage = await tx.transaction.count({
+        where: { organizationId: membership.organizationId, categoryId: category.id },
+      });
       const violation = checkDeletion({
         isSystem: category.systemKey !== null,
         hasChildren: children > 0,
+        inUse: usage > 0,
       });
       if (violation) throw ruleException(violation);
       await tx.category.delete({ where: { id: category.id } });

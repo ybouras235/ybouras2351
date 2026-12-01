@@ -51,8 +51,13 @@ export interface FinancialAccountDto {
   currency: string;
   openingBalance: string;
   openingBalanceDate: string;
-  /** Solde actuel = solde initial + mouvements validés (les transactions arrivent au Sprint 3). */
+  /** Solde à ce jour = solde initial + entrées − sorties validées (de la date du solde initial à aujourd'hui). */
   balance: string;
+  /**
+   * Le compte a des transactions (hors annulées) : sa devise est alors figée et la date du solde
+   * initial ne peut pas dépasser la première transaction.
+   */
+  hasTransactions: boolean;
   isActive: boolean;
   createdAt: string;
 }

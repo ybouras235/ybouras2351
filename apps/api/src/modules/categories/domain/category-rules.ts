@@ -6,7 +6,8 @@ export type CategoryRuleViolation =
   | 'PARENT_ARCHIVED'
   | 'CATEGORY_HAS_CHILDREN'
   | 'PNL_CLASS_INCOMPATIBLE'
-  | 'SYSTEM_CATEGORY_NOT_DELETABLE';
+  | 'SYSTEM_CATEGORY_NOT_DELETABLE'
+  | 'CATEGORY_IN_USE';
 
 interface CategoryShape {
   id: string;
@@ -40,14 +41,16 @@ export function checkPnlClass(
 }
 
 /**
- * Suppression définitive : uniquement une catégorie personnalisée sans sous-catégorie.
- * (À partir du Sprint 3, s'y ajoutera : non utilisée par une transaction.) Sinon : archivage.
+ * Suppression définitive : uniquement une catégorie personnalisée, sans sous-catégorie et utilisée
+ * par aucune transaction. Sinon : archivage.
  */
 export function checkDeletion(input: {
   isSystem: boolean;
   hasChildren: boolean;
+  inUse: boolean;
 }): CategoryRuleViolation | null {
   if (input.isSystem) return 'SYSTEM_CATEGORY_NOT_DELETABLE';
   if (input.hasChildren) return 'CATEGORY_HAS_CHILDREN';
+  if (input.inUse) return 'CATEGORY_IN_USE';
   return null;
 }

@@ -63,6 +63,23 @@ Cinq gardes globaux s'exécutent dans cet ordre (`app.module.ts`) :
 - **Clés composites** `(organization_id, id)` sur les comptes et les catégories. Le parent d'une catégorie est contraint en base à la même organisation ; les transactions du Sprint 3 référenceront les comptes de la même façon.
 - **Dates métier** : `common/dates/business-date.ts`. « Aujourd'hui » est calculé dans le fuseau de l'organisation à partir de la base IANA, sans aucun décalage codé en dur.
 
+### Transactions (Sprint 3)
+
+| Élément                | Règle                                                                                                                                                                                                                                   |
+| ---------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Statuts                | `DRAFT` → `VALIDATED` → `VOIDED` (ou `DRAFT` → `VOIDED`). Seules les écritures **validées** comptent dans les soldes et les totaux.                                                                                                     |
+| Immuabilité            | Une écriture validée ne se modifie ni ne se supprime ; elle s'annule avec un motif. Garanti dans l'API **et** en base, par le trigger `transactions_protect_finalized`.                                                                 |
+| Montant et sens        | Montant toujours > 0, sens (`IN`/`OUT`) séparé. Il est imposé pour les revenus et les dépenses, choisi pour un ajustement. Contraintes CHECK en base.                                                                                   |
+| Transferts             | Deux écritures `TRANSFER` liées par `transfer_group_id`, validées, annulées et supprimées ensemble. Elles sont exclues des totaux d'entrées et de sorties. Entre deux devises, le montant reçu est saisi explicitement.                 |
+| Intégrité multi-tenant | Clés étrangères composites `(organization_id, account_id)` et `(organization_id, category_id)`.                                                                                                                                         |
+| Soldes                 | `solde initial + Σ entrées − Σ sorties` des écritures validées datées de la date du solde initial à aujourd'hui (fuseau de l'organisation), calculé en SQL (`SUM` sur `NUMERIC`). La devise d'un compte se fige à sa première écriture. |
+| Doublons               | Empreinte SHA-256 (compte, date, montant, sens, libellé normalisé, référence). Un doublon probable renvoie 409 `POSSIBLE_DUPLICATE`, et l'utilisateur peut confirmer (`allowDuplicate`).                                                |
+| Concurrence            | Champ `version`, exigé pour modifier un brouillon ; 409 `CONCURRENT_UPDATE` si la version a changé entre-temps.                                                                                                                         |
+| Recherche              | Filtres (compte, catégorie, type, statut, sens, période, montant), tri, pagination côté serveur. Recherche insensible à la casse, avec un index trigramme sur le libellé.                                                               |
+| Historique             | `GET …/transactions/:id/history` : les entrées du journal d'audit propres à la transaction et à son transfert.                                                                                                                          |
+
+Interface : les filtres de la liste sont portés par l'URL (partage, favoris, bouton « Précédent ») ; le montant est signé et coloré (le signe garantit l'accessibilité) ; une fiche de détail regroupe les actions et l'historique.
+
 ### IP du client derrière un proxy
 
 L'API applique `trust proxy = TRUST_PROXY` (par défaut `loopback`). En production, derrière un répartiteur de charge, il faut lui faire confiance (ex. `TRUST_PROXY=2` : répartiteur + Next.js). Sinon tous les utilisateurs partagent la même IP pour la limitation de débit.
