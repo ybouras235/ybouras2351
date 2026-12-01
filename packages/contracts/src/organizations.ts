@@ -79,6 +79,11 @@ export interface OrganizationDto {
   phone: string | null;
   address: z.infer<typeof addressSchema> | null;
   createdAt: string;
+  /**
+   * La devise de base ne peut plus changer dès qu'il existe des données financières
+   * (comptes, taux de change) : tous les montants convertis en dépendent.
+   */
+  baseCurrencyLocked: boolean;
   /** Rôle de l'utilisateur courant dans cette organisation. */
   myRole: Role;
 }

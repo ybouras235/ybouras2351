@@ -123,8 +123,11 @@ model Organization {
   updatedAt            DateTime  @updatedAt @map("updated_at") @db.Timestamptz(3)
   archivedAt           DateTime? @map("archived_at") @db.Timestamptz(3)
 
-  members     OrganizationMember[]
-  invitations Invitation[]
+  members           OrganizationMember[]
+  invitations       Invitation[]
+  financialAccounts FinancialAccount[]
+  categories        Category[]
+  exchangeRates     ExchangeRate[]
 
   @@map("organizations")
 }
@@ -185,4 +188,96 @@ model AuditLog {
   @@index([organizationId, createdAt(sort: Desc)])
   @@index([actorUserId, createdAt(sort: Desc)])
   @@map("audit_logs")
+}
+
+// ---------------------------------------------------------------------------
+// Sprint 2 — Comptes financiers, catégories, taux de change
+// ---------------------------------------------------------------------------
+
+enum FinancialAccountType {
+  BANK
+  CASH
+  CARD
+  SAVINGS
+  OTHER
+}
+
+enum CategoryKind {
+  INCOME
+  EXPENSE
+}
+
+enum PnlClass {
+  REVENUE
+  COST_OF_SALES
+  OPERATING_EXPENSE
+  FINANCIAL
+  TAX
+  OTHER
+}
+
+model FinancialAccount {
+  id                 String               @id @default(uuid(7)) @db.Uuid
+  organizationId     String               @map("organization_id") @db.Uuid
+  name               String               @db.Citext
+  type               FinancialAccountType
+  institution        String?
+  currency           String               @db.Char(3)
+  openingBalance     Decimal              @map("opening_balance") @db.Decimal(19, 4)
+  openingBalanceDate DateTime             @map("opening_balance_date") @db.Date
+  isActive           Boolean              @default(true) @map("is_active")
+  createdAt          DateTime             @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt          DateTime             @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+
+  /// Clé composite : les transactions (Sprint 3) référenceront (organization_id, id), ce qui
+  /// empêche en base de rattacher une écriture au compte d'une autre organisation.
+  @@unique([organizationId, id])
+  @@unique([organizationId, name])
+  @@map("financial_accounts")
+}
+
+model Category {
+  id             String       @id @default(uuid(7)) @db.Uuid
+  organizationId String       @map("organization_id") @db.Uuid
+  kind           CategoryKind
+  name           String       @db.Citext
+  pnlClass       PnlClass     @map("pnl_class")
+  parentId       String?      @map("parent_id") @db.Uuid
+  color          String       @db.Char(7)
+  /// Identifiant stable des catégories proposées par défaut (null pour une catégorie personnalisée).
+  systemKey      String?      @map("system_key")
+  archivedAt     DateTime?    @map("archived_at") @db.Timestamptz(3)
+  createdAt      DateTime     @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt      DateTime     @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+  /// Parent dans la MÊME organisation (clé étrangère composite).
+  parent       Category?    @relation("CategoryTree", fields: [organizationId, parentId], references: [organizationId, id], onDelete: Restrict, onUpdate: Restrict)
+  children     Category[]   @relation("CategoryTree")
+
+  @@unique([organizationId, id])
+  @@unique([organizationId, kind, name])
+  @@unique([organizationId, systemKey])
+  @@index([organizationId, parentId])
+  @@map("categories")
+}
+
+/// Taux saisi manuellement : 1 unité de `currency` = `rate` unités de `baseCurrency`.
+model ExchangeRate {
+  id             String   @id @default(uuid(7)) @db.Uuid
+  organizationId String   @map("organization_id") @db.Uuid
+  currency       String   @db.Char(3)
+  baseCurrency   String   @map("base_currency") @db.Char(3)
+  rate           Decimal  @db.Decimal(19, 8)
+  rateDate       DateTime @map("rate_date") @db.Date
+  source         String   @default("MANUAL")
+  createdById    String?  @map("created_by_id") @db.Uuid
+  createdAt      DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+
+  @@unique([organizationId, currency, baseCurrency, rateDate])
+  @@map("exchange_rates")
 }

@@ -17,7 +17,7 @@ import {
 import { zodToOpenApi } from '../../common/openapi/zod-to-openapi';
 import { ZodPipe } from '../../common/validation/zod.pipe';
 import { PrismaService } from '../../infra/prisma/prisma.service';
-import { toOrganizationDto } from './organization.mapper';
+import { baseCurrencyUsage, isBaseCurrencyLocked, toOrganizationDto } from './organization.mapper';
 import { OrganizationsService } from './organizations.service';
 
 @ApiTags('Organisations')
@@ -44,10 +44,12 @@ export class OrganizationsController {
   async list(@CurrentUser() user: AuthenticatedUser): Promise<OrganizationDto[]> {
     const memberships = await this.prisma.organizationMember.findMany({
       where: { userId: user.userId, organization: { archivedAt: null } },
-      include: { organization: true },
+      include: { organization: { include: baseCurrencyUsage } },
       orderBy: { createdAt: 'asc' },
     });
-    return memberships.map((m) => toOrganizationDto(m.organization, m.role));
+    return memberships.map(({ organization: { _count, ...organization }, role }) =>
+      toOrganizationDto(organization, role, isBaseCurrencyLocked({ _count })),
+    );
   }
 
   @Get(':orgId')

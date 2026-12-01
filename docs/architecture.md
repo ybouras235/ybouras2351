@@ -50,6 +50,19 @@ Cinq gardes globaux s'exécutent dans cet ordre (`app.module.ts`) :
 - **Règles des membres** (`organizations/domain/member-rules.ts`) : fonctions pures. Seul un Owner gère le rôle Owner, et il reste toujours au moins un Owner. Les lignes Owner sont verrouillées (`FOR UPDATE`) pour que deux opérations simultanées ne puissent pas retirer les deux derniers.
 - **Test matriciel d'isolation** (`test/tenancy.int-spec.ts`) : il découvre toutes les routes, vérifie que chaque route `:orgId` déclare une permission, et qu'un membre d'une autre organisation reçoit 404 partout. Toute nouvelle route hors organisation doit être ajoutée explicitement à la liste revue.
 
+### Référentiels financiers (Sprint 2)
+
+| Module           | Routes                               | Règles principales                                                                                                                                                                                                                                                                                                                                        |
+| ---------------- | ------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `accounts`       | `/orgs/:orgId/accounts`, `…/summary` | Solde initial en `NUMERIC(19,4)`, nom unique par organisation (insensible à la casse), désactivation plutôt que suppression. `summary` calcule la trésorerie disponible (fonction pure `domain/treasury.ts`).                                                                                                                                             |
+| `categories`     | `/orgs/:orgId/categories`            | Catégories système créées dans la langue de l'organisation (et recréées si elles manquent), un seul niveau de sous-catégories de même nature, classement `pnlClass` compatible avec la nature (contrôlé aussi par une contrainte CHECK), archivage en cascade du parent vers les enfants, suppression réservée aux catégories personnalisées sans enfant. |
+| `exchange-rates` | `/orgs/:orgId/exchange-rates`        | Taux saisi vers la devise de base (1 devise = taux × base), remplacé s'il existe déjà pour la même date. La conversion utilise le dernier taux connu à la date du calcul.                                                                                                                                                                                 |
+
+- **Aucune addition de devises différentes** : `Money.convert(rate, devise)` est la seule conversion possible. Une devise sans taux est exclue du total et signalée (`unconvertedCurrencies`) ; le total n'est jamais faussé.
+- **Devise de base figée** dès qu'un compte ou un taux existe (`BASE_CURRENCY_LOCKED`, indicateur `baseCurrencyLocked` dans la réponse de l'organisation).
+- **Clés composites** `(organization_id, id)` sur les comptes et les catégories. Le parent d'une catégorie est contraint en base à la même organisation ; les transactions du Sprint 3 référenceront les comptes de la même façon.
+- **Dates métier** : `common/dates/business-date.ts`. « Aujourd'hui » est calculé dans le fuseau de l'organisation à partir de la base IANA, sans aucun décalage codé en dur.
+
 ### IP du client derrière un proxy
 
 L'API applique `trust proxy = TRUST_PROXY` (par défaut `loopback`). En production, derrière un répartiteur de charge, il faut lui faire confiance (ex. `TRUST_PROXY=2` : répartiteur + Next.js). Sinon tous les utilisateurs partagent la même IP pour la limitation de débit.

@@ -49,6 +49,8 @@ test('l’arabe s’affiche de droite à gauche et le changement de langue conse
 }) => {
   const { orgId } = await signUpViaApi(page.request, { organization: '[DEMO] Atlas' });
   await page.goto(`/fr/o/${orgId ?? ''}/budgets`);
+  // Attendre l'hydratation : sinon le changement de langue n'est pas encore écouté.
+  await page.waitForLoadState('networkidle');
   await page.getByLabel('Langue').selectOption('ar');
   await expect(page).toHaveURL(new RegExp(`/ar/o/${orgId ?? ''}/budgets$`));
   await expect(page.locator('html')).toHaveAttribute('dir', 'rtl');

@@ -17,8 +17,11 @@ import { PrismaModule } from './infra/prisma/prisma.module';
 import { QueueModule } from './infra/queue/queue.module';
 import { redisOptionsFromUrl } from './infra/redis/redis-options';
 import { RedisModule } from './infra/redis/redis.module';
+import { AccountsModule } from './modules/accounts/accounts.module';
 import { AuditModule } from './modules/audit/audit.module';
 import { AuthModule } from './modules/auth/auth.module';
+import { CategoriesModule } from './modules/categories/categories.module';
+import { ExchangeRatesModule } from './modules/exchange-rates/exchange-rates.module';
 import { HealthModule } from './modules/health/health.module';
 import { OrganizationsModule } from './modules/organizations/organizations.module';
 
@@ -66,6 +69,9 @@ export class AppModule {
         AuditModule,
         AuthModule,
         OrganizationsModule,
+        AccountsModule,
+        CategoriesModule,
+        ExchangeRatesModule,
         HealthModule,
       ],
       providers: [

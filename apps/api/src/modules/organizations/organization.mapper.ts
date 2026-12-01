@@ -1,7 +1,11 @@
 import { type OrganizationDto } from '@financepilot/contracts';
 import { type Organization, type Role } from '@prisma/client';
 
-export function toOrganizationDto(org: Organization, myRole: Role): OrganizationDto {
+export function toOrganizationDto(
+  org: Organization,
+  myRole: Role,
+  baseCurrencyLocked: boolean,
+): OrganizationDto {
   return {
     id: org.id,
     legalName: org.legalName,
@@ -17,6 +21,7 @@ export function toOrganizationDto(org: Organization, myRole: Role): Organization
     phone: org.phone,
     address: (org.address as OrganizationDto['address']) ?? null,
     createdAt: org.createdAt.toISOString(),
+    baseCurrencyLocked,
     myRole,
   };
 }
@@ -25,4 +30,15 @@ export function toOrganizationDto(org: Organization, myRole: Role): Organization
 export function auditableOrganization(org: Organization): Record<string, unknown> {
   const { createdAt: _c, updatedAt: _u, archivedAt: _a, id: _id, ...fields } = org;
   return fields;
+}
+
+/** Sélection Prisma des compteurs qui verrouillent la devise de base. */
+export const baseCurrencyUsage = {
+  _count: { select: { financialAccounts: true, exchangeRates: true } },
+} as const;
+
+export function isBaseCurrencyLocked(org: {
+  _count: { financialAccounts: number; exchangeRates: number };
+}): boolean {
+  return org._count.financialAccounts > 0 || org._count.exchangeRates > 0;
 }

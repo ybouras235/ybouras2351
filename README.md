@@ -2,7 +2,7 @@
 
 SaaS de pilotage financier pour PME. Marché de lancement : Maroc (devise par défaut MAD). Langues : français, anglais et arabe (interface RTL).
 
-> **État : Sprint 1 terminé.** Comptes utilisateurs, organisations, membres et rôles, invitations, isolation des organisations et journal d'audit sont livrés. Les modules financiers arrivent à partir du Sprint 2.
+> **État : Sprint 2 terminé.** Comptes utilisateurs, organisations, rôles, audit, comptes financiers, catégories, taux de change et trésorerie disponible sont livrés. Les transactions arrivent au Sprint 3.
 > Cadrage et plan : [`docs/00-CADRAGE-SPRINT0.md`](docs/00-CADRAGE-SPRINT0.md). Cahier des charges : [`docs/CAHIER_DES_CHARGES.md`](docs/CAHIER_DES_CHARGES.md).
 
 ## Stack

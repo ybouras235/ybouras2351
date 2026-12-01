@@ -94,10 +94,12 @@ export function OrganizationSettingsForm() {
           </FormField>
           <FormField
             label={t('baseCurrency')}
-            description={t('baseCurrencyHint')}
+            description={
+              organization.baseCurrencyLocked ? t('baseCurrencyLocked') : t('baseCurrencyHint')
+            }
             error={errors.baseCurrency?.message}
           >
-            <Select {...form.register('baseCurrency')}>
+            <Select disabled={organization.baseCurrencyLocked} {...form.register('baseCurrency')}>
               {[
                 ...PREFERRED_CURRENCIES,
                 ...ISO_4217_CURRENCIES.filter(

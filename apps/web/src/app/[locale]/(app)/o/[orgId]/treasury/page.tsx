@@ -1,12 +1,19 @@
 import type { Metadata } from 'next';
 import { getTranslations } from 'next-intl/server';
-import { SectionPlaceholder } from '@/components/section-placeholder';
+import { TreasuryPanel } from '@/components/accounts/treasury-panel';
+import { PageHeader } from '@/components/page-header';
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations('nav');
   return { title: t('treasury') };
 }
 
-export default function Page() {
-  return <SectionPlaceholder section="treasury" />;
+export default async function TreasuryPage() {
+  const t = await getTranslations();
+  return (
+    <>
+      <PageHeader title={t('nav.treasury')} description={t('sections.treasury')} />
+      <TreasuryPanel />
+    </>
+  );
 }

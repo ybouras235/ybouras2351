@@ -1,6 +1,6 @@
 # Définitions des indicateurs financiers
 
-> **Statut :** squelette (Sprint 0). Chaque formule est implémentée et testée au sprint indiqué. Ce document fait foi : l'infobulle de chaque KPI dans l'interface en reprend la définition.
+> **Statut :** la trésorerie disponible est implémentée (Sprint 2, `apps/api/src/modules/accounts/domain/treasury.ts`) ; les autres indicateurs le seront aux sprints indiqués. Chaque formule est implémentée et testée au sprint indiqué. Ce document fait foi : l'infobulle de chaque KPI dans l'interface en reprend la définition.
 
 ## Règles communes à tous les indicateurs
 

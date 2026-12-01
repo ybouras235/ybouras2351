@@ -190,3 +190,28 @@ describe('Money.allocate', () => {
     expectMoneyError(() => amount.allocate(['0', '0']), 'INVALID_ALLOCATION');
   });
 });
+
+describe('Money.convert', () => {
+  it('convertit avec un taux explicite et arrondit à 4 décimales', () => {
+    const converted = Money.of('100', 'EUR').convert('10.8547', 'MAD');
+    expect(converted.currency).toBe('MAD');
+    expect(converted.toStorageString()).toBe('1085.4700');
+    expect(Money.of('0.33', 'USD').convert('9.87654321', 'MAD').toStorageString()).toBe('3.2593');
+  });
+
+  it('accepte un taux sous forme de Decimal et convertit les montants négatifs', () => {
+    expect(Money.of('-50', 'EUR').convert(new Decimal('10.5'), 'MAD').toString()).toBe('-525.00');
+  });
+
+  it('refuse un taux nul, négatif ou invalide', () => {
+    expectMoneyError(() => Money.of('1', 'EUR').convert('0', 'MAD'), 'INVALID_AMOUNT');
+    expectMoneyError(() => Money.of('1', 'EUR').convert('-1', 'MAD'), 'INVALID_AMOUNT');
+    expectMoneyError(() => Money.of('1', 'EUR').convert('abc', 'MAD'), 'INVALID_AMOUNT');
+    expectMoneyError(() => Money.of('1', 'EUR').convert('1', 'MADX'), 'INVALID_CURRENCY');
+  });
+
+  it('refuse une « conversion » vers la même devise avec un taux différent de 1', () => {
+    expect(Money.of('5', 'MAD').convert('1', 'MAD').toString()).toBe('5.00');
+    expectMoneyError(() => Money.of('5', 'MAD').convert('2', 'MAD'), 'CURRENCY_MISMATCH');
+  });
+});

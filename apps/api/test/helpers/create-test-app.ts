@@ -37,6 +37,9 @@ export function browser(app: INestApplication): ReturnType<typeof request.agent>
 }
 
 const TABLES = [
+  'exchange_rates',
+  'categories',
+  'financial_accounts',
   'audit_logs',
   'invitations',
   'organization_members',

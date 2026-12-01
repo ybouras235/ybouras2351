@@ -14,6 +14,8 @@ export function SettingsTabs() {
   const tabs = [
     { href: `/o/${id}/settings`, label: t('organizationTab') },
     { href: `/o/${id}/settings/members`, label: t('membersTab') },
+    { href: `/o/${id}/settings/categories`, label: t('categoriesTab') },
+    { href: `/o/${id}/settings/currencies`, label: t('currenciesTab') },
     ...(canReadAudit ? [{ href: `/o/${id}/settings/audit`, label: t('auditTab') }] : []),
   ];
 

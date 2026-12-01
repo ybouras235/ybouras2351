@@ -14,7 +14,13 @@ import { AppException } from '../../common/errors/app-exception';
 import { compact } from '../../common/utils/compact';
 import { PrismaService } from '../../infra/prisma/prisma.service';
 import { AuditService, changedFields } from '../audit/audit.service';
-import { auditableOrganization, toOrganizationDto } from './organization.mapper';
+import { seedSystemCategories } from '../categories/domain/seed-system-categories';
+import {
+  auditableOrganization,
+  baseCurrencyUsage,
+  isBaseCurrencyLocked,
+  toOrganizationDto,
+} from './organization.mapper';
 
 type CreateInput = z.output<typeof createOrganizationSchema>;
 type UpdateInput = z.output<typeof updateOrganizationSchema>;
@@ -67,15 +73,17 @@ export class OrganizationsService {
         },
         tx,
       );
-      return toOrganizationDto(org, Role.OWNER);
+      await seedSystemCategories(tx, org.id, org.locale);
+      return toOrganizationDto(org, Role.OWNER, false);
     });
   }
 
   async get(membership: CurrentMembershipContext): Promise<OrganizationDto> {
-    const org = await this.prisma.organization.findUniqueOrThrow({
+    const { _count, ...org } = await this.prisma.organization.findUniqueOrThrow({
       where: { id: membership.organizationId },
+      include: baseCurrencyUsage,
     });
-    return toOrganizationDto(org, membership.role);
+    return toOrganizationDto(org, membership.role, isBaseCurrencyLocked({ _count }));
   }
 
   async update(
@@ -85,9 +93,24 @@ export class OrganizationsService {
   ): Promise<OrganizationDto> {
     const { address, ...fields } = input;
     return this.prisma.$transaction(async (tx) => {
-      const before = await tx.organization.findUniqueOrThrow({
+      const { _count, ...before } = await tx.organization.findUniqueOrThrow({
         where: { id: membership.organizationId },
+        include: baseCurrencyUsage,
       });
+      const locked = isBaseCurrencyLocked({ _count });
+      // Tous les montants convertis dépendent de la devise de base : elle se fige dès qu'il existe
+      // des données financières (comptes, taux de change).
+      if (
+        fields.baseCurrency !== undefined &&
+        fields.baseCurrency !== before.baseCurrency &&
+        locked
+      ) {
+        throw new AppException(
+          'BASE_CURRENCY_LOCKED',
+          'La devise de base ne peut plus être modifiée : des comptes ou des taux de change existent',
+          HttpStatus.CONFLICT,
+        );
+      }
       const after = await tx.organization.update({
         where: { id: membership.organizationId },
         data: { ...compact(fields), ...(address !== undefined ? { address: json(address) } : {}) },
@@ -107,7 +130,7 @@ export class OrganizationsService {
           tx,
         );
       }
-      return toOrganizationDto(after, membership.role);
+      return toOrganizationDto(after, membership.role, locked);
     });
   }
 }

@@ -82,6 +82,29 @@ export class Money {
     return Money.create(result.toDecimalPlaces(STORAGE_SCALE, rounding), this.currency);
   }
 
+  /**
+   * Convertit vers une autre devise avec un taux explicite : 1 unité de la devise courante =
+   * `rate` unités de `targetCurrency`. Résultat arrondi à l'échelle de stockage (HALF_UP).
+   * C'est la seule façon de passer d'une devise à une autre : aucune conversion implicite.
+   */
+  convert(rate: DecimalInput, targetCurrency: string): Money {
+    const factor = toDecimal(rate);
+    if (!factor.isPositive() || factor.isZero()) {
+      throw new MoneyError('INVALID_AMOUNT', 'Un taux de change doit être strictement positif');
+    }
+    const target = toCurrency(targetCurrency);
+    if (target === this.currency && !factor.equals(1)) {
+      throw new MoneyError(
+        'CURRENCY_MISMATCH',
+        'Conversion vers la même devise avec un taux différent de 1',
+      );
+    }
+    return Money.create(
+      this.amount.times(factor).toDecimalPlaces(STORAGE_SCALE, RoundingMode.HALF_UP),
+      target,
+    );
+  }
+
   /** Arrondit à `scale` décimales (par défaut : unités mineures de la devise, ex. 2 pour MAD). */
   round(
     scale: number = minorUnits(this.currency),
