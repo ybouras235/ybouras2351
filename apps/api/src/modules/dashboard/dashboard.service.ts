@@ -11,19 +11,10 @@ import { toBusinessDate, todayIn } from '../../common/dates/business-date';
 import { PrismaService } from '../../infra/prisma/prisma.service';
 import { computeKpis, EXPENSE_CLASSES, type ExpenseClass, type PeriodFigures } from './domain/kpis';
 import { buckets, resolvePeriod } from './domain/periods';
-import { RateBook } from './domain/rate-book';
+import { engagementRows, loadRateBook } from './domain/sources';
 
 type Query = z.output<typeof dashboardQuerySchema>;
 
-interface EngagementRow {
-  flow: 'INCOME' | 'EXPENSE';
-  date: Date;
-  currency: string;
-  pnlClass: string | null;
-  categoryId: string | null;
-  counterpartyId: string | null;
-  amount: string;
-}
 interface FlowRow {
   date: Date;
   currency: string;
@@ -88,25 +79,14 @@ export class DashboardService {
     const rangeFrom = period.previous?.from ?? period.from;
     const rangeTo = period.to;
 
-    const [rates, engagement, flows, accounts, activity, outstanding] = await Promise.all([
-      this.prisma.exchangeRate.findMany({
-        where: { organizationId, baseCurrency: base },
-        select: { currency: true, rateDate: true, rate: true },
-      }),
-      this.engagement(organizationId, rangeFrom, rangeTo),
+    const [book, engagement, flows, accounts, activity, outstanding] = await Promise.all([
+      loadRateBook(this.prisma, organizationId, base),
+      engagementRows(this.prisma, organizationId, rangeFrom, rangeTo),
       this.flows(organizationId, rangeFrom, rangeTo),
       this.accounts(organizationId),
       this.activity(organizationId, rangeTo < today ? rangeTo : today),
       this.outstanding(organizationId, today),
     ]);
-    const book = new RateBook(
-      base,
-      rates.map((r) => ({
-        currency: r.currency,
-        rateDate: toBusinessDate(r.rateDate),
-        rate: r.rate.toFixed(8),
-      })),
-    );
 
     // Résultat (engagement) : conversion de chaque ligne au taux de sa date.
     const lines: (ConvertedLine & { missing: boolean })[] = engagement.map((row) => {
@@ -347,37 +327,6 @@ export class DashboardService {
       });
     }
     return rows;
-  }
-
-  /**
-   * Base engagement (arbitrages A1, A2, A3) : factures émises et fournisseurs en HT à leur date
-   * d'émission, plus les transactions validées de revenu ou de dépense qui ne règlent aucune
-   * facture (une transaction de paiement n'est jamais recomptée).
-   */
-  private engagement(organizationId: string, from: string, to: string): Promise<EngagementRow[]> {
-    return this.prisma.$queryRaw<EngagementRow[]>`
-      SELECT CASE WHEN d.kind = 'INVOICE' THEN 'INCOME' ELSE 'EXPENSE' END AS flow,
-        d.issue_date AS date, d.currency, c.pnl_class::text AS "pnlClass",
-        d.category_id AS "categoryId", d.counterparty_id AS "counterpartyId",
-        SUM(d.subtotal)::text AS amount
-      FROM documents d
-      LEFT JOIN categories c ON c.organization_id = d.organization_id AND c.id = d.category_id
-      WHERE d.organization_id = ${organizationId}::uuid AND d.lifecycle = 'ISSUED'
-        AND d.issue_date BETWEEN ${from}::date AND ${to}::date
-      GROUP BY 1, 2, 3, 4, 5, 6
-      UNION ALL
-      SELECT t.type::text AS flow, t.date, t.currency, c.pnl_class::text,
-        t.category_id, t.counterparty_id, SUM(t.amount)::text
-      FROM transactions t
-      LEFT JOIN categories c ON c.organization_id = t.organization_id AND c.id = t.category_id
-      WHERE t.organization_id = ${organizationId}::uuid AND t.status = 'VALIDATED'
-        AND t.type IN ('INCOME', 'EXPENSE')
-        AND t.date BETWEEN ${from}::date AND ${to}::date
-        AND NOT EXISTS (
-          SELECT 1 FROM payments p
-          WHERE p.organization_id = t.organization_id AND p.transaction_id = t.id
-        )
-      GROUP BY 1, 2, 3, 4, 5, 6`;
   }
 
   /** Base trésorerie : transactions validées (TTC), hors transferts entre comptes. */

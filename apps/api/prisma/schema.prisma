@@ -134,6 +134,8 @@ model Organization {
   payments          Payment[]
   importBatches     ImportBatch[]
   importRows        ImportRow[]
+  budgets           Budget[]
+  budgetLines       BudgetLine[]
 
   @@map("organizations")
 }
@@ -265,6 +267,7 @@ model Category {
   parent       Category?     @relation("CategoryTree", fields: [organizationId, parentId], references: [organizationId, id], onDelete: Restrict, onUpdate: Restrict)
   children     Category[]    @relation("CategoryTree")
   transactions Transaction[]
+  budgetLines  BudgetLine[]
   documents    Document[]
 
   @@unique([organizationId, id])
@@ -556,4 +559,67 @@ model ImportRow {
 
   @@unique([batchId, rowNumber])
   @@map("import_rows")
+}
+
+// ---------------------------------------------------------------------------
+// Budgets (CDC §4.14) — Sprint 7
+// ---------------------------------------------------------------------------
+
+enum BudgetPeriodicity {
+  MONTHLY
+  QUARTERLY
+  YEARLY
+}
+
+enum BudgetStatus {
+  DRAFT
+  ACTIVE
+  ARCHIVED
+}
+
+/// Budget sur 12 mois à partir de startDate, découpé en périodes (12, 4 ou 1), en devise de base.
+/// Une révision est une copie (revisionOf) ; son activation archive le budget révisé.
+model Budget {
+  id                    String            @id @default(uuid(7)) @db.Uuid
+  organizationId        String            @map("organization_id") @db.Uuid
+  name                  String
+  periodicity           BudgetPeriodicity
+  startDate             DateTime          @map("start_date") @db.Date
+  currency              String            @db.Char(3)
+  status                BudgetStatus      @default(DRAFT)
+  alertThresholdPercent Int               @default(90) @map("alert_threshold_percent") @db.SmallInt
+  revisionOfId          String?           @map("revision_of_id") @db.Uuid
+  revisionNumber        Int               @default(1) @map("revision_number")
+  version               Int               @default(1)
+  createdById           String?           @map("created_by_id") @db.Uuid
+  createdAt             DateTime          @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt             DateTime          @updatedAt @map("updated_at") @db.Timestamptz(3)
+  activatedAt           DateTime?         @map("activated_at") @db.Timestamptz(3)
+  archivedAt            DateTime?         @map("archived_at") @db.Timestamptz(3)
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+  revisionOf   Budget?      @relation("BudgetRevision", fields: [organizationId, revisionOfId], references: [organizationId, id], onDelete: Restrict, onUpdate: Restrict)
+  revisions    Budget[]     @relation("BudgetRevision")
+  lines        BudgetLine[]
+
+  @@unique([organizationId, id])
+  @@index([organizationId, status, startDate])
+  @@map("budgets")
+}
+
+/// Montant budgété pour une catégorie et une période (index 0 = première période).
+model BudgetLine {
+  id             String  @id @default(uuid(7)) @db.Uuid
+  organizationId String  @map("organization_id") @db.Uuid
+  budgetId       String  @map("budget_id") @db.Uuid
+  categoryId     String  @map("category_id") @db.Uuid
+  periodIndex    Int     @map("period_index") @db.SmallInt
+  amount         Decimal @db.Decimal(19, 4)
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+  budget       Budget       @relation(fields: [organizationId, budgetId], references: [organizationId, id], onDelete: Cascade, onUpdate: Restrict)
+  category     Category     @relation(fields: [organizationId, categoryId], references: [organizationId, id], onDelete: Restrict, onUpdate: Restrict)
+
+  @@unique([budgetId, categoryId, periodIndex])
+  @@map("budget_lines")
 }

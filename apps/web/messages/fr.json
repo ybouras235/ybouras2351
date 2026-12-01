@@ -244,7 +244,14 @@
     "import_created": "Fichier importé",
     "import_completed": "Import confirmé",
     "import_cancelled": "Import abandonné",
-    "data_exported": "Données exportées"
+    "data_exported": "Données exportées",
+    "budget_created": "Budget créé",
+    "budget_updated": "Budget modifié",
+    "budget_lines_updated": "Montants du budget modifiés",
+    "budget_activated": "Budget activé",
+    "budget_revised": "Révision de budget créée",
+    "budget_archived": "Budget archivé",
+    "budget_deleted": "Brouillon de budget supprimé"
   },
   "errors": {
     "generic": "Une erreur est survenue. Réessayez.",
@@ -320,7 +327,12 @@
     "IMPORT_NOT_FOUND": "Cet import est introuvable.",
     "IMPORT_WRONG_STATUS": "Cette action n’est plus possible pour cet import.",
     "IMPORT_ROW_NOT_FOUND": "Cette ligne est introuvable.",
-    "IMPORT_ROW_INVALID": "Une ligne en erreur ne peut pas être importée."
+    "IMPORT_ROW_INVALID": "Une ligne en erreur ne peut pas être importée.",
+    "BUDGET_NOT_FOUND": "Ce budget est introuvable.",
+    "BUDGET_NOT_DRAFT": "Seul un brouillon se modifie : révisez le budget actif.",
+    "BUDGET_NOT_ACTIVE": "Seul un budget actif peut être révisé ou archivé.",
+    "BUDGET_PERIODS_MISMATCH": "Chaque ligne doit avoir un montant par période.",
+    "BUDGET_PARENT_AND_CHILD": "Budgétez une catégorie ou ses sous-catégories, pas les deux."
   },
   "sidebar": {
     "label": "Barre latérale",
@@ -773,7 +785,10 @@
       "noRevenue": "Aucun revenu sur la période.",
       "overdue": "Créances et dettes en retard",
       "budget": "Budget et réel",
-      "budgetSoon": "La comparaison budget / réel arrivera avec le module Budgets."
+      "seeBudgets": "Voir les budgets",
+      "createBudget": "Créer un budget",
+      "budgetOnTrack": "{count, plural, one {Budget actif respecté sur la période en cours.} other {# budgets actifs respectés sur la période en cours.}}",
+      "noActiveBudget": "Aucun budget actif."
     },
     "showData": "Voir les données",
     "others": "Autres",
@@ -992,5 +1007,153 @@
     "label": "Exporter",
     "csvLabel": "Exporter en CSV",
     "xlsxLabel": "Exporter en Excel"
+  },
+  "agedBalance": {
+    "loading": "Calcul en cours…",
+    "asOf": "Restant dû TTC au {date}, en {currency}",
+    "unconverted": "Montants en {currencies} exclus du total faute de taux de change du jour.",
+    "addRate": "Saisir un taux",
+    "aging": {
+      "notDue": "Non échues",
+      "d1to30": "1 à 30 jours",
+      "d31to60": "31 à 60 jours",
+      "d61to90": "61 à 90 jours",
+      "over90": "Plus de 90 jours"
+    },
+    "schedule": {
+      "overdue": "En retard",
+      "next7": "Sous 7 jours",
+      "d8to30": "8 à 30 jours",
+      "d31to60": "31 à 60 jours",
+      "later": "Au-delà de 60 jours"
+    },
+    "documentCount": "{count, plural, =0 {Aucune facture} one {# facture} other {# factures}}",
+    "byCustomer": "Ancienneté par client",
+    "customer": "Client",
+    "total": "Total TTC",
+    "dueDate": "Échéance",
+    "reference": "Numéro",
+    "delay": "Retard ou délai",
+    "remaining": "Reste dû",
+    "daysLate": "{days, plural, one {# jour de retard} other {# jours de retard}}",
+    "daysLeft": "{days, plural, one {dans # jour} other {dans # jours}}",
+    "dueToday": "Échéance aujourd’hui",
+    "INVOICE": {
+      "total": "Créances clients",
+      "bucketsLabel": "Créances par ancienneté",
+      "emptyTitle": "Aucune créance",
+      "emptyDescription": "Toutes les factures émises sont encaissées.",
+      "noCounterparty": "Sans client",
+      "listTitle": "Factures à encaisser",
+      "counterparty": "Client",
+      "note": "Ancienneté = jours écoulés depuis l’échéance. Seuls les paiements validés réduisent le restant dû."
+    },
+    "BILL": {
+      "total": "Dettes fournisseurs",
+      "bucketsLabel": "Échéancier des paiements",
+      "emptyTitle": "Aucune dette",
+      "emptyDescription": "Toutes les factures fournisseurs sont payées.",
+      "noCounterparty": "Sans fournisseur",
+      "listTitle": "Paiements à venir",
+      "counterparty": "Fournisseur",
+      "note": "Classement par jours restant avant l’échéance. Seuls les paiements validés réduisent le restant dû."
+    }
+  },
+  "budgets": {
+    "intro": "Budgets mensuels, trimestriels ou annuels par catégorie, comparés au réel (base engagement, HT) avec écarts et alertes de dépassement.",
+    "new": "Nouveau budget",
+    "loading": "Chargement…",
+    "listTitle": "Budgets",
+    "showArchived": "Afficher les archivés",
+    "emptyTitle": "Aucun budget",
+    "emptyDescription": "Créez un budget pour suivre vos dépenses et vos objectifs de revenus par catégorie.",
+    "name": "Nom",
+    "period": "Période",
+    "expenses": "Dépenses : réel / budget",
+    "status": "État",
+    "revision": "Révision {number}",
+    "range": "{from} – {to}",
+    "consumed": "{actual} / {budget}",
+    "alertCount": "{count, plural, one {# alerte} other {# alertes}}",
+    "actualNote": "Réel calculé comme le tableau de bord : factures (HT) à leur date d’émission et transactions validées non rattachées. Le réel d’une catégorie inclut ses sous-catégories.",
+    "createTitle": "Nouveau budget",
+    "createDescription": "Un budget couvre 12 mois, découpés en mois, trimestres ou une seule année.",
+    "periodicity": "Découpage",
+    "startMonth": "Premier mois",
+    "threshold": "Seuil d’alerte (%)",
+    "thresholdHelp": "Une dépense est signalée dès qu’elle atteint ce pourcentage du budget.",
+    "back": "Retour",
+    "create": "Créer le budget",
+    "defaultName": "Budget {year}",
+    "periodicities": {
+      "MONTHLY": "Mensuel",
+      "QUARTERLY": "Trimestriel",
+      "YEARLY": "Annuel"
+    },
+    "statuses": {
+      "DRAFT": "Brouillon",
+      "ACTIVE": "Actif",
+      "ARCHIVED": "Archivé"
+    },
+    "lineStatuses": {
+      "EXPENSE": {
+        "ON_TRACK": "Dans le budget",
+        "WARNING": "Seuil atteint",
+        "OVER": "Dépassé"
+      },
+      "INCOME": {
+        "ON_TRACK": "Conforme",
+        "WARNING": "Objectif manqué",
+        "OVER": "Dépassé"
+      }
+    },
+    "alertsTitle": "{count, plural, one {# alerte budgétaire sur la période en cours} other {# alertes budgétaires sur la période en cours}}",
+    "alertAmounts": "{actual} / {budget} ({percent})",
+    "thresholdShort": "alerte à {percent} %",
+    "editLines": "Modifier les montants",
+    "activate": "Activer",
+    "activateTitle": "Activer ce budget ?",
+    "activateDescription": "Ses montants ne seront plus modifiables ; pour les changer, créez une révision.",
+    "activateRevisionDescription": "Cette révision remplacera le budget actif, qui sera archivé.",
+    "revise": "Réviser",
+    "archive": "Archiver",
+    "archiveTitle": "Archiver ce budget ?",
+    "archiveDescription": "Il ne sera plus suivi ni signalé dans les alertes.",
+    "delete": "Supprimer",
+    "deleteTitle": "Supprimer ce brouillon ?",
+    "deleteDescription": "Le brouillon et ses montants seront supprimés.",
+    "revisionNotice": "Révision en cours : le budget actif reste suivi jusqu’à l’activation de cette révision.",
+    "seeCurrent": "Voir le budget actif",
+    "unconverted": "Montants en {currencies} exclus du réel faute de taux de change.",
+    "editorTitle": "Montants budgétés",
+    "editorHelp": "Montants en {currency}, hors taxes, par catégorie et par période. Une cellule vide vaut 0.",
+    "addCategory": "Ajouter une catégorie",
+    "add": "Ajouter",
+    "kinds": {
+      "INCOME": "Revenus",
+      "EXPENSE": "Dépenses"
+    },
+    "category": "Catégorie",
+    "actions": "Actions",
+    "amountLabel": "{category}, {period}",
+    "fillRow": "Recopier",
+    "removeLabel": "Retirer {category}",
+    "noLines": "Aucune catégorie budgétée pour l’instant.",
+    "invalidAmount": "Montant invalide : positif, au plus 4 décimales.",
+    "saveLines": "Enregistrer les montants",
+    "comparisonTitle": "Budget et réel",
+    "periodSelect": "Période",
+    "wholeBudget": "Budget entier",
+    "current": "en cours",
+    "quarter": "{from} – {to}",
+    "budgeted": "Budget",
+    "actual": "Réel",
+    "variance": "Écart",
+    "ratio": "Réalisé",
+    "totals": {
+      "INCOME": "Total revenus",
+      "EXPENSE": "Total dépenses"
+    },
+    "backToList": "Tous les budgets"
   }
 }

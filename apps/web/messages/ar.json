@@ -244,7 +244,14 @@
     "import_created": "استيراد ملف",
     "import_completed": "تأكيد الاستيراد",
     "import_cancelled": "التخلي عن الاستيراد",
-    "data_exported": "تصدير البيانات"
+    "data_exported": "تصدير البيانات",
+    "budget_created": "إنشاء ميزانية",
+    "budget_updated": "تعديل ميزانية",
+    "budget_lines_updated": "تعديل مبالغ الميزانية",
+    "budget_activated": "تفعيل ميزانية",
+    "budget_revised": "إنشاء مراجعة ميزانية",
+    "budget_archived": "أرشفة ميزانية",
+    "budget_deleted": "حذف مسودة ميزانية"
   },
   "errors": {
     "generic": "حدث خطأ. أعد المحاولة.",
@@ -320,7 +327,12 @@
     "IMPORT_NOT_FOUND": "هذا الاستيراد غير موجود.",
     "IMPORT_WRONG_STATUS": "هذا الإجراء لم يعد ممكناً لهذا الاستيراد.",
     "IMPORT_ROW_NOT_FOUND": "هذا السطر غير موجود.",
-    "IMPORT_ROW_INVALID": "لا يمكن استيراد سطر به أخطاء."
+    "IMPORT_ROW_INVALID": "لا يمكن استيراد سطر به أخطاء.",
+    "BUDGET_NOT_FOUND": "هذه الميزانية غير موجودة.",
+    "BUDGET_NOT_DRAFT": "لا تُعدَّل إلا المسودة: راجع الميزانية النشطة.",
+    "BUDGET_NOT_ACTIVE": "لا تُراجَع ولا تُؤرشف إلا الميزانية النشطة.",
+    "BUDGET_PERIODS_MISMATCH": "يجب أن يتضمن كل سطر مبلغاً لكل فترة.",
+    "BUDGET_PARENT_AND_CHILD": "ارصد الفئة أو فئاتها الفرعية، لا كليهما."
   },
   "sidebar": {
     "label": "الشريط الجانبي",
@@ -773,7 +785,10 @@
       "noRevenue": "لا توجد إيرادات خلال الفترة.",
       "overdue": "الديون والمستحقات المتأخرة",
       "budget": "الميزانية والمنجز",
-      "budgetSoon": "ستتوفر مقارنة الميزانية بالمنجز مع وحدة الميزانيات."
+      "seeBudgets": "عرض الميزانيات",
+      "createBudget": "إنشاء ميزانية",
+      "budgetOnTrack": "{count, plural, one {الميزانية النشطة محترمة في الفترة الجارية.} other {# ميزانيات نشطة محترمة في الفترة الجارية.}}",
+      "noActiveBudget": "لا توجد ميزانية نشطة."
     },
     "showData": "عرض البيانات",
     "others": "أخرى",
@@ -992,5 +1007,153 @@
     "label": "تصدير",
     "csvLabel": "تصدير بصيغة CSV",
     "xlsxLabel": "تصدير بصيغة Excel"
+  },
+  "agedBalance": {
+    "loading": "جارٍ الحساب…",
+    "asOf": "المتبقي شامل الضريبة في {date}، بـ {currency}",
+    "unconverted": "استُبعدت مبالغ بـ {currencies} من المجموع لغياب سعر صرف اليوم.",
+    "addRate": "إدخال سعر",
+    "aging": {
+      "notDue": "غير مستحقة",
+      "d1to30": "من 1 إلى 30 يوماً",
+      "d31to60": "من 31 إلى 60 يوماً",
+      "d61to90": "من 61 إلى 90 يوماً",
+      "over90": "أكثر من 90 يوماً"
+    },
+    "schedule": {
+      "overdue": "متأخرة",
+      "next7": "خلال 7 أيام",
+      "d8to30": "من 8 إلى 30 يوماً",
+      "d31to60": "من 31 إلى 60 يوماً",
+      "later": "بعد 60 يوماً"
+    },
+    "documentCount": "{count, plural, =0 {لا فواتير} one {فاتورة واحدة} two {فاتورتان} few {# فواتير} other {# فاتورة}}",
+    "byCustomer": "الأقدمية حسب الزبون",
+    "customer": "الزبون",
+    "total": "المجموع شامل الضريبة",
+    "dueDate": "الاستحقاق",
+    "reference": "الرقم",
+    "delay": "التأخير أو الأجل",
+    "remaining": "المتبقي",
+    "daysLate": "{days, plural, one {متأخرة بيوم} two {متأخرة بيومين} few {متأخرة # أيام} other {متأخرة # يوماً}}",
+    "daysLeft": "{days, plural, one {بعد يوم} two {بعد يومين} few {بعد # أيام} other {بعد # يوماً}}",
+    "dueToday": "تستحق اليوم",
+    "INVOICE": {
+      "total": "ديون الزبناء",
+      "bucketsLabel": "الديون حسب الأقدمية",
+      "emptyTitle": "لا ديون",
+      "emptyDescription": "تم تحصيل كل الفواتير الصادرة.",
+      "noCounterparty": "بدون زبون",
+      "listTitle": "فواتير للتحصيل",
+      "counterparty": "الزبون",
+      "note": "الأقدمية = الأيام المنقضية منذ الاستحقاق. لا يُخفّض المتبقي إلا الأداءات المصادق عليها."
+    },
+    "BILL": {
+      "total": "ديون الموردين",
+      "bucketsLabel": "جدول الأداءات",
+      "emptyTitle": "لا ديون",
+      "emptyDescription": "تم أداء كل فواتير الموردين.",
+      "noCounterparty": "بدون مورد",
+      "listTitle": "الأداءات القادمة",
+      "counterparty": "المورد",
+      "note": "مرتبة حسب الأيام المتبقية قبل الاستحقاق. لا يُخفّض المتبقي إلا الأداءات المصادق عليها."
+    }
+  },
+  "budgets": {
+    "intro": "ميزانيات شهرية أو فصلية أو سنوية حسب الفئة، مقارنة بالمنجز (أساس الاستحقاق، دون ضريبة) مع الفوارق وتنبيهات التجاوز.",
+    "new": "ميزانية جديدة",
+    "loading": "جارٍ التحميل…",
+    "listTitle": "الميزانيات",
+    "showArchived": "عرض المؤرشفة",
+    "emptyTitle": "لا ميزانيات",
+    "emptyDescription": "أنشئ ميزانية لتتبع مصاريفك وأهداف إيراداتك حسب الفئة.",
+    "name": "الاسم",
+    "period": "الفترة",
+    "expenses": "المصاريف: المنجز / الميزانية",
+    "status": "الحالة",
+    "revision": "المراجعة {number}",
+    "range": "{from} – {to}",
+    "consumed": "{actual} / {budget}",
+    "alertCount": "{count, plural, one {تنبيه واحد} two {تنبيهان} few {# تنبيهات} other {# تنبيهاً}}",
+    "actualNote": "يُحسب المنجز كما في لوحة القيادة: الفواتير (دون ضريبة) بتاريخ إصدارها والمعاملات المصادق عليها غير المرتبطة بفاتورة. يشمل منجز الفئة فئاتها الفرعية.",
+    "createTitle": "ميزانية جديدة",
+    "createDescription": "تغطي الميزانية 12 شهراً، مقسمة إلى أشهر أو فصول أو سنة واحدة.",
+    "periodicity": "التقسيم",
+    "startMonth": "الشهر الأول",
+    "threshold": "عتبة التنبيه (%)",
+    "thresholdHelp": "يُنبَّه إلى المصروف بمجرد بلوغه هذه النسبة من الميزانية.",
+    "back": "رجوع",
+    "create": "إنشاء الميزانية",
+    "defaultName": "ميزانية {year}",
+    "periodicities": {
+      "MONTHLY": "شهرية",
+      "QUARTERLY": "فصلية",
+      "YEARLY": "سنوية"
+    },
+    "statuses": {
+      "DRAFT": "مسودة",
+      "ACTIVE": "نشطة",
+      "ARCHIVED": "مؤرشفة"
+    },
+    "lineStatuses": {
+      "EXPENSE": {
+        "ON_TRACK": "ضمن الميزانية",
+        "WARNING": "بلغت العتبة",
+        "OVER": "تجاوز"
+      },
+      "INCOME": {
+        "ON_TRACK": "مطابق",
+        "WARNING": "الهدف غير محقق",
+        "OVER": "تجاوز"
+      }
+    },
+    "alertsTitle": "{count, plural, one {تنبيه ميزانية واحد للفترة الجارية} other {# تنبيهات ميزانية للفترة الجارية}}",
+    "alertAmounts": "{actual} / {budget} ({percent})",
+    "thresholdShort": "تنبيه عند {percent} %",
+    "editLines": "تعديل المبالغ",
+    "activate": "تفعيل",
+    "activateTitle": "تفعيل هذه الميزانية؟",
+    "activateDescription": "لن تُعدَّل مبالغها بعد ذلك؛ لتغييرها أنشئ مراجعة.",
+    "activateRevisionDescription": "ستحل هذه المراجعة محل الميزانية النشطة التي ستُؤرشف.",
+    "revise": "مراجعة",
+    "archive": "أرشفة",
+    "archiveTitle": "أرشفة هذه الميزانية؟",
+    "archiveDescription": "لن تُتابَع ولن تظهر في التنبيهات.",
+    "delete": "حذف",
+    "deleteTitle": "حذف هذه المسودة؟",
+    "deleteDescription": "ستُحذف المسودة ومبالغها.",
+    "revisionNotice": "مراجعة جارية: تبقى الميزانية النشطة متابعة حتى تفعيل هذه المراجعة.",
+    "seeCurrent": "عرض الميزانية النشطة",
+    "unconverted": "استُبعدت مبالغ بـ {currencies} من المنجز لغياب سعر الصرف.",
+    "editorTitle": "المبالغ المرصودة",
+    "editorHelp": "المبالغ بـ {currency}، دون ضريبة، حسب الفئة والفترة. الخانة الفارغة تساوي 0.",
+    "addCategory": "إضافة فئة",
+    "add": "إضافة",
+    "kinds": {
+      "INCOME": "الإيرادات",
+      "EXPENSE": "المصاريف"
+    },
+    "category": "الفئة",
+    "actions": "إجراءات",
+    "amountLabel": "{category}، {period}",
+    "fillRow": "نسخ على الكل",
+    "removeLabel": "إزالة {category}",
+    "noLines": "لا فئات مرصودة بعد.",
+    "invalidAmount": "مبلغ غير صالح: موجب، 4 أرقام عشرية على الأكثر.",
+    "saveLines": "حفظ المبالغ",
+    "comparisonTitle": "الميزانية والمنجز",
+    "periodSelect": "الفترة",
+    "wholeBudget": "الميزانية كاملة",
+    "current": "الجارية",
+    "quarter": "{from} – {to}",
+    "budgeted": "الميزانية",
+    "actual": "المنجز",
+    "variance": "الفارق",
+    "ratio": "نسبة الإنجاز",
+    "totals": {
+      "INCOME": "مجموع الإيرادات",
+      "EXPENSE": "مجموع المصاريف"
+    },
+    "backToList": "كل الميزانيات"
   }
 }

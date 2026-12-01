@@ -1,12 +1,18 @@
 import type { Metadata } from 'next';
 import { getTranslations } from 'next-intl/server';
-import { SectionPlaceholder } from '@/components/section-placeholder';
+import { BudgetsPanel } from '@/components/budgets/budgets-panel';
+import { PageHeader } from '@/components/page-header';
 
 export async function generateMetadata(): Promise<Metadata> {
-  const t = await getTranslations('nav');
-  return { title: t('budgets') };
+  return { title: (await getTranslations('nav'))('budgets') };
 }
 
-export default function Page() {
-  return <SectionPlaceholder section="budgets" />;
+export default async function BudgetsPage() {
+  const t = await getTranslations();
+  return (
+    <>
+      <PageHeader title={t('nav.budgets')} description={t('sections.budgets')} />
+      <BudgetsPanel />
+    </>
+  );
 }

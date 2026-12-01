@@ -20,6 +20,7 @@ import { RedisModule } from './infra/redis/redis.module';
 import { AccountsModule } from './modules/accounts/accounts.module';
 import { AuditModule } from './modules/audit/audit.module';
 import { AuthModule } from './modules/auth/auth.module';
+import { BudgetsModule } from './modules/budgets/budgets.module';
 import { CategoriesModule } from './modules/categories/categories.module';
 import { CounterpartiesModule } from './modules/counterparties/counterparties.module';
 import { DashboardModule } from './modules/dashboard/dashboard.module';
@@ -28,6 +29,7 @@ import { ExportsModule } from './modules/exports/exports.module';
 import { ImportsModule } from './modules/imports/imports.module';
 import { ExchangeRatesModule } from './modules/exchange-rates/exchange-rates.module';
 import { HealthModule } from './modules/health/health.module';
+import { ReceivablesModule } from './modules/receivables/receivables.module';
 import { OrganizationsModule } from './modules/organizations/organizations.module';
 import { TransactionsModule } from './modules/transactions/transactions.module';
 
@@ -84,6 +86,8 @@ export class AppModule {
         DashboardModule,
         ImportsModule,
         ExportsModule,
+        ReceivablesModule,
+        BudgetsModule,
         HealthModule,
       ],
       providers: [

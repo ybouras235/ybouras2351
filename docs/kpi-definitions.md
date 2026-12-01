@@ -48,6 +48,17 @@ Hypothèse : une transaction de revenu ou de dépense non rattachée est prise p
 
 Graphiques : séries par jour (≤ 31 jours), par semaine ISO (≤ 92 jours) ou par mois ; ventilation des dépenses par catégorie (6 premières + « autres ») et du CA par client (5 premiers + « autres »).
 
-## Balance âgée des créances (§4.11)
+## Balance âgée des créances (§4.11) et échéancier des dettes (§4.12)
 
-Âge = date du jour − date d'échéance, en jours, dans le fuseau de l'organisation. Tranches : **non échue** (≤ 0), **1-30**, **31-60**, **61-90**, **> 90**.
+Restant dû = total TTC − paiements validés, des documents émis non soldés, à la date du jour, converti au taux du jour (montants sans taux exclus et signalés).
+
+- **Ancienneté** = date du jour − échéance, en jours, dans le fuseau de l'organisation. Tranches : **non échue** (≤ 0), **1-30**, **31-60**, **61-90**, **> 90**.
+- **Échéancier** des paiements à venir : **en retard** (échéance dépassée), **sous 7 jours**, **8-30**, **31-60**, **au-delà de 60 jours**.
+
+## Budgets (§4.14)
+
+- Un budget couvre 12 mois à partir de son premier mois, découpés en 12 mois, 4 trimestres ou 1 année ; montants HT en devise de base, par catégorie.
+- **Réel** : même base que le tableau de bord (engagement, HT, sans double comptage), converti au taux de la date de chaque montant. Le réel d'une catégorie parente inclut ses sous-catégories ; une catégorie et sa sous-catégorie ne peuvent pas être budgétées ensemble.
+- **Écart** = réel − budget ; **taux de réalisation** = réel ÷ budget (non calculé si le budget est nul).
+- **Alertes** (dépenses) : « seuil atteint » dès que le réel atteint le seuil de l'organisation (90 % par défaut, réglable de 50 à 100 %), « dépassé » au-delà de 100 % (ou tout réel sur un budget nul). **Revenus** : « objectif manqué » quand une période close reste sous le seuil.
+- Les alertes portent sur la période en cours des budgets actifs.

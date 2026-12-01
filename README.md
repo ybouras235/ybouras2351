@@ -2,7 +2,7 @@
 
 SaaS de pilotage financier pour PME. Marché de lancement : Maroc (devise par défaut MAD). Langues : français, anglais et arabe (interface RTL).
 
-> **État : Sprint 6 terminé.** Comptes utilisateurs, organisations, rôles, audit, comptes financiers, catégories, taux de change, trésorerie, transactions, clients et fournisseurs, factures (HT, TVA, TTC) avec paiements partiels, tableau de bord, import CSV/XLSX de transactions et exports CSV/XLSX sont livrés. Créances, dettes et budgets arrivent au Sprint 7.
+> **État : Sprint 7 terminé.** Comptes utilisateurs, organisations, rôles, audit, comptes financiers, catégories, taux de change, trésorerie, transactions, clients et fournisseurs, factures (HT, TVA, TTC) avec paiements partiels, tableau de bord, import/export CSV et XLSX, balance âgée des créances, échéancier des dettes et budgets avec alertes sont livrés. Prévisions de trésorerie et rapports arrivent au Sprint 8.
 > Cadrage et plan : [`docs/00-CADRAGE-SPRINT0.md`](docs/00-CADRAGE-SPRINT0.md). Cahier des charges : [`docs/CAHIER_DES_CHARGES.md`](docs/CAHIER_DES_CHARGES.md).
 
 ## Stack

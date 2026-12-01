@@ -1,6 +1,8 @@
 'use client';
 
 import {
+  type BudgetAlertDto,
+  type BudgetSummaryDto,
   type DashboardBreakdownRowDto,
   type DashboardDto,
   type DashboardPeriod,
@@ -21,6 +23,7 @@ import { Link, usePathname, useRouter } from '@/i18n/navigation';
 import { formatAmount } from '@/lib/money-format';
 import { useApiErrorMessage } from '@/lib/use-api-error';
 import { useResource } from '@/lib/use-resource';
+import { BudgetAlerts } from '@/components/budgets/budget-alerts';
 import { BarList } from './bar-list';
 import { bucketLabel, toPlot } from './chart-utils';
 import { KpiCard } from './kpi-card';
@@ -328,9 +331,7 @@ function DashboardBody({
         </ChartCard>
 
         <ChartCard title={t('charts.budget')}>
-          <Empty icon={<BarChart3 aria-hidden="true" className="size-5" />}>
-            {t('charts.budgetSoon')}
-          </Empty>
+          <BudgetCard organizationId={organizationId} />
         </ChartCard>
       </div>
     </>
@@ -469,5 +470,35 @@ function OutstandingTile({
         </Link>
       ) : null}
     </div>
+  );
+}
+
+/** Budget et réel : alertes de la période en cours des budgets actifs (CDC §4.3, §4.14). */
+function BudgetCard({ organizationId }: { organizationId: string }) {
+  const t = useTranslations('dashboard');
+  const [alerts] = useResource<BudgetAlertDto[]>(`/orgs/${organizationId}/budgets/alerts`);
+  const [budgets] = useResource<BudgetSummaryDto[]>(`/orgs/${organizationId}/budgets`);
+  if (alerts.status !== 'success' || budgets.status !== 'success') return null;
+  const active = budgets.data.filter((b) => b.status === 'ACTIVE');
+  const link = (
+    <Link href={`/o/${organizationId}/budgets`} className="text-xs underline">
+      {active.length > 0 ? t('charts.seeBudgets') : t('charts.createBudget')}
+    </Link>
+  );
+  if (alerts.data.length > 0) {
+    return (
+      <div className="flex flex-col gap-2">
+        <BudgetAlerts alerts={alerts.data} limit={4} />
+        {link}
+      </div>
+    );
+  }
+  return (
+    <Empty icon={<BarChart3 aria-hidden="true" className="size-5" />}>
+      {active.length > 0
+        ? t('charts.budgetOnTrack', { count: active.length })
+        : t('charts.noActiveBudget')}
+      {link}
+    </Empty>
   );
 }

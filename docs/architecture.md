@@ -110,6 +110,12 @@ Interface : filtres dans l'URL ; graphiques en SVG maison (pas de bibliothèque)
 | Confirmation | Tout ou rien : transactions en **brouillon**, source `IMPORT`, reliées au lot (`import_batch_id`, CHECK de cohérence). Une entrée d'audit par transaction ; validation du lot en une action.                                                                                                  |
 | Exports      | Transactions, factures et tiers avec les filtres de la liste. CSV « ; » UTF-8 avec BOM (Excel en français) ou XLSX typé (nombres, dates) avec une feuille « Infos » (organisation, filtres, devise, date de génération). Texte protégé contre l'injection de formules. Audit `data.exported`. |
 
+### Créances, dettes et budgets (Sprint 7)
+
+- `GET …/aged-balance?kind=INVOICE|BILL` : balance âgée et échéancier calculés à la lecture (aucun statut stocké, arbitrage A6), par tranche, par tiers et par document.
+- Budgets : `budgets` et `budget_lines` (une ligne par catégorie et par période, CHECK sur montants, périodes et seuil). Cycle `DRAFT` → `ACTIVE` → `ARCHIVED` ; une révision est une copie en brouillon qui archive le budget révisé à son activation. Montants modifiables seulement en brouillon, avec verrouillage optimiste.
+- Le « réel » des budgets et celui du tableau de bord viennent de la même requête (`dashboard/domain/sources.ts`), pour qu'ils ne divergent jamais.
+
 ### IP du client derrière un proxy
 
 L'API applique `trust proxy = TRUST_PROXY` (par défaut `loopback`). En production, derrière un répartiteur de charge, il faut lui faire confiance (ex. `TRUST_PROXY=2` : répartiteur + Next.js). Sinon tous les utilisateurs partagent la même IP pour la limitation de débit.

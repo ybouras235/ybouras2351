@@ -244,7 +244,14 @@
     "import_created": "File imported",
     "import_completed": "Import confirmed",
     "import_cancelled": "Import abandoned",
-    "data_exported": "Data exported"
+    "data_exported": "Data exported",
+    "budget_created": "Budget created",
+    "budget_updated": "Budget updated",
+    "budget_lines_updated": "Budget amounts updated",
+    "budget_activated": "Budget activated",
+    "budget_revised": "Budget revision created",
+    "budget_archived": "Budget archived",
+    "budget_deleted": "Budget draft deleted"
   },
   "errors": {
     "generic": "Something went wrong. Please try again.",
@@ -320,7 +327,12 @@
     "IMPORT_NOT_FOUND": "This import cannot be found.",
     "IMPORT_WRONG_STATUS": "This action is no longer possible for this import.",
     "IMPORT_ROW_NOT_FOUND": "This row cannot be found.",
-    "IMPORT_ROW_INVALID": "A row with errors cannot be imported."
+    "IMPORT_ROW_INVALID": "A row with errors cannot be imported.",
+    "BUDGET_NOT_FOUND": "This budget cannot be found.",
+    "BUDGET_NOT_DRAFT": "Only a draft can be edited: revise the active budget.",
+    "BUDGET_NOT_ACTIVE": "Only an active budget can be revised or archived.",
+    "BUDGET_PERIODS_MISMATCH": "Each line needs one amount per period.",
+    "BUDGET_PARENT_AND_CHILD": "Budget a category or its subcategories, not both."
   },
   "sidebar": {
     "label": "Sidebar",
@@ -773,7 +785,10 @@
       "noRevenue": "No revenue in the period.",
       "overdue": "Overdue receivables and payables",
       "budget": "Budget vs actual",
-      "budgetSoon": "Budget vs actual comparison will come with the Budgets module."
+      "seeBudgets": "See budgets",
+      "createBudget": "Create a budget",
+      "budgetOnTrack": "{count, plural, one {Active budget on track for the current period.} other {# active budgets on track for the current period.}}",
+      "noActiveBudget": "No active budget."
     },
     "showData": "Show data",
     "others": "Others",
@@ -992,5 +1007,153 @@
     "label": "Export",
     "csvLabel": "Export as CSV",
     "xlsxLabel": "Export as Excel"
+  },
+  "agedBalance": {
+    "loading": "Computing…",
+    "asOf": "Balance due incl. VAT as of {date}, in {currency}",
+    "unconverted": "Amounts in {currencies} excluded from the total for lack of today’s exchange rate.",
+    "addRate": "Enter a rate",
+    "aging": {
+      "notDue": "Not due",
+      "d1to30": "1 to 30 days",
+      "d31to60": "31 to 60 days",
+      "d61to90": "61 to 90 days",
+      "over90": "Over 90 days"
+    },
+    "schedule": {
+      "overdue": "Overdue",
+      "next7": "Within 7 days",
+      "d8to30": "8 to 30 days",
+      "d31to60": "31 to 60 days",
+      "later": "Beyond 60 days"
+    },
+    "documentCount": "{count, plural, =0 {No invoice} one {# invoice} other {# invoices}}",
+    "byCustomer": "Aging by customer",
+    "customer": "Customer",
+    "total": "Total incl. VAT",
+    "dueDate": "Due date",
+    "reference": "Number",
+    "delay": "Delay",
+    "remaining": "Balance due",
+    "daysLate": "{days, plural, one {# day overdue} other {# days overdue}}",
+    "daysLeft": "{days, plural, one {in # day} other {in # days}}",
+    "dueToday": "Due today",
+    "INVOICE": {
+      "total": "Customer receivables",
+      "bucketsLabel": "Receivables by age",
+      "emptyTitle": "No receivable",
+      "emptyDescription": "All issued invoices are collected.",
+      "noCounterparty": "No customer",
+      "listTitle": "Invoices to collect",
+      "counterparty": "Customer",
+      "note": "Age = days since the due date. Only validated payments reduce the balance due."
+    },
+    "BILL": {
+      "total": "Supplier payables",
+      "bucketsLabel": "Payment schedule",
+      "emptyTitle": "No payable",
+      "emptyDescription": "All supplier invoices are paid.",
+      "noCounterparty": "No supplier",
+      "listTitle": "Upcoming payments",
+      "counterparty": "Supplier",
+      "note": "Grouped by days left before the due date. Only validated payments reduce the balance due."
+    }
+  },
+  "budgets": {
+    "intro": "Monthly, quarterly or yearly budgets by category, compared with actuals (accrual basis, excl. VAT) with variances and overspending alerts.",
+    "new": "New budget",
+    "loading": "Loading…",
+    "listTitle": "Budgets",
+    "showArchived": "Show archived",
+    "emptyTitle": "No budget",
+    "emptyDescription": "Create a budget to track your expenses and revenue targets by category.",
+    "name": "Name",
+    "period": "Period",
+    "expenses": "Expenses: actual / budget",
+    "status": "Status",
+    "revision": "Revision {number}",
+    "range": "{from} – {to}",
+    "consumed": "{actual} / {budget}",
+    "alertCount": "{count, plural, one {# alert} other {# alerts}}",
+    "actualNote": "Actuals computed like the dashboard: invoices (excl. VAT) at their issue date and validated transactions not linked to an invoice. A category’s actuals include its subcategories.",
+    "createTitle": "New budget",
+    "createDescription": "A budget covers 12 months, split into months, quarters or a single year.",
+    "periodicity": "Split",
+    "startMonth": "First month",
+    "threshold": "Alert threshold (%)",
+    "thresholdHelp": "An expense is flagged as soon as it reaches this percentage of the budget.",
+    "back": "Back",
+    "create": "Create budget",
+    "defaultName": "Budget {year}",
+    "periodicities": {
+      "MONTHLY": "Monthly",
+      "QUARTERLY": "Quarterly",
+      "YEARLY": "Yearly"
+    },
+    "statuses": {
+      "DRAFT": "Draft",
+      "ACTIVE": "Active",
+      "ARCHIVED": "Archived"
+    },
+    "lineStatuses": {
+      "EXPENSE": {
+        "ON_TRACK": "Within budget",
+        "WARNING": "Threshold reached",
+        "OVER": "Over budget"
+      },
+      "INCOME": {
+        "ON_TRACK": "On target",
+        "WARNING": "Target missed",
+        "OVER": "Exceeded"
+      }
+    },
+    "alertsTitle": "{count, plural, one {# budget alert for the current period} other {# budget alerts for the current period}}",
+    "alertAmounts": "{actual} / {budget} ({percent})",
+    "thresholdShort": "alert at {percent}%",
+    "editLines": "Edit amounts",
+    "activate": "Activate",
+    "activateTitle": "Activate this budget?",
+    "activateDescription": "Its amounts can no longer be edited; to change them, create a revision.",
+    "activateRevisionDescription": "This revision will replace the active budget, which will be archived.",
+    "revise": "Revise",
+    "archive": "Archive",
+    "archiveTitle": "Archive this budget?",
+    "archiveDescription": "It will no longer be tracked or flagged in alerts.",
+    "delete": "Delete",
+    "deleteTitle": "Delete this draft?",
+    "deleteDescription": "The draft and its amounts will be deleted.",
+    "revisionNotice": "Revision in progress: the active budget stays tracked until this revision is activated.",
+    "seeCurrent": "See active budget",
+    "unconverted": "Amounts in {currencies} excluded from actuals for lack of an exchange rate.",
+    "editorTitle": "Budgeted amounts",
+    "editorHelp": "Amounts in {currency}, excl. VAT, by category and period. An empty cell counts as 0.",
+    "addCategory": "Add a category",
+    "add": "Add",
+    "kinds": {
+      "INCOME": "Income",
+      "EXPENSE": "Expenses"
+    },
+    "category": "Category",
+    "actions": "Actions",
+    "amountLabel": "{category}, {period}",
+    "fillRow": "Copy across",
+    "removeLabel": "Remove {category}",
+    "noLines": "No category budgeted yet.",
+    "invalidAmount": "Invalid amount: positive, at most 4 decimals.",
+    "saveLines": "Save amounts",
+    "comparisonTitle": "Budget vs actual",
+    "periodSelect": "Period",
+    "wholeBudget": "Whole budget",
+    "current": "current",
+    "quarter": "{from} – {to}",
+    "budgeted": "Budget",
+    "actual": "Actual",
+    "variance": "Variance",
+    "ratio": "Achieved",
+    "totals": {
+      "INCOME": "Total income",
+      "EXPENSE": "Total expenses"
+    },
+    "backToList": "All budgets"
   }
 }
