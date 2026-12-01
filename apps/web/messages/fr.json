@@ -240,7 +240,11 @@
     "counterparty_created": "Tiers créé",
     "counterparty_updated": "Tiers modifié",
     "counterparty_archived": "Tiers archivé",
-    "counterparty_restored": "Tiers restauré"
+    "counterparty_restored": "Tiers restauré",
+    "import_created": "Fichier importé",
+    "import_completed": "Import confirmé",
+    "import_cancelled": "Import abandonné",
+    "data_exported": "Données exportées"
   },
   "errors": {
     "generic": "Une erreur est survenue. Réessayez.",
@@ -306,7 +310,17 @@
     "COUNTERPARTY_NOT_FOUND": "Ce client ou fournisseur est introuvable.",
     "COUNTERPARTY_NAME_TAKEN": "Un tiers de même type porte déjà ce nom.",
     "COUNTERPARTY_NOT_ALLOWED": "Un transfert ou un ajustement n’a pas de client ni de fournisseur.",
-    "TRANSACTION_LINKED_TO_DOCUMENT": "Cette transaction règle une facture : annulez-la puis enregistrez un nouveau paiement depuis la facture."
+    "TRANSACTION_LINKED_TO_DOCUMENT": "Cette transaction règle une facture : annulez-la puis enregistrez un nouveau paiement depuis la facture.",
+    "FILE_EMPTY": "Le fichier est vide.",
+    "FILE_TOO_LARGE": "Fichier trop volumineux (5 Mo au plus).",
+    "HTTP_413": "Fichier trop volumineux (5 Mo au plus).",
+    "FILE_UNREADABLE": "Fichier illisible : est-ce bien un CSV ou un classeur Excel .xlsx ?",
+    "FILE_TOO_MANY_ROWS": "Trop de lignes (5 000 au plus) : découpez le fichier.",
+    "FILE_NO_HEADER": "Le fichier ne contient que des en-têtes.",
+    "IMPORT_NOT_FOUND": "Cet import est introuvable.",
+    "IMPORT_WRONG_STATUS": "Cette action n’est plus possible pour cet import.",
+    "IMPORT_ROW_NOT_FOUND": "Cette ligne est introuvable.",
+    "IMPORT_ROW_INVALID": "Une ligne en erreur ne peut pas être importée."
   },
   "sidebar": {
     "label": "Barre latérale",
@@ -514,7 +528,9 @@
     "noCounterparty": "Aucun",
     "linkedDocument": "Facture réglée",
     "linkedDocumentNoRef": "Facture sans numéro",
-    "paymentNote": "Cette transaction règle une facture : elle se valide ou s’annule ici, mais se corrige depuis la facture."
+    "paymentNote": "Cette transaction règle une facture : elle se valide ou s’annule ici, mais se corrige depuis la facture.",
+    "import": "Importer",
+    "importFilter": "Affichage limité aux transactions d’un import."
   },
   "transactionTypes": {
     "INCOME": "Revenu",
@@ -834,5 +850,147 @@
         "definition": "Actifs courants ÷ passifs courants. Non calculé : l’application ne connaît pas encore tous les passifs courants."
       }
     }
+  },
+  "imports": {
+    "title": "Importer des transactions",
+    "description": "Relevés bancaires et tableurs CSV ou Excel : association des colonnes, vérification, doublons et rapport.",
+    "steps": "Étapes de l’import",
+    "step": {
+      "file": "Fichier",
+      "columns": "Colonnes",
+      "review": "Vérification",
+      "report": "Rapport"
+    },
+    "loading": "Chargement de l’import…",
+    "startOver": "Recommencer",
+    "fileTitle": "Choisir un fichier",
+    "fileHelp": "CSV (séparateur « ; », « , » ou tabulation, UTF-8 ou Windows-1252) ou Excel .xlsx (première feuille). {rows} lignes et {size} Mo au plus ; la première ligne contient les en-têtes.",
+    "chooseFile": "Cliquez pour choisir un fichier",
+    "formats": ".csv ou .xlsx",
+    "tooLarge": "Fichier trop volumineux (5 Mo au plus).",
+    "reading": "Lecture…",
+    "upload": "Lire le fichier",
+    "templateTitle": "Fichier modèle",
+    "templateHelp": "Ses colonnes sont reconnues automatiquement. Montant négatif = sortie.",
+    "templateCsv": "Modèle CSV",
+    "templateXlsx": "Modèle Excel",
+    "historyTitle": "Imports récents",
+    "noHistory": "Aucun import pour l’instant.",
+    "status": {
+      "PARSED": "Fichier lu",
+      "PREVIEWED": "À confirmer",
+      "COMPLETED": "Terminé",
+      "CANCELLED": "Abandonné"
+    },
+    "columnsTitle": "Associer les colonnes",
+    "columnsHelp": "« {file} » : {rows, plural, one {# ligne} other {# lignes}}. Vérifiez l’association proposée.",
+    "account": "Compte crédité ou débité",
+    "amountMode": "Montants",
+    "modeSigned": "Une colonne (négatif = sortie)",
+    "modeDebitCredit": "Deux colonnes débit / crédit",
+    "dateFormat": "Format des dates",
+    "dateFormats": {
+      "dmySlash": "JJ/MM/AAAA (31/12/2026)",
+      "mdySlash": "MM/JJ/AAAA (12/31/2026)",
+      "iso": "AAAA-MM-JJ (2026-12-31)",
+      "dmyDash": "JJ-MM-AAAA (31-12-2026)",
+      "dmyDot": "JJ.MM.AAAA (31.12.2026)"
+    },
+    "decimalSeparator": "Séparateur décimal",
+    "decimalComma": "Virgule (1 234,56)",
+    "decimalDot": "Point (1,234.56)",
+    "association": "Champs FinancePilot",
+    "fields": {
+      "date": "Date",
+      "description": "Libellé",
+      "amount": "Montant",
+      "debit": "Débit (sorties)",
+      "credit": "Crédit (entrées)",
+      "reference": "Référence",
+      "category": "Catégorie",
+      "counterparty": "Client ou fournisseur"
+    },
+    "ignore": "— Ignorer —",
+    "columnNamed": "Colonne {index} : {name}",
+    "columnNumber": "Colonne {index}",
+    "signHelp": "Chaque ligne devient un revenu (entrée) ou une dépense (sortie). Catégories et tiers sont reconnus par leur nom ; à défaut, la ligne est importée sans eux.",
+    "sampleTitle": "Aperçu du fichier",
+    "checking": "Vérification…",
+    "check": "Vérifier les lignes",
+    "cancel": "Abandonner l’import",
+    "cancelTitle": "Abandonner cet import ?",
+    "cancelDescription": "Les lignes lues seront supprimées. Aucune transaction n’a été créée.",
+    "cancelConfirm": "Abandonner",
+    "reviewTitle": "Vérifier avant d’importer",
+    "reviewHelp": "« {file} » vers le compte {account}.",
+    "summary": "Résumé de la vérification",
+    "summaryLabels": {
+      "toImport": "À importer",
+      "valid": "Lignes valides",
+      "duplicates": "Doublons probables",
+      "invalid": "Lignes en erreur"
+    },
+    "draftNote": "Les transactions seront créées en brouillon : elles ne compteront dans les soldes et les indicateurs qu’une fois validées. Les doublons probables sont écartés par défaut.",
+    "filterLabel": "Filtrer les lignes",
+    "filters": {
+      "all": "Toutes",
+      "valid": "Valides",
+      "invalid": "En erreur",
+      "duplicates": "Doublons"
+    },
+    "rowsLabel": "Lignes du fichier",
+    "row": "Ligne",
+    "decision": "Importer",
+    "duplicateOfRow": "Identique à la ligne {row}",
+    "duplicateOfTransaction": "Déjà enregistrée dans FinancePilot",
+    "ok": "Valide",
+    "rejected": "Rejetée",
+    "importRow": "Importer la ligne {row}",
+    "noRows": "Aucune ligne dans ce filtre.",
+    "pagination": "Pagination des lignes",
+    "previous": "Précédent",
+    "next": "Suivant",
+    "pageOf": "Page {page} sur {pages}",
+    "editMapping": "Modifier l’association",
+    "commit": "{count, plural, =0 {Aucune ligne à importer} one {Importer # transaction} other {Importer # transactions}}",
+    "commitTitle": "{count, plural, one {Importer # transaction ?} other {Importer # transactions ?}}",
+    "commitDescription": "Elles seront créées en brouillon sur le compte {account}.",
+    "commitConfirm": "Importer",
+    "reportTitle": "Import terminé",
+    "reportLabels": {
+      "imported": "Importées (en brouillon)",
+      "skipped": "Écartées (doublons)",
+      "rejected": "Rejetées (erreurs)"
+    },
+    "reportDraft": "Vérifiez les transactions importées puis validez-les pour qu’elles comptent dans les soldes.",
+    "reportCsv": "Rapport CSV",
+    "reportXlsx": "Rapport Excel",
+    "newImport": "Nouvel import",
+    "seeTransactions": "Voir les transactions importées",
+    "validateAll": "{count, plural, one {Valider la transaction} other {Valider les # transactions}}",
+    "validateTitle": "{count, plural, one {Valider # transaction ?} other {Valider # transactions ?}}",
+    "validateDescription": "Elles compteront dans les soldes et les indicateurs. Une transaction validée ne se modifie plus : elle s’annule.",
+    "validateConfirm": "Valider",
+    "validatedCount": "{count, plural, =0 {Aucune transaction à valider.} one {# transaction validée.} other {# transactions validées.}}",
+    "rowErrors": {
+      "DATE_MISSING": "Date manquante",
+      "DATE_INVALID": "Date invalide",
+      "DATE_BEFORE_OPENING_BALANCE": "Date antérieure au solde initial du compte",
+      "DESCRIPTION_MISSING": "Libellé manquant",
+      "DESCRIPTION_TOO_LONG": "Libellé trop long (255 caractères)",
+      "AMOUNT_MISSING": "Montant manquant",
+      "AMOUNT_INVALID": "Montant invalide",
+      "AMOUNT_ZERO": "Montant nul",
+      "AMOUNT_BOTH_SIDES": "Débit et crédit renseignés",
+      "REFERENCE_TOO_LONG": "Référence trop longue (100 caractères)",
+      "CATEGORY_NOT_FOUND": "Catégorie inconnue : importée sans catégorie",
+      "COUNTERPARTY_NOT_FOUND": "Tiers inconnu : importé sans tiers"
+    },
+    "checkColumn": "Contrôle"
+  },
+  "exports": {
+    "label": "Exporter",
+    "csvLabel": "Exporter en CSV",
+    "xlsxLabel": "Exporter en Excel"
   }
 }

@@ -12,3 +12,4 @@ Un ADR accepté n'est pas modifié ; s'il est remplacé, un nouvel ADR le rend o
 | [0005](0005-stockage-objet-differe.md)    | Stockage objet S3 reporté au sprint des pièces jointes | Accepté                         |
 | [0006](0006-versions-des-dependances.md)  | Majeures de dépendances éprouvées pour le socle        | Accepté                         |
 | [0007](0007-relais-api-meme-origine.md)   | Relais API de même origine plutôt que rewrite Next.js  | Accepté                         |
+| [0008](0008-import-synchrone-borne.md)    | Import de transactions synchrone et borné              | Proposé                         |

@@ -15,6 +15,7 @@ import { useSearchParams } from 'next/navigation';
 import { useFormatter, useLocale, useTranslations } from 'next-intl';
 import { useEffect, useState } from 'react';
 import { EmptyState } from '@/components/empty-state';
+import { ExportMenu } from '@/components/export-menu';
 import { useCan, useOrganization } from '@/components/session-context';
 import { Alert } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
@@ -137,16 +138,19 @@ export function DocumentsPanel({ kind }: { kind: DocumentKind }) {
     <div className="flex flex-col gap-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <p className="max-w-3xl text-sm text-muted-foreground">{tKind('intro')}</p>
-        {canWrite ? (
-          <Button
-            onClick={() => {
-              setEditing('new');
-            }}
-          >
-            <Plus aria-hidden="true" />
-            {tKind('new')}
-          </Button>
-        ) : null}
+        <div className="flex flex-wrap gap-2">
+          <ExportMenu dataset="documents" params={query} />
+          {canWrite ? (
+            <Button
+              onClick={() => {
+                setEditing('new');
+              }}
+            >
+              <Plus aria-hidden="true" />
+              {tKind('new')}
+            </Button>
+          ) : null}
+        </div>
       </div>
 
       <Card className="p-4">

@@ -23,6 +23,7 @@ export function toTransactionDto(
     type: transaction.type,
     status: transaction.status,
     source: transaction.source,
+    importBatchId: transaction.importBatchId,
     direction: transaction.direction,
     date: toBusinessDate(transaction.date),
     description: transaction.description,

@@ -99,6 +99,17 @@ Interface : les filtres de la liste sont portés par l'URL (partage, favoris, bo
 
 Interface : filtres dans l'URL ; graphiques en SVG maison (pas de bibliothèque), palette catégorielle validée (vision des couleurs et contraste) déclarée en variables CSS claires et sombres, infobulle au survol et au clavier, et tableau des données sous chaque graphique.
 
+### Import et export (Sprint 6)
+
+| Élément      | Règle                                                                                                                                                                                                                                                                                         |
+| ------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Lecture      | CSV (PapaParse : séparateur détecté, UTF-8 ou Windows-1252, BOM) ou XLSX (ExcelJS, première feuille ; dates en AAAA-MM-JJ, nombres conservés). Format reconnu au contenu, pas à l'extension. 5 Mo et 5 000 lignes au plus ([ADR 0008](adr/0008-import-synchrone-borne.md)).                   |
+| Association  | Proposée d'après les en-têtes (fr, en, ar) et les premières valeurs : colonnes, montant signé ou débit/crédit, format de date, séparateur décimal. L'utilisateur la corrige.                                                                                                                  |
+| Vérification | Chaque ligne est normalisée (`domain/normalize.ts`) : erreurs bloquantes (date, libellé, montant…) et avertissements (catégorie ou tiers inconnus). Montants par `parseAmount`, jamais de flottant (cellules XLSX arrondies à 4 décimales).                                                   |
+| Doublons     | Même empreinte que la saisie (`dedup_hash`) contre les transactions non annulées et entre lignes du fichier. Écartés par défaut, l'utilisateur peut les réintégrer.                                                                                                                           |
+| Confirmation | Tout ou rien : transactions en **brouillon**, source `IMPORT`, reliées au lot (`import_batch_id`, CHECK de cohérence). Une entrée d'audit par transaction ; validation du lot en une action.                                                                                                  |
+| Exports      | Transactions, factures et tiers avec les filtres de la liste. CSV « ; » UTF-8 avec BOM (Excel en français) ou XLSX typé (nombres, dates) avec une feuille « Infos » (organisation, filtres, devise, date de génération). Texte protégé contre l'injection de formules. Audit `data.exported`. |
+
 ### IP du client derrière un proxy
 
 L'API applique `trust proxy = TRUST_PROXY` (par défaut `loopback`). En production, derrière un répartiteur de charge, il faut lui faire confiance (ex. `TRUST_PROXY=2` : répartiteur + Next.js). Sinon tous les utilisateurs partagent la même IP pour la limitation de débit.

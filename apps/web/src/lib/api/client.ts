@@ -11,6 +11,8 @@ export async function apiFetch<T = unknown>(
   options: { method?: Method; body?: unknown } = {},
 ): Promise<T> {
   const method = options.method ?? 'GET';
+  // Un fichier part en multipart : le navigateur fixe lui-même le content-type (avec sa frontière).
+  const isForm = options.body instanceof FormData;
   let response: Response;
   try {
     response = await fetch(`/api/v1${path}`, {
@@ -20,9 +22,13 @@ export async function apiFetch<T = unknown>(
       headers: {
         accept: 'application/json',
         'x-fp-csrf': '1',
-        ...(options.body !== undefined ? { 'content-type': 'application/json' } : {}),
+        ...(options.body !== undefined && !isForm ? { 'content-type': 'application/json' } : {}),
       },
-      ...(options.body !== undefined ? { body: JSON.stringify(options.body) } : {}),
+      ...(isForm
+        ? { body: options.body as FormData }
+        : options.body !== undefined
+          ? { body: JSON.stringify(options.body) }
+          : {}),
     });
   } catch {
     throw new ApiError(0, { code: 'NETWORK_ERROR' });

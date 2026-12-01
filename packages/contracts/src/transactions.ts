@@ -112,6 +112,8 @@ export const transactionQuerySchema = z.object({
   dateTo: optionalQuery(businessDateSchema),
   amountMin: optionalQuery(decimalStringSchema),
   amountMax: optionalQuery(decimalStringSchema),
+  /** Transactions d'un lot d'import. */
+  importBatchId: optionalQuery(z.uuid()),
 });
 export type TransactionQuery = z.input<typeof transactionQuerySchema>;
 
@@ -120,6 +122,8 @@ export interface TransactionDto {
   type: TransactionType;
   status: TransactionStatus;
   source: TransactionSource;
+  /** Lot d'import d'origine, pour une transaction importée. */
+  importBatchId: string | null;
   direction: TransactionDirection;
   date: string;
   description: string;

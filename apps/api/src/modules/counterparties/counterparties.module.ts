@@ -7,5 +7,6 @@ import { CounterpartiesService } from './counterparties.service';
   imports: [AuditModule],
   controllers: [CounterpartiesController],
   providers: [CounterpartiesService],
+  exports: [CounterpartiesService],
 })
 export class CounterpartiesModule {}

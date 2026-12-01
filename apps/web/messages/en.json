@@ -240,7 +240,11 @@
     "counterparty_created": "Counterparty created",
     "counterparty_updated": "Counterparty updated",
     "counterparty_archived": "Counterparty archived",
-    "counterparty_restored": "Counterparty restored"
+    "counterparty_restored": "Counterparty restored",
+    "import_created": "File imported",
+    "import_completed": "Import confirmed",
+    "import_cancelled": "Import abandoned",
+    "data_exported": "Data exported"
   },
   "errors": {
     "generic": "Something went wrong. Please try again.",
@@ -306,7 +310,17 @@
     "COUNTERPARTY_NOT_FOUND": "This customer or supplier cannot be found.",
     "COUNTERPARTY_NAME_TAKEN": "A counterparty of the same type already has this name.",
     "COUNTERPARTY_NOT_ALLOWED": "A transfer or adjustment has no customer or supplier.",
-    "TRANSACTION_LINKED_TO_DOCUMENT": "This transaction settles an invoice: void it, then record a new payment from the invoice."
+    "TRANSACTION_LINKED_TO_DOCUMENT": "This transaction settles an invoice: void it, then record a new payment from the invoice.",
+    "FILE_EMPTY": "The file is empty.",
+    "FILE_TOO_LARGE": "File too large (5 MB maximum).",
+    "HTTP_413": "File too large (5 MB maximum).",
+    "FILE_UNREADABLE": "Unreadable file: is it a CSV or an Excel .xlsx workbook?",
+    "FILE_TOO_MANY_ROWS": "Too many rows (5,000 maximum): split the file.",
+    "FILE_NO_HEADER": "The file only contains headers.",
+    "IMPORT_NOT_FOUND": "This import cannot be found.",
+    "IMPORT_WRONG_STATUS": "This action is no longer possible for this import.",
+    "IMPORT_ROW_NOT_FOUND": "This row cannot be found.",
+    "IMPORT_ROW_INVALID": "A row with errors cannot be imported."
   },
   "sidebar": {
     "label": "Sidebar",
@@ -514,7 +528,9 @@
     "noCounterparty": "None",
     "linkedDocument": "Invoice settled",
     "linkedDocumentNoRef": "Invoice without number",
-    "paymentNote": "This transaction settles an invoice: validate or void it here, but correct it from the invoice."
+    "paymentNote": "This transaction settles an invoice: validate or void it here, but correct it from the invoice.",
+    "import": "Import",
+    "importFilter": "Showing only the transactions of one import."
   },
   "transactionTypes": {
     "INCOME": "Income",
@@ -834,5 +850,147 @@
         "definition": "Current assets ÷ current liabilities. Not computed: the application does not yet know all current liabilities."
       }
     }
+  },
+  "imports": {
+    "title": "Import transactions",
+    "description": "Bank statements and CSV or Excel spreadsheets: column mapping, checks, duplicates and report.",
+    "steps": "Import steps",
+    "step": {
+      "file": "File",
+      "columns": "Columns",
+      "review": "Review",
+      "report": "Report"
+    },
+    "loading": "Loading import…",
+    "startOver": "Start over",
+    "fileTitle": "Choose a file",
+    "fileHelp": "CSV (“;”, “,” or tab separator, UTF-8 or Windows-1252) or Excel .xlsx (first sheet). At most {rows} rows and {size} MB; the first row holds the headers.",
+    "chooseFile": "Click to choose a file",
+    "formats": ".csv or .xlsx",
+    "tooLarge": "File too large (5 MB maximum).",
+    "reading": "Reading…",
+    "upload": "Read file",
+    "templateTitle": "Template file",
+    "templateHelp": "Its columns are recognised automatically. Negative amount = outflow.",
+    "templateCsv": "CSV template",
+    "templateXlsx": "Excel template",
+    "historyTitle": "Recent imports",
+    "noHistory": "No import yet.",
+    "status": {
+      "PARSED": "File read",
+      "PREVIEWED": "To confirm",
+      "COMPLETED": "Completed",
+      "CANCELLED": "Abandoned"
+    },
+    "columnsTitle": "Map the columns",
+    "columnsHelp": "“{file}”: {rows, plural, one {# row} other {# rows}}. Check the suggested mapping.",
+    "account": "Account credited or debited",
+    "amountMode": "Amounts",
+    "modeSigned": "One column (negative = outflow)",
+    "modeDebitCredit": "Two debit / credit columns",
+    "dateFormat": "Date format",
+    "dateFormats": {
+      "dmySlash": "DD/MM/YYYY (31/12/2026)",
+      "mdySlash": "MM/DD/YYYY (12/31/2026)",
+      "iso": "YYYY-MM-DD (2026-12-31)",
+      "dmyDash": "DD-MM-YYYY (31-12-2026)",
+      "dmyDot": "DD.MM.YYYY (31.12.2026)"
+    },
+    "decimalSeparator": "Decimal separator",
+    "decimalComma": "Comma (1 234,56)",
+    "decimalDot": "Dot (1,234.56)",
+    "association": "FinancePilot fields",
+    "fields": {
+      "date": "Date",
+      "description": "Description",
+      "amount": "Amount",
+      "debit": "Debit (outflows)",
+      "credit": "Credit (inflows)",
+      "reference": "Reference",
+      "category": "Category",
+      "counterparty": "Customer or supplier"
+    },
+    "ignore": "— Ignore —",
+    "columnNamed": "Column {index}: {name}",
+    "columnNumber": "Column {index}",
+    "signHelp": "Each row becomes income (inflow) or an expense (outflow). Categories and counterparties are matched by name; otherwise the row is imported without them.",
+    "sampleTitle": "File preview",
+    "checking": "Checking…",
+    "check": "Check rows",
+    "cancel": "Abandon import",
+    "cancelTitle": "Abandon this import?",
+    "cancelDescription": "The rows read will be deleted. No transaction was created.",
+    "cancelConfirm": "Abandon",
+    "reviewTitle": "Review before importing",
+    "reviewHelp": "“{file}” into account {account}.",
+    "summary": "Review summary",
+    "summaryLabels": {
+      "toImport": "To import",
+      "valid": "Valid rows",
+      "duplicates": "Likely duplicates",
+      "invalid": "Rows with errors"
+    },
+    "draftNote": "Transactions are created as drafts: they only count in balances and indicators once validated. Likely duplicates are skipped by default.",
+    "filterLabel": "Filter rows",
+    "filters": {
+      "all": "All",
+      "valid": "Valid",
+      "invalid": "Errors",
+      "duplicates": "Duplicates"
+    },
+    "rowsLabel": "File rows",
+    "row": "Row",
+    "decision": "Import",
+    "duplicateOfRow": "Same as row {row}",
+    "duplicateOfTransaction": "Already recorded in FinancePilot",
+    "ok": "Valid",
+    "rejected": "Rejected",
+    "importRow": "Import row {row}",
+    "noRows": "No row in this filter.",
+    "pagination": "Row pagination",
+    "previous": "Previous",
+    "next": "Next",
+    "pageOf": "Page {page} of {pages}",
+    "editMapping": "Edit mapping",
+    "commit": "{count, plural, =0 {No row to import} one {Import # transaction} other {Import # transactions}}",
+    "commitTitle": "{count, plural, one {Import # transaction?} other {Import # transactions?}}",
+    "commitDescription": "They will be created as drafts in account {account}.",
+    "commitConfirm": "Import",
+    "reportTitle": "Import completed",
+    "reportLabels": {
+      "imported": "Imported (drafts)",
+      "skipped": "Skipped (duplicates)",
+      "rejected": "Rejected (errors)"
+    },
+    "reportDraft": "Check the imported transactions, then validate them so they count in balances.",
+    "reportCsv": "CSV report",
+    "reportXlsx": "Excel report",
+    "newImport": "New import",
+    "seeTransactions": "See imported transactions",
+    "validateAll": "{count, plural, one {Validate the transaction} other {Validate the # transactions}}",
+    "validateTitle": "{count, plural, one {Validate # transaction?} other {Validate # transactions?}}",
+    "validateDescription": "They will count in balances and indicators. A validated transaction can no longer be edited: it is voided instead.",
+    "validateConfirm": "Validate",
+    "validatedCount": "{count, plural, =0 {No transaction to validate.} one {# transaction validated.} other {# transactions validated.}}",
+    "rowErrors": {
+      "DATE_MISSING": "Missing date",
+      "DATE_INVALID": "Invalid date",
+      "DATE_BEFORE_OPENING_BALANCE": "Date before the account opening balance",
+      "DESCRIPTION_MISSING": "Missing description",
+      "DESCRIPTION_TOO_LONG": "Description too long (255 characters)",
+      "AMOUNT_MISSING": "Missing amount",
+      "AMOUNT_INVALID": "Invalid amount",
+      "AMOUNT_ZERO": "Zero amount",
+      "AMOUNT_BOTH_SIDES": "Both debit and credit filled",
+      "REFERENCE_TOO_LONG": "Reference too long (100 characters)",
+      "CATEGORY_NOT_FOUND": "Unknown category: imported without category",
+      "COUNTERPARTY_NOT_FOUND": "Unknown counterparty: imported without one"
+    },
+    "checkColumn": "Check"
+  },
+  "exports": {
+    "label": "Export",
+    "csvLabel": "Export as CSV",
+    "xlsxLabel": "Export as Excel"
   }
 }

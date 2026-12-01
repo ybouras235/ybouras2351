@@ -189,6 +189,17 @@ export class TransactionsService {
     };
   }
 
+  /** Toutes les transactions correspondant aux filtres (export), sans pagination, plafonnées. */
+  async exportList(organizationId: string, query: Query, limit: number): Promise<TransactionDto[]> {
+    const rows = await this.prisma.transaction.findMany({
+      where: this.whereFor(organizationId, query),
+      include: transactionInclude,
+      orderBy: [{ date: 'asc' }, { createdAt: 'asc' }, { id: 'asc' }],
+      take: limit,
+    });
+    return this.withCounterparts(rows);
+  }
+
   async get(organizationId: string, transactionId: string): Promise<TransactionDto> {
     const transaction = await this.prisma.transaction.findFirst({
       where: { id: transactionId, organizationId },
@@ -657,10 +668,11 @@ export class TransactionsService {
   // Outils internes
   // -------------------------------------------------------------------------
 
-  private whereFor(organizationId: string, query: Query): Prisma.TransactionWhereInput {
+  whereFor(organizationId: string, query: Query): Prisma.TransactionWhereInput {
     const and: Prisma.TransactionWhereInput[] = [{ organizationId }];
     if (query.accountId) and.push({ accountId: query.accountId });
     if (query.categoryId) and.push({ categoryId: query.categoryId });
+    if (query.importBatchId) and.push({ importBatchId: query.importBatchId });
     if (query.type) and.push({ type: query.type });
     if (query.status) and.push({ status: query.status });
     if (query.direction) and.push({ direction: query.direction });

@@ -10,18 +10,27 @@ import {
   type TransactionDto,
   type TransactionListDto,
 } from '@financepilot/contracts';
-import { ArrowDown, ArrowLeftRight, ArrowUp, ArrowUpDown, Plus, Search } from 'lucide-react';
+import {
+  ArrowDown,
+  ArrowLeftRight,
+  ArrowUp,
+  ArrowUpDown,
+  Plus,
+  Search,
+  Upload,
+} from 'lucide-react';
 import { useSearchParams } from 'next/navigation';
 import { useFormatter, useLocale, useTranslations } from 'next-intl';
 import { useEffect, useState } from 'react';
 import { EmptyState } from '@/components/empty-state';
+import { ExportMenu } from '@/components/export-menu';
 import { useCan, useOrganization } from '@/components/session-context';
 import { Alert } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { Input, Select } from '@/components/ui/input';
 import { TableScroll } from '@/components/ui/table-scroll';
-import { usePathname, useRouter } from '@/i18n/navigation';
+import { Link, usePathname, useRouter } from '@/i18n/navigation';
 import { formatAmount } from '@/lib/money-format';
 import { useApiErrorMessage } from '@/lib/use-api-error';
 import { useResource } from '@/lib/use-resource';
@@ -32,7 +41,15 @@ import { TransactionDetailsDialog } from './transaction-details-dialog';
 import { TransactionFormDialog } from './transaction-form-dialog';
 import { TransferFormDialog } from './transfer-form-dialog';
 
-const FILTER_KEYS = ['q', 'accountId', 'type', 'status', 'dateFrom', 'dateTo'] as const;
+const FILTER_KEYS = [
+  'q',
+  'accountId',
+  'type',
+  'status',
+  'dateFrom',
+  'dateTo',
+  'importBatchId',
+] as const;
 const PAGE_SIZE = 25;
 
 /**
@@ -48,6 +65,7 @@ export function TransactionsPanel() {
   const errorMessage = useApiErrorMessage();
   const organization = useOrganization();
   const canWrite = useCan(Permission.TRANSACTIONS_WRITE);
+  const canImport = useCan(Permission.IMPORTS_RUN);
   const router = useRouter();
   const pathname = usePathname();
   const searchParams = useSearchParams();
@@ -133,29 +151,41 @@ export function TransactionsPanel() {
     <div className="flex flex-col gap-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <p className="text-sm text-muted-foreground">{t('intro')}</p>
-        {canWrite ? (
-          <div className="flex flex-wrap gap-2">
-            <Button
-              variant="outline"
-              onClick={() => {
-                setCreating('transfer');
-              }}
-              disabled={accountList.filter((a) => a.isActive).length < 2}
+        <div className="flex flex-wrap gap-2">
+          <ExportMenu dataset="transactions" params={query} />
+          {canImport ? (
+            <Link
+              href={`/o/${organization.id}/transactions/import`}
+              className="inline-flex h-9 items-center gap-1.5 rounded-md border bg-surface px-3 text-sm font-medium hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
             >
-              <ArrowLeftRight aria-hidden="true" />
-              {t('newTransfer')}
-            </Button>
-            <Button
-              onClick={() => {
-                setCreating('transaction');
-              }}
-              disabled={accountList.length === 0}
-            >
-              <Plus aria-hidden="true" />
-              {t('new')}
-            </Button>
-          </div>
-        ) : null}
+              <Upload aria-hidden="true" className="size-4" />
+              {t('import')}
+            </Link>
+          ) : null}
+          {canWrite ? (
+            <>
+              <Button
+                variant="outline"
+                onClick={() => {
+                  setCreating('transfer');
+                }}
+                disabled={accountList.filter((a) => a.isActive).length < 2}
+              >
+                <ArrowLeftRight aria-hidden="true" />
+                {t('newTransfer')}
+              </Button>
+              <Button
+                onClick={() => {
+                  setCreating('transaction');
+                }}
+                disabled={accountList.length === 0}
+              >
+                <Plus aria-hidden="true" />
+                {t('new')}
+              </Button>
+            </>
+          ) : null}
+        </div>
       </div>
 
       <Card className="p-4">
@@ -254,6 +284,11 @@ export function TransactionsPanel() {
             />
           </label>
         </form>
+        {params.get('importBatchId') ? (
+          <p className="mt-2 text-sm text-muted-foreground" data-testid="import-filter">
+            {t('importFilter')}
+          </p>
+        ) : null}
         {hasFilters ? (
           <Button
             variant="ghost"

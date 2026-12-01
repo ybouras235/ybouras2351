@@ -25,6 +25,26 @@ type PrismaTx = Prisma.TransactionClient | PrismaService;
 export class AuditService {
   constructor(private readonly prisma: PrismaService) {}
 
+  /** Enregistre plusieurs entrées en une requête (opérations en masse : import, validation d'un lot). */
+  async recordMany(entries: readonly AuditEntry[], tx: PrismaTx = this.prisma): Promise<void> {
+    if (entries.length === 0) return;
+    const metadata = RequestContext.metadata();
+    await tx.auditLog.createMany({
+      data: entries.map((entry) => ({
+        organizationId: entry.organizationId ?? null,
+        actorUserId: entry.actorUserId ?? null,
+        action: entry.action,
+        entityType: entry.entityType,
+        entityId: entry.entityId ?? null,
+        ...(entry.before !== undefined && entry.before !== null ? { before: entry.before } : {}),
+        ...(entry.after !== undefined && entry.after !== null ? { after: entry.after } : {}),
+        ip: metadata.ip,
+        userAgent: metadata.userAgent,
+        requestId: metadata.requestId,
+      })),
+    });
+  }
+
   async record(entry: AuditEntry, tx: PrismaTx = this.prisma): Promise<void> {
     const metadata = RequestContext.metadata();
     await tx.auditLog.create({

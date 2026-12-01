@@ -240,7 +240,11 @@
     "counterparty_created": "إنشاء طرف",
     "counterparty_updated": "تعديل طرف",
     "counterparty_archived": "أرشفة طرف",
-    "counterparty_restored": "استعادة طرف"
+    "counterparty_restored": "استعادة طرف",
+    "import_created": "استيراد ملف",
+    "import_completed": "تأكيد الاستيراد",
+    "import_cancelled": "التخلي عن الاستيراد",
+    "data_exported": "تصدير البيانات"
   },
   "errors": {
     "generic": "حدث خطأ. أعد المحاولة.",
@@ -306,7 +310,17 @@
     "COUNTERPARTY_NOT_FOUND": "هذا الزبون أو المورد غير موجود.",
     "COUNTERPARTY_NAME_TAKEN": "يوجد طرف من النوع نفسه بهذا الاسم.",
     "COUNTERPARTY_NOT_ALLOWED": "التحويل أو التسوية ليس لهما زبون ولا مورد.",
-    "TRANSACTION_LINKED_TO_DOCUMENT": "هذه المعاملة تؤدي فاتورة: ألغِها ثم سجّل أداءً جديداً من الفاتورة."
+    "TRANSACTION_LINKED_TO_DOCUMENT": "هذه المعاملة تؤدي فاتورة: ألغِها ثم سجّل أداءً جديداً من الفاتورة.",
+    "FILE_EMPTY": "الملف فارغ.",
+    "FILE_TOO_LARGE": "الملف كبير جداً (5 ميغابايت على الأكثر).",
+    "HTTP_413": "الملف كبير جداً (5 ميغابايت على الأكثر).",
+    "FILE_UNREADABLE": "ملف غير مقروء: هل هو ملف CSV أو مصنف Excel ‏.xlsx؟",
+    "FILE_TOO_MANY_ROWS": "أسطر كثيرة جداً (5000 على الأكثر): قسّم الملف.",
+    "FILE_NO_HEADER": "الملف لا يحتوي إلا على العناوين.",
+    "IMPORT_NOT_FOUND": "هذا الاستيراد غير موجود.",
+    "IMPORT_WRONG_STATUS": "هذا الإجراء لم يعد ممكناً لهذا الاستيراد.",
+    "IMPORT_ROW_NOT_FOUND": "هذا السطر غير موجود.",
+    "IMPORT_ROW_INVALID": "لا يمكن استيراد سطر به أخطاء."
   },
   "sidebar": {
     "label": "الشريط الجانبي",
@@ -514,7 +528,9 @@
     "noCounterparty": "لا أحد",
     "linkedDocument": "الفاتورة المؤداة",
     "linkedDocumentNoRef": "فاتورة بدون رقم",
-    "paymentNote": "هذه المعاملة تؤدي فاتورة: تُصادَق أو تُلغى هنا، لكن تُصحَّح من الفاتورة."
+    "paymentNote": "هذه المعاملة تؤدي فاتورة: تُصادَق أو تُلغى هنا، لكن تُصحَّح من الفاتورة.",
+    "import": "استيراد",
+    "importFilter": "عرض معاملات استيراد واحد فقط."
   },
   "transactionTypes": {
     "INCOME": "إيراد",
@@ -834,5 +850,147 @@
         "definition": "الأصول المتداولة ÷ الخصوم المتداولة. لا تُحسب: التطبيق لا يعرف بعد كل الخصوم المتداولة."
       }
     }
+  },
+  "imports": {
+    "title": "استيراد المعاملات",
+    "description": "كشوف بنكية وجداول CSV أو Excel: ربط الأعمدة، التحقق، المكررات والتقرير.",
+    "steps": "مراحل الاستيراد",
+    "step": {
+      "file": "الملف",
+      "columns": "الأعمدة",
+      "review": "التحقق",
+      "report": "التقرير"
+    },
+    "loading": "جارٍ تحميل الاستيراد…",
+    "startOver": "البدء من جديد",
+    "fileTitle": "اختيار ملف",
+    "fileHelp": "ملف CSV (فاصل «;» أو «,» أو جدولة، UTF-8 أو Windows-1252) أو Excel ‏.xlsx (الورقة الأولى). {rows} سطر و{size} ميغابايت على الأكثر؛ السطر الأول يحتوي العناوين.",
+    "chooseFile": "انقر لاختيار ملف",
+    "formats": ".csv أو .xlsx",
+    "tooLarge": "الملف كبير جداً (5 ميغابايت على الأكثر).",
+    "reading": "جارٍ القراءة…",
+    "upload": "قراءة الملف",
+    "templateTitle": "ملف نموذجي",
+    "templateHelp": "تُتعرَّف أعمدته تلقائياً. مبلغ سالب = خروج.",
+    "templateCsv": "نموذج CSV",
+    "templateXlsx": "نموذج Excel",
+    "historyTitle": "آخر الاستيرادات",
+    "noHistory": "لا يوجد استيراد بعد.",
+    "status": {
+      "PARSED": "ملف مقروء",
+      "PREVIEWED": "في انتظار التأكيد",
+      "COMPLETED": "مكتمل",
+      "CANCELLED": "متخلى عنه"
+    },
+    "columnsTitle": "ربط الأعمدة",
+    "columnsHelp": "«{file}»: {rows, plural, one {سطر واحد} other {# سطر}}. تحقق من الربط المقترح.",
+    "account": "الحساب الدائن أو المدين",
+    "amountMode": "المبالغ",
+    "modeSigned": "عمود واحد (سالب = خروج)",
+    "modeDebitCredit": "عمودان مدين / دائن",
+    "dateFormat": "صيغة التاريخ",
+    "dateFormats": {
+      "dmySlash": "يي/شش/سسسس (31/12/2026)",
+      "mdySlash": "شش/يي/سسسس (12/31/2026)",
+      "iso": "سسسس-شش-يي (2026-12-31)",
+      "dmyDash": "يي-شش-سسسس (31-12-2026)",
+      "dmyDot": "يي.شش.سسسس (31.12.2026)"
+    },
+    "decimalSeparator": "الفاصل العشري",
+    "decimalComma": "فاصلة (1 234,56)",
+    "decimalDot": "نقطة (1,234.56)",
+    "association": "حقول FinancePilot",
+    "fields": {
+      "date": "التاريخ",
+      "description": "البيان",
+      "amount": "المبلغ",
+      "debit": "مدين (مخارج)",
+      "credit": "دائن (مداخيل)",
+      "reference": "المرجع",
+      "category": "الفئة",
+      "counterparty": "الزبون أو المورد"
+    },
+    "ignore": "— تجاهل —",
+    "columnNamed": "العمود {index}: {name}",
+    "columnNumber": "العمود {index}",
+    "signHelp": "يصبح كل سطر إيراداً (دخول) أو مصروفاً (خروج). تُتعرَّف الفئات والأطراف بأسمائها؛ وإلا يُستورد السطر بدونها.",
+    "sampleTitle": "معاينة الملف",
+    "checking": "جارٍ التحقق…",
+    "check": "التحقق من الأسطر",
+    "cancel": "التخلي عن الاستيراد",
+    "cancelTitle": "التخلي عن هذا الاستيراد؟",
+    "cancelDescription": "ستُحذف الأسطر المقروءة. لم تُنشأ أي معاملة.",
+    "cancelConfirm": "تخلٍّ",
+    "reviewTitle": "التحقق قبل الاستيراد",
+    "reviewHelp": "«{file}» نحو الحساب {account}.",
+    "summary": "ملخص التحقق",
+    "summaryLabels": {
+      "toImport": "للاستيراد",
+      "valid": "أسطر صالحة",
+      "duplicates": "مكررات محتملة",
+      "invalid": "أسطر بها أخطاء"
+    },
+    "draftNote": "ستُنشأ المعاملات كمسودات: لا تُحتسب في الأرصدة والمؤشرات إلا بعد المصادقة. تُستبعد المكررات المحتملة افتراضياً.",
+    "filterLabel": "تصفية الأسطر",
+    "filters": {
+      "all": "الكل",
+      "valid": "صالحة",
+      "invalid": "بها أخطاء",
+      "duplicates": "مكررة"
+    },
+    "rowsLabel": "أسطر الملف",
+    "row": "السطر",
+    "decision": "استيراد",
+    "duplicateOfRow": "مطابق للسطر {row}",
+    "duplicateOfTransaction": "مسجل مسبقاً في FinancePilot",
+    "ok": "صالح",
+    "rejected": "مرفوض",
+    "importRow": "استيراد السطر {row}",
+    "noRows": "لا أسطر في هذا التصنيف.",
+    "pagination": "ترقيم الأسطر",
+    "previous": "السابق",
+    "next": "التالي",
+    "pageOf": "الصفحة {page} من {pages}",
+    "editMapping": "تعديل الربط",
+    "commit": "{count, plural, =0 {لا أسطر للاستيراد} one {استيراد معاملة واحدة} other {استيراد # معاملة}}",
+    "commitTitle": "{count, plural, one {استيراد معاملة واحدة؟} other {استيراد # معاملة؟}}",
+    "commitDescription": "ستُنشأ كمسودات في الحساب {account}.",
+    "commitConfirm": "استيراد",
+    "reportTitle": "اكتمل الاستيراد",
+    "reportLabels": {
+      "imported": "مستوردة (مسودات)",
+      "skipped": "مستبعدة (مكررة)",
+      "rejected": "مرفوضة (أخطاء)"
+    },
+    "reportDraft": "تحقق من المعاملات المستوردة ثم صادق عليها لتُحتسب في الأرصدة.",
+    "reportCsv": "تقرير CSV",
+    "reportXlsx": "تقرير Excel",
+    "newImport": "استيراد جديد",
+    "seeTransactions": "عرض المعاملات المستوردة",
+    "validateAll": "{count, plural, one {المصادقة على المعاملة} other {المصادقة على # معاملة}}",
+    "validateTitle": "{count, plural, one {المصادقة على معاملة واحدة؟} other {المصادقة على # معاملة؟}}",
+    "validateDescription": "ستُحتسب في الأرصدة والمؤشرات. لا تُعدَّل المعاملة المصادق عليها: تُلغى.",
+    "validateConfirm": "مصادقة",
+    "validatedCount": "{count, plural, =0 {لا معاملات للمصادقة.} one {تمت المصادقة على معاملة واحدة.} other {تمت المصادقة على # معاملة.}}",
+    "rowErrors": {
+      "DATE_MISSING": "التاريخ مفقود",
+      "DATE_INVALID": "تاريخ غير صالح",
+      "DATE_BEFORE_OPENING_BALANCE": "تاريخ سابق للرصيد الافتتاحي للحساب",
+      "DESCRIPTION_MISSING": "البيان مفقود",
+      "DESCRIPTION_TOO_LONG": "البيان طويل جداً (255 حرفاً)",
+      "AMOUNT_MISSING": "المبلغ مفقود",
+      "AMOUNT_INVALID": "مبلغ غير صالح",
+      "AMOUNT_ZERO": "مبلغ منعدم",
+      "AMOUNT_BOTH_SIDES": "المدين والدائن معاً",
+      "REFERENCE_TOO_LONG": "المرجع طويل جداً (100 حرف)",
+      "CATEGORY_NOT_FOUND": "فئة غير معروفة: تُستورد بدون فئة",
+      "COUNTERPARTY_NOT_FOUND": "طرف غير معروف: يُستورد بدونه"
+    },
+    "checkColumn": "التحقق"
+  },
+  "exports": {
+    "label": "تصدير",
+    "csvLabel": "تصدير بصيغة CSV",
+    "xlsxLabel": "تصدير بصيغة Excel"
   }
 }

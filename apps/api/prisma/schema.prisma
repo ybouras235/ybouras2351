@@ -132,6 +132,8 @@ model Organization {
   counterparties    Counterparty[]
   documents         Document[]
   payments          Payment[]
+  importBatches     ImportBatch[]
+  importRows        ImportRow[]
 
   @@map("organizations")
 }
@@ -233,8 +235,9 @@ model FinancialAccount {
   createdAt          DateTime             @default(now()) @map("created_at") @db.Timestamptz(3)
   updatedAt          DateTime             @updatedAt @map("updated_at") @db.Timestamptz(3)
 
-  organization Organization  @relation(fields: [organizationId], references: [id], onDelete: Restrict)
-  transactions Transaction[]
+  organization  Organization  @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+  transactions  Transaction[]
+  importBatches ImportBatch[]
 
   /// Clé composite : les transactions (Sprint 3) référenceront (organization_id, id), ce qui
   /// empêche en base de rattacher une écriture au compte d'une autre organisation.
@@ -337,6 +340,8 @@ model Transaction {
   source          TransactionSource    @default(MANUAL)
   /// Identifiant commun aux deux écritures d'un transfert entre comptes.
   transferGroupId String?              @map("transfer_group_id") @db.Uuid
+  /// Lot d'import d'origine (source IMPORT).
+  importBatchId   String?              @map("import_batch_id") @db.Uuid
   /// Empreinte de détection des doublons (compte, date, montant, sens, libellé normalisé, référence).
   dedupHash       String               @map("dedup_hash")
   voidReason      String?              @map("void_reason")
@@ -356,8 +361,11 @@ model Transaction {
   category     Category?        @relation(fields: [organizationId, categoryId], references: [organizationId, id], onDelete: Restrict, onUpdate: Restrict)
   counterparty Counterparty?    @relation(fields: [organizationId, counterpartyId], references: [organizationId, id], onDelete: Restrict, onUpdate: Restrict)
   payment      Payment?
+  importBatch  ImportBatch?     @relation(fields: [organizationId, importBatchId], references: [organizationId, id], onDelete: Restrict, onUpdate: Restrict)
+  importRow    ImportRow?
 
   @@unique([organizationId, id])
+  @@index([organizationId, importBatchId])
   @@index([organizationId, date(sort: Desc), id(sort: Desc)])
   @@index([organizationId, accountId, status, date])
   @@index([organizationId, categoryId])
@@ -472,4 +480,80 @@ model Payment {
   @@unique([organizationId, transactionId])
   @@index([organizationId, documentId])
   @@map("payments")
+}
+
+// ---------------------------------------------------------------------------
+// Imports de transactions (CDC §4.13) — Sprint 6
+// ---------------------------------------------------------------------------
+
+enum ImportFormat {
+  CSV
+  XLSX
+}
+
+/// PARSED : fichier lu ; PREVIEWED : colonnes associées, lignes vérifiées ; COMPLETED : importé.
+enum ImportStatus {
+  PARSED
+  PREVIEWED
+  COMPLETED
+  CANCELLED
+}
+
+enum ImportDecision {
+  IMPORT
+  SKIP
+}
+
+/// Lot d'import : un fichier, son association de colonnes et le résultat.
+/// Le fichier n'est pas conservé : seules ses lignes (texte brut) le sont, dans import_rows.
+model ImportBatch {
+  id             String       @id @default(uuid(7)) @db.Uuid
+  organizationId String       @map("organization_id") @db.Uuid
+  fileName       String       @map("file_name")
+  format         ImportFormat
+  status         ImportStatus @default(PARSED)
+  /// En-têtes détectés (première ligne non vide).
+  headers        Json
+  rowCount       Int          @map("row_count")
+  accountId      String?      @map("account_id") @db.Uuid
+  /// Association des colonnes et formats choisis (date, séparateur décimal, signe).
+  settings       Json?
+  importedCount  Int          @default(0) @map("imported_count")
+  createdById    String?      @map("created_by_id") @db.Uuid
+  createdAt      DateTime     @default(now()) @map("created_at") @db.Timestamptz(3)
+  completedAt    DateTime?    @map("completed_at") @db.Timestamptz(3)
+
+  organization Organization      @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+  account      FinancialAccount? @relation(fields: [organizationId, accountId], references: [organizationId, id], onDelete: Restrict, onUpdate: Restrict)
+  rows         ImportRow[]
+  transactions Transaction[]
+
+  @@unique([organizationId, id])
+  @@index([organizationId, createdAt(sort: Desc)])
+  @@map("import_batches")
+}
+
+/// Ligne d'un fichier importé : valeurs brutes, valeurs normalisées, erreurs et décision.
+model ImportRow {
+  id                       String         @id @default(uuid(7)) @db.Uuid
+  organizationId           String         @map("organization_id") @db.Uuid
+  batchId                  String         @map("batch_id") @db.Uuid
+  /// Numéro de ligne dans le fichier (en-tête = 1).
+  rowNumber                Int            @map("row_number")
+  raw                      Json
+  normalized               Json?
+  /// Codes d'erreur de validation (vide si la ligne est valide).
+  errors                   Json           @default("[]")
+  /// Transaction existante identique (même empreinte), ou ligne précédente du même fichier.
+  duplicateOfTransactionId String?        @map("duplicate_of_transaction_id") @db.Uuid
+  duplicateOfRow           Int?           @map("duplicate_of_row")
+  decision                 ImportDecision @default(IMPORT)
+  transactionId            String?        @unique @map("transaction_id") @db.Uuid
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+  batch        ImportBatch  @relation(fields: [organizationId, batchId], references: [organizationId, id], onDelete: Cascade, onUpdate: Restrict)
+  transaction  Transaction? @relation(fields: [transactionId], references: [id], onDelete: SetNull)
+
+  @@unique([batchId, rowNumber])
+  @@map("import_rows")
 }

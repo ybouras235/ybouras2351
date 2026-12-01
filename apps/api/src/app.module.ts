@@ -24,6 +24,8 @@ import { CategoriesModule } from './modules/categories/categories.module';
 import { CounterpartiesModule } from './modules/counterparties/counterparties.module';
 import { DashboardModule } from './modules/dashboard/dashboard.module';
 import { DocumentsModule } from './modules/documents/documents.module';
+import { ExportsModule } from './modules/exports/exports.module';
+import { ImportsModule } from './modules/imports/imports.module';
 import { ExchangeRatesModule } from './modules/exchange-rates/exchange-rates.module';
 import { HealthModule } from './modules/health/health.module';
 import { OrganizationsModule } from './modules/organizations/organizations.module';
@@ -80,6 +82,8 @@ export class AppModule {
         CounterpartiesModule,
         DocumentsModule,
         DashboardModule,
+        ImportsModule,
+        ExportsModule,
         HealthModule,
       ],
       providers: [

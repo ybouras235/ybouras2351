@@ -139,6 +139,18 @@ export class DocumentsService {
     };
   }
 
+  /** Tous les documents correspondant aux filtres (export), sans pagination, plafonnés. */
+  async exportList(organizationId: string, query: Query, limit: number): Promise<DocumentDto[]> {
+    const today = await this.today(organizationId);
+    const rows = await this.prisma.document.findMany({
+      where: this.whereFor(organizationId, query, today),
+      include: documentInclude,
+      orderBy: [{ issueDate: 'asc' }, { createdAt: 'asc' }, { id: 'asc' }],
+      take: limit,
+    });
+    return rows.map((row) => toDocumentDto(row, today));
+  }
+
   async get(organizationId: string, documentId: string): Promise<DocumentDto> {
     const document = await this.prisma.document.findFirst({
       where: { id: documentId, organizationId },
