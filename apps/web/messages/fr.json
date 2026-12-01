@@ -150,7 +150,10 @@
     "phone": "Téléphone",
     "locale": "Langue par défaut",
     "save": "Enregistrer",
-    "baseCurrencyLocked": "Figée : des comptes ou des taux de change existent déjà."
+    "baseCurrencyLocked": "Figée : des comptes ou des taux de change existent déjà.",
+    "lowCashThreshold": "Seuil d’alerte de trésorerie ({currency})",
+    "lowCashThresholdHint": "Facultatif. La prévision signale le jour où la trésorerie passerait dessous (sinon : sous zéro).",
+    "lowCashThresholdInvalid": "Montant positif attendu."
   },
   "settings": {
     "tabsLabel": "Sections des paramètres",
@@ -251,7 +254,8 @@
     "budget_activated": "Budget activé",
     "budget_revised": "Révision de budget créée",
     "budget_archived": "Budget archivé",
-    "budget_deleted": "Brouillon de budget supprimé"
+    "budget_deleted": "Brouillon de budget supprimé",
+    "report_exported": "Rapport exporté"
   },
   "errors": {
     "generic": "Une erreur est survenue. Réessayez.",
@@ -332,7 +336,8 @@
     "BUDGET_NOT_DRAFT": "Seul un brouillon se modifie : révisez le budget actif.",
     "BUDGET_NOT_ACTIVE": "Seul un budget actif peut être révisé ou archivé.",
     "BUDGET_PERIODS_MISMATCH": "Chaque ligne doit avoir un montant par période.",
-    "BUDGET_PARENT_AND_CHILD": "Budgétez une catégorie ou ses sous-catégories, pas les deux."
+    "BUDGET_PARENT_AND_CHILD": "Budgétez une catégorie ou ses sous-catégories, pas les deux.",
+    "REPORT_NO_BUDGET": "Aucun budget actif : choisissez un budget."
   },
   "sidebar": {
     "label": "Barre latérale",
@@ -368,7 +373,6 @@
     "active": "Actif",
     "inactive": "Inactif",
     "editLabel": "Modifier le compte {name}",
-    "forecastNote": "Le solde inclut les transactions validées jusqu’à aujourd’hui. Les prévisions à 30, 60 et 90 jours arrivent au Sprint 8.",
     "editTitle": "Modifier le compte",
     "createTitle": "Nouveau compte financier",
     "formDescription": "Le solde initial est le solde du compte à la date indiquée, avant toute transaction saisie.",
@@ -1155,5 +1159,84 @@
       "EXPENSE": "Total dépenses"
     },
     "backToList": "Tous les budgets"
+  },
+  "forecast": {
+    "title": "Prévision de trésorerie",
+    "subtitle": "Solde réel, échéances connues et estimations, en trois scénarios.",
+    "horizon": "Horizon",
+    "days": "{days} jours",
+    "customHorizon": "Jusqu’à une date",
+    "until": "Jusqu’au",
+    "apply": "Appliquer",
+    "loading": "Calcul de la prévision…",
+    "noAccount": "Aucun compte actif : la prévision part d’un solde nul.",
+    "unconverted": "Montants en {currencies} exclus faute de taux de change.",
+    "lowBalance": "Scénario {scenario} : la trésorerie passe sous {threshold} le {date}.",
+    "setThreshold": "Définir un seuil d’alerte",
+    "legend": {
+      "actual": "Solde réel",
+      "central": "Prévision centrale (estimation)",
+      "range": "Fourchette optimiste – prudente",
+      "threshold": "Seuil d’alerte"
+    },
+    "scenarios": {
+      "optimistic": "Optimiste",
+      "central": "Central",
+      "prudent": "Prudent"
+    },
+    "rangeTooltip": "prudent {prudent} · optimiste {optimistic}",
+    "chartSummary": "Courbe de trésorerie : {start} aujourd’hui, {end} prévus au {date} (scénario central), {prudent} en scénario prudent. Détail dans le tableau des scénarios.",
+    "scenariosTitle": "Scénarios au {date}",
+    "scenario": "Scénario",
+    "start": "Solde réel",
+    "knownIn": "Encaissements connus",
+    "knownOut": "Décaissements connus",
+    "estimatedIn": "Entrées estimées",
+    "estimatedOut": "Sorties estimées",
+    "end": "Solde prévu",
+    "min": "Point bas",
+    "knownTitle": "{count, plural, =0 {Aucune échéance connue} one {# échéance connue} other {# échéances connues}}",
+    "noKnown": "Aucune facture à encaisser ou à payer ni transaction programmée sur l’horizon.",
+    "dueDate": "Échéance",
+    "item": "Échéance connue",
+    "amount": "Montant",
+    "overdue": "en retard",
+    "kinds": {
+      "receivable": "Facture client",
+      "payable": "Facture fournisseur",
+      "scheduled": "Transaction programmée"
+    },
+    "methodActual": "Réel : soldes des comptes actifs (transactions validées), convertis au taux du jour.",
+    "methodKnown": "Échéances connues : restant dû des factures émises et fournisseurs à leur échéance (aujourd’hui si elle est dépassée), transactions validées datées dans le futur.",
+    "methodEstimated": "Estimations : flux moyens des revenus et dépenses sans facture du {from} au {to} ({dailyIn} d’entrées et {dailyOut} de sorties par jour).",
+    "methodScenarios": "Optimiste : créances encaissées à l’échéance, entrées estimées +10 %, sorties −10 %. Central : créances en retard encaissées sous 15 jours. Prudent : créances encaissées 30 jours après l’échéance, retards de plus de 90 jours exclus, entrées −20 %, sorties +10 %."
+  },
+  "reports": {
+    "listLabel": "Rapports disponibles",
+    "period": "Période",
+    "from": "Du",
+    "to": "Au",
+    "apply": "Appliquer",
+    "budget": "Budget",
+    "activeBudget": "Budget actif le plus récent",
+    "download": "Télécharger le rapport",
+    "downloadAs": {
+      "pdf": "Télécharger en PDF",
+      "csv": "Télécharger en CSV",
+      "xlsx": "Télécharger en Excel"
+    },
+    "chooseDates": "Choisissez les dates de début et de fin, puis appliquez.",
+    "loading": "Préparation du rapport…",
+    "types": {
+      "summary": "Résumé financier",
+      "revenueByPeriod": "Revenus par période",
+      "expensesByPeriod": "Dépenses par période",
+      "expensesByCategory": "Dépenses par catégorie",
+      "profitAndLoss": "Résultat estimé",
+      "receivables": "Créances clients",
+      "payables": "Dettes fournisseurs",
+      "budgetVsActual": "Budget et réel",
+      "cashFlow": "Flux de trésorerie"
+    }
   }
 }

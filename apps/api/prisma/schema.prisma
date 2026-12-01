@@ -115,6 +115,8 @@ model Organization {
   timezone             String    @default("Africa/Casablanca")
   locale               Locale    @default(fr)
   fiscalYearStartMonth Int       @default(1) @map("fiscal_year_start_month") @db.SmallInt
+  /// Seuil d'alerte de trésorerie prévisionnelle (devise de base), facultatif.
+  lowCashThreshold     Decimal?  @map("low_cash_threshold") @db.Decimal(19, 4)
   taxId                String?   @map("tax_id")
   email                String?
   phone                String?

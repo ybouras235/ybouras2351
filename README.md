@@ -2,7 +2,7 @@
 
 SaaS de pilotage financier pour PME. Marché de lancement : Maroc (devise par défaut MAD). Langues : français, anglais et arabe (interface RTL).
 
-> **État : Sprint 7 terminé.** Comptes utilisateurs, organisations, rôles, audit, comptes financiers, catégories, taux de change, trésorerie, transactions, clients et fournisseurs, factures (HT, TVA, TTC) avec paiements partiels, tableau de bord, import/export CSV et XLSX, balance âgée des créances, échéancier des dettes et budgets avec alertes sont livrés. Prévisions de trésorerie et rapports arrivent au Sprint 8.
+> **État : Sprint 8 terminé.** Comptes utilisateurs, organisations, rôles, audit, comptes financiers, catégories, taux de change, trésorerie, transactions, clients et fournisseurs, factures (HT, TVA, TTC) avec paiements partiels, tableau de bord, import/export CSV et XLSX, créances, dettes, budgets avec alertes, prévision de trésorerie en trois scénarios et rapports PDF/CSV/XLSX sont livrés. La stabilisation et la préparation au lancement font l'objet du Sprint 9.
 > Cadrage et plan : [`docs/00-CADRAGE-SPRINT0.md`](docs/00-CADRAGE-SPRINT0.md). Cahier des charges : [`docs/CAHIER_DES_CHARGES.md`](docs/CAHIER_DES_CHARGES.md).
 
 ## Stack
@@ -21,6 +21,7 @@ SaaS de pilotage financier pour PME. Marché de lancement : Maroc (devise par d�
 - Node.js 22 LTS (`nvm use` lit `.nvmrc`)
 - pnpm 10 (`corepack enable`)
 - Docker et Docker Compose
+- Chromium pour les rapports PDF : `pnpm exec playwright install chromium` (déjà requis par les tests de bout en bout)
 
 ## Démarrage rapide
 

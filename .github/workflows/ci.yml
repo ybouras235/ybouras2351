@@ -89,15 +89,17 @@ jobs:
             --shadow-database-url "postgresql://financepilot:financepilot@localhost:5432/financepilot_shadow" \
             --exit-code
 
+      # Avant les tests : ceux d'intégration génèrent des rapports PDF (Chromium, ADR 0009),
+      # puis les tests de bout en bout réutilisent le même navigateur.
+      - name: Installer Chromium (rapports PDF et tests de bout en bout)
+        working-directory: apps/web
+        run: pnpm exec playwright install --with-deps chromium
+
       - name: Tests unitaires et d'intégration
         run: pnpm test
 
       - name: Build
         run: pnpm build
-
-      - name: Installer Chromium pour Playwright
-        working-directory: apps/web
-        run: pnpm exec playwright install --with-deps chromium
 
       - name: Tests de bout en bout
         run: pnpm test:e2e

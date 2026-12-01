@@ -62,3 +62,22 @@ Restant dû = total TTC − paiements validés, des documents émis non soldés,
 - **Écart** = réel − budget ; **taux de réalisation** = réel ÷ budget (non calculé si le budget est nul).
 - **Alertes** (dépenses) : « seuil atteint » dès que le réel atteint le seuil de l'organisation (90 % par défaut, réglable de 50 à 100 %), « dépassé » au-delà de 100 % (ou tout réel sur un budget nul). **Revenus** : « objectif manqué » quand une période close reste sous le seuil.
 - Les alertes portent sur la période en cours des budgets actifs.
+
+## Prévision de trésorerie (§4.15)
+
+- **Réel** : solde du jour des comptes actifs (transactions validées), converti au taux du jour ; historique des 30 derniers jours.
+- **Échéances connues** : restant dû des factures émises (+) et fournisseurs (−) à leur échéance, ou aujourd'hui si elle est dépassée ; transactions validées datées dans le futur.
+- **Estimations** : flux moyens quotidiens des revenus et dépenses validés **non rattachés** à une facture sur les 90 derniers jours, projetés linéairement.
+- **Scénarios** :
+
+| Scénario  | Créances à venir          | Créances en retard                                    | Entrées estimées | Sorties estimées |
+| --------- | ------------------------- | ----------------------------------------------------- | ---------------- | ---------------- |
+| Optimiste | à l'échéance              | encaissées aujourd'hui                                | × 1,1            | × 0,9            |
+| Central   | à l'échéance              | encaissées dans 15 jours                              | × 1              | × 1              |
+| Prudent   | 30 jours après l'échéance | dans 30 jours ; exclues au-delà de 90 jours de retard | × 0,8            | × 1,1            |
+
+Les dettes fournisseurs sont payées à l'échéance dans tous les scénarios. **Alerte de solde faible** : premier jour où le solde prévu passe sous le seuil de l'organisation (paramètre facultatif), ou sous zéro sans seuil.
+
+## Rapports (§4.16)
+
+Neuf rapports, chacun avec la période (ou la date de situation), la devise et la date de génération : résumé financier, revenus par période, dépenses par période, dépenses par catégorie, résultat estimé, créances clients, dettes fournisseurs, budget et réel, flux de trésorerie. Ils reprennent exactement les calculs du tableau de bord, de la balance âgée et des budgets.

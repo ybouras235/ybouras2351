@@ -42,6 +42,12 @@ export const envSchema = z
     SMTP_USER: z.string().optional(),
     SMTP_PASSWORD: z.string().optional(),
     SMTP_FROM: z.string({ error: 'SMTP_FROM est obligatoire' }).min(3),
+    /**
+     * Chromium utilisé pour générer les rapports PDF. Par défaut, celui installé avec Playwright
+     * (PLAYWRIGHT_BROWSERS_PATH). L'image de production doit fournir Chromium et des polices
+     * couvrant l'arabe (ADR 0009).
+     */
+    PDF_CHROMIUM_PATH: z.string().min(1).optional(),
   })
   .superRefine((env, ctx) => {
     if (env.NODE_ENV === 'production' && env.SESSION_SECRET.startsWith('dev-only')) {

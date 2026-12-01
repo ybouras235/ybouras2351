@@ -247,7 +247,6 @@ export function TreasuryPanel() {
           </TableScroll>
         ) : null}
       </Card>
-      <p className="text-xs text-muted-foreground">{t('forecastNote')}</p>
 
       <AccountFormDialog
         organizationId={organization.id}

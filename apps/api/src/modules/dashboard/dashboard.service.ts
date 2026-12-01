@@ -61,7 +61,11 @@ const isRevenue = (line: { pnlClass: string | null }) =>
 export class DashboardService {
   constructor(private readonly prisma: PrismaService) {}
 
-  async get(organizationId: string, query: Query): Promise<DashboardDto> {
+  async get(
+    organizationId: string,
+    query: Query,
+    options: { breakdownLimit?: number } = {},
+  ): Promise<DashboardDto> {
     const organization = await this.prisma.organization.findUniqueOrThrow({
       where: { id: organizationId },
       select: { baseCurrency: true, timezone: true, fiscalYearStartMonth: true },
@@ -221,6 +225,22 @@ export class DashboardService {
         revenue: amount(inBucket.filter((l) => l.flow === 'INCOME' && isRevenue(l))),
         expenses: amount(inBucket.filter((l) => l.flow === 'EXPENSE')),
         cash: bucket.end <= today ? (cashAt(bucket.end).value?.round().toString() ?? null) : null,
+        cashIn: sum(
+          cashLines
+            .filter((l) => l.direction === 'IN' && l.date >= bucket.start && l.date <= bucket.end)
+            .map((l) => l.amount),
+          base,
+        )
+          .round()
+          .toString(),
+        cashOut: sum(
+          cashLines
+            .filter((l) => l.direction === 'OUT' && l.date >= bucket.start && l.date <= bucket.end)
+            .map((l) => l.amount),
+          base,
+        )
+          .round()
+          .toString(),
       };
     });
 
@@ -228,7 +248,7 @@ export class DashboardService {
       this.breakdown(
         currentLines.filter((l) => l.flow === 'EXPENSE'),
         (l) => l.categoryId,
-        TOP_CATEGORIES,
+        options.breakdownLimit ?? TOP_CATEGORIES,
         base,
         (ids) =>
           this.prisma.category.findMany({
@@ -273,6 +293,13 @@ export class DashboardService {
       },
       unconvertedCurrencies: book.unconvertedCurrencies,
       hasCostOfSales: !current.expenses.COST_OF_SALES.isZero(),
+      pnl: {
+        revenue: current.revenue.round().toString(),
+        otherIncome: current.otherIncome.round().toString(),
+        expenses: Object.fromEntries(
+          EXPENSE_CLASSES.map((c) => [c, current.expenses[c].round().toString()]),
+        ) as DashboardDto['pnl']['expenses'],
+      },
     };
   }
 

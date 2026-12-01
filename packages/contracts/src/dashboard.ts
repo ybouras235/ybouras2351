@@ -111,6 +111,9 @@ export interface DashboardBucketDto {
   expenses: string;
   /** Trésorerie en fin de regroupement (null au-delà d'aujourd'hui ou sans compte). */
   cash: string | null;
+  /** Entrées et sorties de trésorerie du regroupement (TTC, hors transferts). */
+  cashIn: string;
+  cashOut: string;
 }
 
 export interface DashboardBreakdownRowDto {
@@ -145,4 +148,13 @@ export interface DashboardDto {
   unconvertedCurrencies: string[];
   /** Une catégorie de coût direct est-elle utilisée sur la période ? (arbitrage A4) */
   hasCostOfSales: boolean;
+  /** Compte de résultat de la période (HT) : produits et dépenses par classement. */
+  pnl: {
+    revenue: string;
+    otherIncome: string;
+    expenses: Record<
+      'COST_OF_SALES' | 'OPERATING_EXPENSE' | 'FINANCIAL' | 'TAX' | 'OTHER' | 'NONE',
+      string
+    >;
+  };
 }

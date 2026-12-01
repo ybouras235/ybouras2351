@@ -116,6 +116,11 @@ Interface : filtres dans l'URL ; graphiques en SVG maison (pas de bibliothèque)
 - Budgets : `budgets` et `budget_lines` (une ligne par catégorie et par période, CHECK sur montants, périodes et seuil). Cycle `DRAFT` → `ACTIVE` → `ARCHIVED` ; une révision est une copie en brouillon qui archive le budget révisé à son activation. Montants modifiables seulement en brouillon, avec verrouillage optimiste.
 - Le « réel » des budgets et celui du tableau de bord viennent de la même requête (`dashboard/domain/sources.ts`), pour qu'ils ne divergent jamais.
 
+### Prévisions et rapports (Sprint 8)
+
+- `GET …/cash-forecast?horizon=30|60|90|custom` : fonctions pures (`forecast/domain/forecast.ts`) alimentées par le tableau de bord (historique), la balance âgée (échéances) et les transactions ; trois scénarios calculés en décimal exact.
+- `GET …/reports/:type?format=json|pdf|csv|xlsx` : un rapport est une liste de sections tabulaires typées (montant, ratio, date…), construite à partir des services existants, puis rendue en JSON (aperçu), CSV, XLSX ou PDF ([ADR 0009](adr/0009-pdf-chromium.md)). Le JSON demande `reports:read`, les fichiers aussi `data:export`.
+
 ### IP du client derrière un proxy
 
 L'API applique `trust proxy = TRUST_PROXY` (par défaut `loopback`). En production, derrière un répartiteur de charge, il faut lui faire confiance (ex. `TRUST_PROXY=2` : répartiteur + Next.js). Sinon tous les utilisateurs partagent la même IP pour la limitation de débit.

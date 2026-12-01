@@ -1,37 +1,41 @@
 {
   "$schema": "https://turborepo.com/schema.json",
   "globalDependencies": ["tsconfig.json", ".env"],
-  "globalPassThroughEnv": ["NODE_ENV", "CI"],
+  "globalPassThroughEnv": ["NODE_ENV", "CI", "PLAYWRIGHT_BROWSERS_PATH", "PDF_CHROMIUM_PATH"],
   "tasks": {
     "build": {
-      "dependsOn": ["^build"],
+      "dependsOn": ["^build", "generate"],
       "outputs": ["dist/**", ".next/**", "!.next/cache/**"],
       "passThroughEnv": ["API_INTERNAL_URL"]
     },
     "dev": {
-      "dependsOn": ["^build"],
+      "dependsOn": ["^build", "generate"],
       "cache": false,
       "persistent": true
     },
     "lint": {
-      "dependsOn": ["^build"]
+      "dependsOn": ["^build", "generate"]
     },
     "typecheck": {
-      "dependsOn": ["^build"]
+      "dependsOn": ["^build", "generate"]
     },
     "test": {
-      "dependsOn": ["^build"],
+      "dependsOn": ["^build", "generate"],
       "outputs": ["coverage/**"],
       "passThroughEnv": ["DATABASE_URL", "REDIS_URL", "TEST_DATABASE_URL"]
     },
     "test:unit": {
-      "dependsOn": ["^build"],
+      "dependsOn": ["^build", "generate"],
       "outputs": ["coverage/**"]
     },
     "dev:worker": {
-      "dependsOn": ["^build"],
+      "dependsOn": ["^build", "generate"],
       "cache": false,
       "persistent": true
+    },
+    "generate": {
+      "cache": false,
+      "outputs": []
     }
   }
 }

@@ -150,7 +150,10 @@
     "phone": "Phone",
     "locale": "Default language",
     "save": "Save",
-    "baseCurrencyLocked": "Locked: accounts or exchange rates already exist."
+    "baseCurrencyLocked": "Locked: accounts or exchange rates already exist.",
+    "lowCashThreshold": "Cash alert threshold ({currency})",
+    "lowCashThresholdHint": "Optional. The forecast flags the day cash would fall below it (otherwise: below zero).",
+    "lowCashThresholdInvalid": "A positive amount is expected."
   },
   "settings": {
     "tabsLabel": "Settings sections",
@@ -251,7 +254,8 @@
     "budget_activated": "Budget activated",
     "budget_revised": "Budget revision created",
     "budget_archived": "Budget archived",
-    "budget_deleted": "Budget draft deleted"
+    "budget_deleted": "Budget draft deleted",
+    "report_exported": "Report exported"
   },
   "errors": {
     "generic": "Something went wrong. Please try again.",
@@ -332,7 +336,8 @@
     "BUDGET_NOT_DRAFT": "Only a draft can be edited: revise the active budget.",
     "BUDGET_NOT_ACTIVE": "Only an active budget can be revised or archived.",
     "BUDGET_PERIODS_MISMATCH": "Each line needs one amount per period.",
-    "BUDGET_PARENT_AND_CHILD": "Budget a category or its subcategories, not both."
+    "BUDGET_PARENT_AND_CHILD": "Budget a category or its subcategories, not both.",
+    "REPORT_NO_BUDGET": "No active budget: choose a budget."
   },
   "sidebar": {
     "label": "Sidebar",
@@ -368,7 +373,6 @@
     "active": "Active",
     "inactive": "Inactive",
     "editLabel": "Edit account {name}",
-    "forecastNote": "Balances include transactions validated up to today. 30, 60 and 90-day forecasts arrive in sprint 8.",
     "editTitle": "Edit account",
     "createTitle": "New financial account",
     "formDescription": "The opening balance is the account balance on the given date, before any recorded transaction.",
@@ -1155,5 +1159,84 @@
       "EXPENSE": "Total expenses"
     },
     "backToList": "All budgets"
+  },
+  "forecast": {
+    "title": "Cash forecast",
+    "subtitle": "Actual balance, known due items and estimates, in three scenarios.",
+    "horizon": "Horizon",
+    "days": "{days} days",
+    "customHorizon": "Until a date",
+    "until": "Until",
+    "apply": "Apply",
+    "loading": "Computing forecast…",
+    "noAccount": "No active account: the forecast starts from a zero balance.",
+    "unconverted": "Amounts in {currencies} excluded for lack of an exchange rate.",
+    "lowBalance": "{scenario} scenario: cash falls below {threshold} on {date}.",
+    "setThreshold": "Set an alert threshold",
+    "legend": {
+      "actual": "Actual balance",
+      "central": "Central forecast (estimate)",
+      "range": "Optimistic – prudent range",
+      "threshold": "Alert threshold"
+    },
+    "scenarios": {
+      "optimistic": "Optimistic",
+      "central": "Central",
+      "prudent": "Prudent"
+    },
+    "rangeTooltip": "prudent {prudent} · optimistic {optimistic}",
+    "chartSummary": "Cash line chart: {start} today, {end} forecast on {date} (central scenario), {prudent} in the prudent scenario. Details in the scenario table.",
+    "scenariosTitle": "Scenarios as of {date}",
+    "scenario": "Scenario",
+    "start": "Actual balance",
+    "knownIn": "Known receipts",
+    "knownOut": "Known payments",
+    "estimatedIn": "Estimated inflows",
+    "estimatedOut": "Estimated outflows",
+    "end": "Forecast balance",
+    "min": "Low point",
+    "knownTitle": "{count, plural, =0 {No known due item} one {# known due item} other {# known due items}}",
+    "noKnown": "No invoice to collect or pay and no scheduled transaction in the horizon.",
+    "dueDate": "Due date",
+    "item": "Known item",
+    "amount": "Amount",
+    "overdue": "overdue",
+    "kinds": {
+      "receivable": "Customer invoice",
+      "payable": "Supplier invoice",
+      "scheduled": "Scheduled transaction"
+    },
+    "methodActual": "Actual: balances of active accounts (validated transactions), converted at today’s rate.",
+    "methodKnown": "Known items: balance due of issued and supplier invoices at their due date (today if past due), validated transactions dated in the future.",
+    "methodEstimated": "Estimates: average income and expense flows without invoices from {from} to {to} ({dailyIn} in and {dailyOut} out per day).",
+    "methodScenarios": "Optimistic: receivables collected on due date, estimated inflows +10%, outflows −10%. Central: overdue receivables collected within 15 days. Prudent: receivables collected 30 days after due date, over 90 days overdue excluded, inflows −20%, outflows +10%."
+  },
+  "reports": {
+    "listLabel": "Available reports",
+    "period": "Period",
+    "from": "From",
+    "to": "To",
+    "apply": "Apply",
+    "budget": "Budget",
+    "activeBudget": "Most recent active budget",
+    "download": "Download the report",
+    "downloadAs": {
+      "pdf": "Download as PDF",
+      "csv": "Download as CSV",
+      "xlsx": "Download as Excel"
+    },
+    "chooseDates": "Choose the start and end dates, then apply.",
+    "loading": "Preparing report…",
+    "types": {
+      "summary": "Financial summary",
+      "revenueByPeriod": "Revenue by period",
+      "expensesByPeriod": "Expenses by period",
+      "expensesByCategory": "Expenses by category",
+      "profitAndLoss": "Estimated profit and loss",
+      "receivables": "Customer receivables",
+      "payables": "Supplier payables",
+      "budgetVsActual": "Budget vs actual",
+      "cashFlow": "Cash flow"
+    }
   }
 }

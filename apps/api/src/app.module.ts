@@ -26,10 +26,12 @@ import { CounterpartiesModule } from './modules/counterparties/counterparties.mo
 import { DashboardModule } from './modules/dashboard/dashboard.module';
 import { DocumentsModule } from './modules/documents/documents.module';
 import { ExportsModule } from './modules/exports/exports.module';
+import { ForecastModule } from './modules/forecast/forecast.module';
 import { ImportsModule } from './modules/imports/imports.module';
 import { ExchangeRatesModule } from './modules/exchange-rates/exchange-rates.module';
 import { HealthModule } from './modules/health/health.module';
 import { ReceivablesModule } from './modules/receivables/receivables.module';
+import { ReportsModule } from './modules/reports/reports.module';
 import { OrganizationsModule } from './modules/organizations/organizations.module';
 import { TransactionsModule } from './modules/transactions/transactions.module';
 
@@ -88,6 +90,8 @@ export class AppModule {
         ExportsModule,
         ReceivablesModule,
         BudgetsModule,
+        ForecastModule,
+        ReportsModule,
         HealthModule,
       ],
       providers: [

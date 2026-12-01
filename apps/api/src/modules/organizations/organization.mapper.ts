@@ -22,6 +22,7 @@ export function toOrganizationDto(
     address: (org.address as OrganizationDto['address']) ?? null,
     createdAt: org.createdAt.toISOString(),
     baseCurrencyLocked,
+    lowCashThreshold: org.lowCashThreshold?.toFixed(2) ?? null,
     myRole,
   };
 }

@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { decimalStringSchema } from './schemas.js';
 import { ISO_4217_CURRENCIES } from './currencies.js';
 import { DEFAULT_COUNTRY, DEFAULT_CURRENCY, DEFAULT_TIMEZONE, type Role } from './enums.js';
 import { emailSchema, localeSchema, roleSchema } from './auth.js';
@@ -49,6 +50,11 @@ const organizationFields = {
     .or(z.literal('').transform(() => null)),
   phone: optionalText(30),
   address: addressSchema.nullable().optional(),
+  /** Seuil d'alerte de trésorerie (devise de base) : une prévision qui passe dessous est signalée. */
+  lowCashThreshold: decimalStringSchema
+    .refine((v) => !v.startsWith('-'), 'Seuil positif attendu')
+    .nullable()
+    .optional(),
 };
 
 export const createOrganizationSchema = z.object({
@@ -84,6 +90,7 @@ export interface OrganizationDto {
    * (comptes, taux de change) : tous les montants convertis en dépendent.
    */
   baseCurrencyLocked: boolean;
+  lowCashThreshold: string | null;
   /** Rôle de l'utilisateur courant dans cette organisation. */
   myRole: Role;
 }

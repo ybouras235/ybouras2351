@@ -18,6 +18,7 @@ import { Card } from '@/components/ui/card';
 import { Input, Select } from '@/components/ui/input';
 import { useRouter } from '@/i18n/navigation';
 import { apiFetch } from '@/lib/api/client';
+import { parseUserAmount } from '@/lib/money-format';
 import { MONTHS, monthLabel, PREFERRED_CURRENCIES, TIMEZONES } from '@/lib/organization-options';
 import { useApiErrorMessage } from '@/lib/use-api-error';
 import { useCan, useOrganization } from '../session-context';
@@ -45,6 +46,7 @@ export function OrganizationSettingsForm() {
       timezone: organization.timezone,
       locale: organization.locale,
       fiscalYearStartMonth: organization.fiscalYearStartMonth,
+      lowCashThreshold: organization.lowCashThreshold,
     },
   });
   const { errors, isSubmitting, isDirty } = form.formState;
@@ -129,6 +131,20 @@ export function OrganizationSettingsForm() {
                 </option>
               ))}
             </Select>
+          </FormField>
+          <FormField
+            label={t('lowCashThreshold', { currency: organization.baseCurrency })}
+            description={t('lowCashThresholdHint')}
+            error={errors.lowCashThreshold ? t('lowCashThresholdInvalid') : undefined}
+          >
+            <Input
+              inputMode="decimal"
+              {...form.register('lowCashThreshold', {
+                // Champ vide = pas de seuil ; sinon « 50 000,00 » devient « 50000.00 ».
+                setValueAs: (value: string | null) =>
+                  value === null || value.trim() === '' ? null : (parseUserAmount(value) ?? value),
+              })}
+            />
           </FormField>
           <FormField label={t('locale')} error={errors.locale?.message}>
             <Select {...form.register('locale')}>
