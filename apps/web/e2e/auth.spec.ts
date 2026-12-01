@@ -1,5 +1,12 @@
 import { expect, test } from '@playwright/test';
-import { mailLink, PASSWORD, pathOf, signUpViaApi, uniqueEmail } from './support/helpers';
+import {
+  mailLink,
+  openNavigationIfCollapsed,
+  PASSWORD,
+  pathOf,
+  signUpViaApi,
+  uniqueEmail,
+} from './support/helpers';
 
 test('un visiteur non connecté est redirigé vers la connexion', async ({ page }) => {
   await page.goto('/');
@@ -64,6 +71,8 @@ test('connexion refusée puis réussie, et déconnexion', async ({ page }) => {
   await page.getByRole('button', { name: 'Se connecter' }).click();
   await expect(page).toHaveURL(new RegExp(`/fr/o/${orgId ?? ''}/dashboard$`));
 
+  // La déconnexion est dans le pied de la sidebar (dans le tiroir sur mobile).
+  await openNavigationIfCollapsed(page);
   await page.getByRole('button', { name: 'Se déconnecter' }).click();
   await expect(page).toHaveURL(/\/fr\/login$/);
   await page.goto(`/fr/o/${orgId ?? ''}/dashboard`);

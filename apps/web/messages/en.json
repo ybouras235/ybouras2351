@@ -63,8 +63,6 @@
     "version": "Version {version}"
   },
   "shell": {
-    "switchOrganization": "Switch organization",
-    "newOrganization": "+ New organization",
     "logout": "Sign out"
   },
   "verificationBanner": {
@@ -235,5 +233,15 @@
     "ORGANIZATION_NOT_FOUND": "Organization not found.",
     "UNAUTHENTICATED": "Your session expired. Sign in again.",
     "VALIDATION_FAILED": "Some information is invalid."
+  },
+  "sidebar": {
+    "label": "Sidebar",
+    "menu": "Menu",
+    "expand": "Expand menu",
+    "collapse": "Collapse menu",
+    "workspaces": "Workspaces",
+    "newWorkspace": "New organization",
+    "accountNavigation": "Account navigation",
+    "logout": "Sign out"
   }
 }

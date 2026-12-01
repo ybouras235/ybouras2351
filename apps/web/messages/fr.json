@@ -63,8 +63,6 @@
     "version": "Version {version}"
   },
   "shell": {
-    "switchOrganization": "Changer d’organisation",
-    "newOrganization": "+ Nouvelle organisation",
     "logout": "Se déconnecter"
   },
   "verificationBanner": {
@@ -235,5 +233,15 @@
     "ORGANIZATION_NOT_FOUND": "Organisation introuvable.",
     "UNAUTHENTICATED": "Votre session a expiré. Reconnectez-vous.",
     "VALIDATION_FAILED": "Certaines informations sont invalides."
+  },
+  "sidebar": {
+    "label": "Barre latérale",
+    "menu": "Menu",
+    "expand": "Déployer le menu",
+    "collapse": "Réduire le menu",
+    "workspaces": "Espaces de travail",
+    "newWorkspace": "Nouvelle organisation",
+    "accountNavigation": "Navigation du compte",
+    "logout": "Se déconnecter"
   }
 }

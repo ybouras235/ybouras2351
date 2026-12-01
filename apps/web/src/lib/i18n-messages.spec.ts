@@ -36,7 +36,7 @@ describe('catalogues de traduction', () => {
 });
 
 describe('navigation principale', () => {
-  it('contient les 12 entrées du cahier des charges, chacune traduite', () => {
+  it('contient les 12 modules du cahier des charges, chacun traduit', () => {
     expect(NAVIGATION_ITEMS).toHaveLength(12);
     for (const { key } of NAVIGATION_ITEMS) {
       expect(fr.nav).toHaveProperty(key);

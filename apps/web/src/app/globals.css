@@ -117,3 +117,140 @@
     font-variant-numeric: tabular-nums;
   }
 }
+
+/*
+ * ---------------------------------------------------------------------------
+ * Sidebar flottante (glassmorphism)
+ * L'état est porté par l'attribut data-sidebar du conteneur .fp-shell :
+ *   - "expanded" / "collapsed" : choix explicite de l'utilisateur (cookie) ;
+ *   - "auto" : étendue à partir de 1280 px, compacte entre 768 et 1279 px.
+ * Sous 768 px, la sidebar devient un tiroir toujours étendu.
+ * ---------------------------------------------------------------------------
+ */
+:root {
+  --sidebar-width-collapsed: 4.75rem;
+  --sidebar-width-expanded: 16.5rem;
+  --sidebar-gap: 0.75rem;
+  --sidebar-glass-top: oklch(0.3 0.11 262 / 0.92);
+  --sidebar-glass-bottom: oklch(0.19 0.06 264 / 0.95);
+  --sidebar-glow: oklch(0.62 0.19 255 / 0.35);
+  --sidebar-border: oklch(1 0 0 / 0.1);
+  --sidebar-hover: oklch(1 0 0 / 0.08);
+  --sidebar-capsule: oklch(0.99 0.003 250);
+  --sidebar-capsule-foreground: oklch(0.22 0.05 262);
+  --sidebar-duration: 300ms;
+  --sidebar-ease: cubic-bezier(0.32, 0.72, 0, 1);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --sidebar-glass-top: oklch(0.25 0.08 262 / 0.9);
+    --sidebar-glass-bottom: oklch(0.15 0.04 264 / 0.94);
+    --sidebar-border: oklch(1 0 0 / 0.12);
+  }
+}
+
+.fp-shell {
+  --sidebar-width: var(--sidebar-width-collapsed);
+}
+.fp-shell[data-sidebar='expanded'] {
+  --sidebar-width: var(--sidebar-width-expanded);
+}
+@media (min-width: 1280px) {
+  .fp-shell[data-sidebar='auto'] {
+    --sidebar-width: var(--sidebar-width-expanded);
+  }
+}
+
+.fp-sidebar {
+  background:
+    radial-gradient(120% 60% at 0% 0%, var(--sidebar-glow), transparent 60%),
+    linear-gradient(180deg, var(--sidebar-glass-top), var(--sidebar-glass-bottom));
+  backdrop-filter: blur(20px) saturate(140%);
+  -webkit-backdrop-filter: blur(20px) saturate(140%);
+  border: 1px solid var(--sidebar-border);
+  box-shadow:
+    0 24px 48px -16px oklch(0.2 0.08 262 / 0.45),
+    inset 0 1px 0 oklch(1 0 0 / 0.08);
+  /* La visibilité bascule après la sortie du tiroir, et immédiatement à son ouverture. */
+  transition:
+    width var(--sidebar-duration) var(--sidebar-ease),
+    translate var(--sidebar-duration) var(--sidebar-ease),
+    visibility 0s linear var(--sidebar-duration);
+}
+.fp-sidebar[data-mobile-open='true'] {
+  transition:
+    width var(--sidebar-duration) var(--sidebar-ease),
+    translate var(--sidebar-duration) var(--sidebar-ease),
+    visibility 0s linear 0s;
+}
+
+/* Libellés : visibles en mode étendu, apparition légèrement différée après l'élargissement. */
+.fp-sidebar-label {
+  white-space: nowrap;
+  transition:
+    opacity 200ms ease 120ms,
+    visibility 0s linear 0s;
+}
+
+/* Contenu principal : sa marge suit la largeur de la sidebar, sans saut. */
+.fp-main {
+  transition: padding-inline-start var(--sidebar-duration) var(--sidebar-ease);
+}
+
+@media (min-width: 768px) {
+  .fp-sidebar {
+    width: var(--sidebar-width);
+  }
+  .fp-main {
+    padding-inline-start: calc(var(--sidebar-width) + var(--sidebar-gap) * 2);
+  }
+  .fp-shell[data-sidebar='collapsed'] .fp-sidebar-label {
+    opacity: 0;
+    visibility: hidden;
+    transition:
+      opacity 100ms ease,
+      visibility 0s linear 100ms;
+  }
+  .fp-shell[data-sidebar='collapsed'] .fp-sidebar-expanded-only {
+    display: none;
+  }
+  .fp-shell[data-sidebar='collapsed'] .fp-sidebar-collapsed-only {
+    display: flex;
+  }
+  .fp-shell[data-sidebar='collapsed'] .fp-sidebar-stack {
+    flex-direction: column;
+    padding-inline: 0.375rem;
+  }
+}
+@media (min-width: 768px) and (max-width: 1279.98px) {
+  .fp-shell[data-sidebar='auto'] .fp-sidebar-label {
+    opacity: 0;
+    visibility: hidden;
+    transition:
+      opacity 100ms ease,
+      visibility 0s linear 100ms;
+  }
+  .fp-shell[data-sidebar='auto'] .fp-sidebar-expanded-only {
+    display: none;
+  }
+  .fp-shell[data-sidebar='auto'] .fp-sidebar-collapsed-only {
+    display: flex;
+  }
+  .fp-shell[data-sidebar='auto'] .fp-sidebar-stack {
+    flex-direction: column;
+    padding-inline: 0.375rem;
+  }
+}
+.fp-sidebar-collapsed-only {
+  display: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fp-sidebar,
+  .fp-sidebar *,
+  .fp-main {
+    transition-duration: 0s !important;
+    transition-delay: 0s !important;
+  }
+}

@@ -63,8 +63,6 @@
     "version": "الإصدار {version}"
   },
   "shell": {
-    "switchOrganization": "تغيير المؤسسة",
-    "newOrganization": "+ مؤسسة جديدة",
     "logout": "تسجيل الخروج"
   },
   "verificationBanner": {
@@ -235,5 +233,15 @@
     "ORGANIZATION_NOT_FOUND": "المؤسسة غير موجودة.",
     "UNAUTHENTICATED": "انتهت جلستك. سجّل الدخول من جديد.",
     "VALIDATION_FAILED": "بعض المعلومات غير صالحة."
+  },
+  "sidebar": {
+    "label": "الشريط الجانبي",
+    "menu": "القائمة",
+    "expand": "توسيع القائمة",
+    "collapse": "تصغير القائمة",
+    "workspaces": "فضاءات العمل",
+    "newWorkspace": "مؤسسة جديدة",
+    "accountNavigation": "تصفح الحساب",
+    "logout": "تسجيل الخروج"
   }
 }

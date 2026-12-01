@@ -1,7 +1,8 @@
 import { ThrottlerStorageRedisService } from '@nest-lab/throttler-storage-redis';
-import { type DynamicModule, Module } from '@nestjs/common';
+import { type DynamicModule, Logger, Module } from '@nestjs/common';
 import { APP_FILTER, APP_GUARD } from '@nestjs/core';
 import { ThrottlerGuard, ThrottlerModule } from '@nestjs/throttler';
+import { Redis } from 'ioredis';
 import { LoggerModule } from 'nestjs-pino';
 import { CsrfGuard } from './common/auth/csrf.guard';
 import { AUTH_RATE_LIMITED } from './common/auth/decorators';
@@ -56,7 +57,7 @@ export class AppModule {
                   Reflect.getMetadata(AUTH_RATE_LIMITED, context.getHandler()) !== true,
               },
             ],
-            storage: new ThrottlerStorageRedisService(redisOptionsFromUrl(config.REDIS_URL)),
+            storage: new ThrottlerStorageRedisService(throttlerRedis(config.REDIS_URL)),
           }),
         }),
         PrismaModule,
@@ -77,4 +78,17 @@ export class AppModule {
       ],
     };
   }
+}
+
+/**
+ * Connexion Redis de la limitation de débit, avec gestionnaire d'erreur : sans lui, une coupure
+ * de Redis produirait des « Unhandled error event » au lieu d'un avertissement journalisé.
+ */
+function throttlerRedis(url: string): Redis {
+  const logger = new Logger('ThrottlerRedis');
+  const client = new Redis({ ...redisOptionsFromUrl(url), maxRetriesPerRequest: 1 });
+  client.on('error', (error: Error) => {
+    logger.warn(`Connexion Redis indisponible : ${error.message}`);
+  });
+  return client;
 }

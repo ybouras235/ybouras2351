@@ -74,7 +74,14 @@ src/modules/<module>/
 - Routes : écrans publics dans `(auth)` (connexion, inscription, liens reçus par email) et `/status` ; espace connecté dans `(app)`, avec l'assistant `onboarding` et les modules d'une organisation sous `o/[orgId]/…`.
 - Le layout de `(app)` vérifie la session côté serveur (`getMe`) ; celui de `o/[orgId]` renvoie 404 si l'utilisateur n'est pas membre. `useCan(permission)` sert uniquement à adapter l'interface : l'API reste seule juge.
 - Formulaires : react-hook-form avec les **mêmes schémas Zod** que l'API, et messages de validation dans la langue de l'interface (`z.locales`). Les erreurs de l'API sont traduites à partir de leur `code` (catalogue `errors`).
-- Coque applicative : `src/components/app-shell.tsx`. Barre latérale fixe sur desktop, tiroir sur mobile, sélecteur d'organisation, lien d'évitement, navigation ARIA avec `aria-current`. Les noms saisis par les utilisateurs sont isolés par `<bdi>` pour rester lisibles en arabe.
+- Coque applicative : `src/components/app-shell.tsx` et `src/components/sidebar/`. **Sidebar flottante** en verre dépoli sur dégradé bleu :
+  - **≥ 1280 px** étendue, **768–1279 px** compacte (icônes et infobulles), **< 768 px** tiroir avec voile, fermé par Échap, par clic sur le voile et après navigation ;
+  - le choix compact/étendu est mémorisé dans le cookie `fp_sidebar`, lu au rendu serveur (pas de saut au chargement) ; sans choix, la largeur d'écran décide en CSS (`data-sidebar="auto"`) ;
+  - la marge du contenu suit la largeur de la sidebar avec la même transition : le contenu n'est jamais masqué ;
+  - une **capsule claire** unique glisse vers l'élément actif (mesure du DOM, sans dépendance d'animation) ; `prefers-reduced-motion` coupe toutes les transitions ;
+  - configuration unique dans `lib/navigation-items.ts` : 11 modules, Paramètres en bas, permission requise par entrée ;
+  - section « Espaces de travail » : les organisations de l'utilisateur, à la place des « projets » des maquettes ;
+  - lien d'évitement, navigation ARIA avec `aria-current`, noms saisis par les utilisateurs isolés par `<bdi>` pour rester lisibles en arabe.
 - Les catalogues de traduction sont typés (`src/global.d.ts`) et testés pour vérifier que les trois langues ont les mêmes clés.
 
 ## Paquets partagés

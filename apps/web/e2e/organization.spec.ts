@@ -21,10 +21,11 @@ const NAV_LABELS_FR = [
   'Budgets',
   'Trésorerie',
   'Rapports',
-  'Paramètres',
 ];
 
-test('la navigation contient les 12 modules et indique la page courante', async ({ page }) => {
+test('la navigation contient les 11 modules, les paramètres en bas, et indique la page courante', async ({
+  page,
+}) => {
   const { orgId } = await signUpViaApi(page.request, { organization: '[DEMO] Atlas' });
   await page.goto(`/fr/o/${orgId ?? ''}/dashboard`);
   await openNavigationIfCollapsed(page);
@@ -32,6 +33,8 @@ test('la navigation contient les 12 modules et indique la page courante', async 
   for (const label of NAV_LABELS_FR) {
     await expect(nav.getByRole('link', { name: label, exact: true })).toBeVisible();
   }
+  const account = page.getByRole('navigation', { name: 'Navigation du compte' });
+  await expect(account.getByRole('link', { name: 'Paramètres', exact: true })).toBeVisible();
   await nav.getByRole('link', { name: 'Trésorerie', exact: true }).click();
   await expect(page.getByRole('heading', { level: 1, name: 'Trésorerie' })).toBeVisible();
   await openNavigationIfCollapsed(page);
