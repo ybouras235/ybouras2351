@@ -36,6 +36,12 @@
   --sidebar-muted: oklch(0.75 0.02 255);
   --sidebar-active: oklch(0.32 0.07 260);
 
+  /* Graphiques : palette catégorielle validée (vision des couleurs, contraste), cf. dataviz. */
+  --series-1: #257de0;
+  --series-2: #f47230;
+  --chart-grid: oklch(0.93 0.006 255);
+  --chart-axis: oklch(0.8 0.01 255);
+
   --font-sans:
     system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans', 'Noto Sans Arabic', 'Helvetica Neue',
     Arial, sans-serif;
@@ -66,6 +72,11 @@
 
     --sidebar: oklch(0.14 0.02 262);
     --sidebar-active: oklch(0.27 0.05 260);
+
+    --series-1: #338ced;
+    --series-2: #e76624;
+    --chart-grid: oklch(0.29 0.025 262);
+    --chart-axis: oklch(0.4 0.03 262);
   }
 }
 
@@ -88,6 +99,8 @@
   --color-warning-soft: var(--warning-soft);
   --color-danger: var(--danger);
   --color-danger-soft: var(--danger-soft);
+  --color-series-1: var(--series-1);
+  --color-series-2: var(--series-2);
   --color-sidebar: var(--sidebar);
   --color-sidebar-foreground: var(--sidebar-foreground);
   --color-sidebar-muted: var(--sidebar-muted);

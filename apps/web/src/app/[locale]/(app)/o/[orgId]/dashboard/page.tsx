@@ -1,12 +1,22 @@
 import type { Metadata } from 'next';
 import { getTranslations } from 'next-intl/server';
-import { SectionPlaceholder } from '@/components/section-placeholder';
+import { Suspense } from 'react';
+import { DashboardPanel } from '@/components/dashboard/dashboard-panel';
+import { PageHeader } from '@/components/page-header';
 
 export async function generateMetadata(): Promise<Metadata> {
-  const t = await getTranslations('nav');
-  return { title: t('dashboard') };
+  return { title: (await getTranslations('nav'))('dashboard') };
 }
 
-export default function Page() {
-  return <SectionPlaceholder section="dashboard" />;
+export default async function DashboardPage() {
+  const t = await getTranslations();
+  return (
+    <>
+      <PageHeader title={t('nav.dashboard')} description={t('sections.dashboard')} />
+      {/* useSearchParams (période dans l'URL) exige une frontière Suspense. */}
+      <Suspense>
+        <DashboardPanel />
+      </Suspense>
+    </>
+  );
 }

@@ -3,7 +3,7 @@ import { expect, type Page, test } from '@playwright/test';
 import { signUpViaApi } from './support/helpers';
 
 const csrf = { 'x-fp-csrf': '1' };
-const plain = (value: string | null) => (value ?? '').replace(/[\u00A0\u202F]/g, ' ');
+const plain = (value: string | null) => (value ?? '').replace(/\s/g, ' ');
 
 async function setup(page: Page): Promise<{ orgId: string; bank: string }> {
   const { orgId } = await signUpViaApi(page.request, { organization: '[DEMO] Atlas Distribution' });

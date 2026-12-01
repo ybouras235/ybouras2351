@@ -1,15 +1,16 @@
 # Définitions des indicateurs financiers
 
-> **Statut :** la trésorerie disponible est implémentée (Sprint 2, `apps/api/src/modules/accounts/domain/treasury.ts`) ; les autres indicateurs le seront aux sprints indiqués. Chaque formule est implémentée et testée au sprint indiqué. Ce document fait foi : l'infobulle de chaque KPI dans l'interface en reprend la définition.
+> **Statut :** tous les indicateurs ci-dessous sont implémentés depuis le Sprint 5 (`apps/api/src/modules/dashboard/domain/kpis.ts`, testés unitairement et en intégration), sauf le ratio de liquidité et MRR/ARR. Ce document fait foi : la définition affichée sous chaque KPI dans l'interface en reprend le texte.
 
 ## Règles communes à tous les indicateurs
 
 1. **Calcul côté serveur uniquement**, en précision décimale ([ADR 0002](adr/0002-montants-decimaux.md)).
-2. **Seules les données validées** entrent dans les agrégats : transactions `VALIDATED`, documents `ISSUED` ou `TO_PAY`. Les brouillons (`DRAFT`), les transactions annulées (`VOIDED`) et les documents annulés (`CANCELLED`) sont exclus.
+2. **Seules les données validées** entrent dans les agrégats : transactions `VALIDATED`, documents `ISSUED`. Les brouillons (`DRAFT`), les transactions annulées (`VOIDED`) et les documents annulés (`CANCELLED`) sont exclus.
 3. **Les transferts entre comptes** (`TRANSFER`) ne sont jamais des revenus ni des dépenses.
 4. **Devises** : conversion vers la devise de base uniquement si un taux existe à la date du montant. Sinon, le montant est **exclu et signalé** (« n montants en EUR non convertis »).
 5. **Valeur non calculable** : affichée « Données insuffisantes », jamais 0.
-6. **Périodes** : bornes inclusives, dans le fuseau de l'organisation (`Africa/Casablanca` par défaut). « Période précédente » désigne la période de même durée qui précède immédiatement.
+6. **Périodes** : bornes inclusives, dans le fuseau de l'organisation (`Africa/Casablanca` par défaut). Aujourd'hui, cette semaine (lundi-dimanche), ce mois, ce trimestre, cette année (civile), exercice en cours (`fiscalYearStartMonth`) ou période personnalisée (3 ans au plus). « Période précédente » : la période calendaire qui précède (le mois précédent pour « ce mois ») ; pour une période personnalisée, la période de même durée qui la précède immédiatement.
+7. **Variation** : relative pour un montant ((valeur − précédente) ÷ |précédente|, non calculée si la précédente est nulle) ; en points pour un ratio.
 
 ## Deux bases de calcul (arbitrages A1 et A2)
 
@@ -22,24 +23,30 @@ Une transaction rattachée à un document par un paiement n'est **jamais recompt
 
 ## Indicateurs
 
-| Indicateur                      | Formule                                                                                                                              | Base       | Sprint |
-| ------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------ | ---------- | ------ |
-| Chiffre d'affaires (CA)         | Σ montants HT des factures émises sur la période + Σ transactions `INCOME` non rattachées                                            | Engagement | 5      |
-| Croissance du CA                | (CA période − CA précédente) ÷ CA précédente. « Données insuffisantes » si CA précédente = 0                                         | Engagement | 5      |
-| Dépenses                        | Σ montants HT des factures fournisseurs + Σ transactions `EXPENSE` non rattachées                                                    | Engagement | 5      |
-| Résultat brut                   | CA − dépenses des catégories `COST_OF_SALES`. « Données insuffisantes » si aucune catégorie de ce type n'est utilisée (arbitrage A4) | Engagement | 5      |
-| Résultat opérationnel           | Résultat brut − dépenses `OPERATING_EXPENSE`                                                                                         | Engagement | 5      |
-| Résultat net estimé             | CA − toutes les dépenses (y compris `FINANCIAL`, `TAX`, `OTHER`)                                                                     | Engagement | 5      |
-| Marge brute                     | Résultat brut ÷ CA                                                                                                                   | Engagement | 5      |
-| Marge nette                     | Résultat net estimé ÷ CA                                                                                                             | Engagement | 5      |
-| Trésorerie disponible           | Σ soldes des comptes actifs, avec solde = solde initial + Σ entrées − Σ sorties validées depuis la date du solde initial             | Trésorerie | 5      |
-| Entrées / sorties de trésorerie | Σ transactions validées `IN` / `OUT` de la période, hors transferts                                                                  | Trésorerie | 5      |
-| Flux net                        | Entrées − sorties                                                                                                                    | Trésorerie | 5      |
-| Créances clients                | Σ (total TTC − Σ paiements) des factures émises non soldées                                                                          | —          | 7      |
-| Dettes fournisseurs             | Σ (total TTC − Σ paiements) des factures fournisseurs non soldées                                                                    | —          | 7      |
-| Fonds de roulement (estimation) | Trésorerie + créances − dettes fournisseurs, affiché comme estimation (arbitrage A5)                                                 | —          | 7      |
-| Ratio de liquidité              | « Données insuffisantes » au MVP (pas de passifs courants complets)                                                                  | —          | —      |
-| MRR / ARR                       | Post-MVP                                                                                                                             | —          | —      |
+| Indicateur                      | Formule                                                                                                                                                          | Base       |
+| ------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------- |
+| Chiffre d'affaires (CA)         | Σ HT des factures émises de la période + Σ transactions `INCOME` validées non rattachées, des catégories `REVENUE` ou non catégorisées                           | Engagement |
+| Autres produits                 | Même source, catégories `FINANCIAL` ou `OTHER` : hors CA, mais dans le résultat net                                                                              | Engagement |
+| Croissance du CA                | (CA − CA précédent) ÷ CA précédent. « Données insuffisantes » si le CA précédent est nul ou sans comparaison                                                     | Engagement |
+| Dépenses                        | Σ HT des factures fournisseurs + Σ transactions `EXPENSE` validées non rattachées                                                                                | Engagement |
+| Résultat brut                   | CA − dépenses `COST_OF_SALES`. « Données insuffisantes » si aucune dépense de ce type sur la période (arbitrage A4)                                              | Engagement |
+| Résultat opérationnel           | Résultat brut − dépenses `OPERATING_EXPENSE` − dépenses non catégorisées                                                                                         | Engagement |
+| Résultat net estimé             | CA + autres produits − toutes les dépenses                                                                                                                       | Engagement |
+| Marge brute / nette             | Résultat brut ÷ CA / résultat net estimé ÷ CA. « Données insuffisantes » si CA ≤ 0                                                                               | Engagement |
+| Trésorerie disponible           | Σ soldes des comptes actifs ouverts à la date (solde initial + Σ entrées − Σ sorties validées), à la fin de la période ou aujourd'hui si elle n'est pas terminée | Trésorerie |
+| Entrées / sorties de trésorerie | Σ transactions validées `IN` / `OUT` de la période, TTC, hors transferts                                                                                         | Trésorerie |
+| Flux net                        | Entrées − sorties                                                                                                                                                | Trésorerie |
+| Créances clients                | Σ (TTC − payé validé) des factures émises non soldées, à aujourd'hui, converties au taux du jour ; dont échues (échéance < aujourd'hui)                          | —          |
+| Dettes fournisseurs             | Idem pour les factures fournisseurs                                                                                                                              | —          |
+| Fonds de roulement (estimation) | Trésorerie du jour + créances − dettes fournisseurs (arbitrage A5)                                                                                               | —          |
+| Ratio de liquidité              | « Données insuffisantes » au MVP (pas de passifs courants complets)                                                                                              | —          |
+| MRR / ARR                       | Post-MVP                                                                                                                                                         | —          |
+
+Conversion : chaque montant est converti au dernier taux connu **à sa date** (date d'émission, de transaction ou de fin de période pour un solde). Un montant sans taux est exclu, sa devise est listée et l'indicateur est marqué « incomplet ».
+
+Hypothèse : une transaction de revenu ou de dépense non rattachée est prise pour son montant saisi (le HT n'est pas connu pour un mouvement bancaire).
+
+Graphiques : séries par jour (≤ 31 jours), par semaine ISO (≤ 92 jours) ou par mois ; ventilation des dépenses par catégorie (6 premières + « autres ») et du CA par client (5 premiers + « autres »).
 
 ## Balance âgée des créances (§4.11)
 

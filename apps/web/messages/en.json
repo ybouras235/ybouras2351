@@ -688,5 +688,151 @@
       "billed": "Billed",
       "viewDocuments": "See invoices of {name}"
     }
+  },
+  "dashboard": {
+    "filters": "Dashboard filters",
+    "period": "Period",
+    "from": "From",
+    "to": "To",
+    "apply": "Apply",
+    "compare": "Compare with previous period",
+    "periods": {
+      "today": "Today",
+      "week": "This week",
+      "month": "This month",
+      "quarter": "This quarter",
+      "year": "This year",
+      "fiscalYear": "Current fiscal year",
+      "custom": "Custom period"
+    },
+    "chooseDates": "Choose the start and end dates, then apply.",
+    "loading": "Computing indicators…",
+    "range": "{from} to {to}",
+    "periodSummary": "Period: {range} · amounts in {currency}",
+    "comparedTo": "compared with: {range}",
+    "unconverted": "Amounts in {currencies} excluded for lack of an exchange rate at their date: some indicators are incomplete.",
+    "addRate": "Enter a rate",
+    "groups": {
+      "result": {
+        "title": "Profit and loss",
+        "basis": "Accrual basis: invoices at their issue date, amounts excl. VAT."
+      },
+      "cash": {
+        "title": "Cash",
+        "basis": "Cash basis: validated transactions, amounts incl. VAT, excluding transfers."
+      },
+      "position": {
+        "title": "Receivables and payables",
+        "basis": "Position as of today, amounts incl. VAT."
+      }
+    },
+    "insufficientData": "Insufficient data",
+    "unavailable": {
+      "NO_REVENUE": "No revenue in the period.",
+      "NO_PREVIOUS_REVENUE": "No revenue in the previous period.",
+      "NO_COST_OF_SALES": "No expense classified as cost of sales in the period.",
+      "NO_ACCOUNT": "No active financial account.",
+      "NOT_SUPPORTED": "Not yet computable in the application."
+    },
+    "incompleteValue": "Incomplete: amounts without exchange rate excluded.",
+    "points": "{value} pts",
+    "versus": "Previous: {value}",
+    "asOf": "as of {date}",
+    "definition": "Definition",
+    "charts": {
+      "revenueExpenses": "Revenue and expenses",
+      "revenue": "Revenue",
+      "expenses": "Expenses",
+      "period": "Period",
+      "revenueExpensesSummary": "Column chart: revenue {revenue} and expenses {expenses} over the period. Details in the data table.",
+      "cash": "Cash over time",
+      "endOf": "End of period",
+      "cashBalance": "Cash",
+      "endOfDate": "As of {date}",
+      "cashSummary": "Cash line chart: {value} as of {date}. Details in the data table.",
+      "noCash": "No cash to display for this period.",
+      "expensesByCategory": "Expenses by category",
+      "noExpenses": "No expense in the period.",
+      "revenueByCustomer": "Revenue by customer",
+      "noRevenue": "No revenue in the period.",
+      "overdue": "Overdue receivables and payables",
+      "budget": "Budget vs actual",
+      "budgetSoon": "Budget vs actual comparison will come with the Budgets module."
+    },
+    "showData": "Show data",
+    "others": "Others",
+    "uncategorized": "Uncategorised",
+    "noCustomer": "No customer",
+    "receivablesTile": "Customer receivables",
+    "payablesTile": "Supplier payables",
+    "overdueAmount": "{count, plural, =0 {No overdue invoice} one {{amount} overdue (# invoice)} other {{amount} overdue (# invoices)}}",
+    "seeOverdue": "See overdue invoices",
+    "overdueNote": "Balance due incl. VAT as of {date}.",
+    "kpis": {
+      "revenue": {
+        "label": "Revenue",
+        "definition": "Issued invoices (excl. VAT) at their issue date and validated income not linked to an invoice, in sales or uncategorised categories. Invoice collections are not counted twice."
+      },
+      "revenueGrowth": {
+        "label": "Revenue growth",
+        "definition": "(Revenue of the period − previous period revenue) ÷ previous period revenue."
+      },
+      "expenses": {
+        "label": "Total expenses",
+        "definition": "Supplier invoices (excl. VAT) at their issue date and validated expenses not linked to an invoice."
+      },
+      "grossProfit": {
+        "label": "Gross profit",
+        "definition": "Revenue − expenses in “cost of sales” categories. Not computed when no such expense is recorded in the period."
+      },
+      "operatingProfit": {
+        "label": "Operating profit",
+        "definition": "Gross profit − operating expenses (uncategorised expenses included)."
+      },
+      "netProfit": {
+        "label": "Estimated net profit",
+        "definition": "Revenue + other income (financial, miscellaneous) − all expenses. Estimate, excluding unrecorded depreciation and corporate tax."
+      },
+      "grossMargin": {
+        "label": "Gross margin",
+        "definition": "Gross profit ÷ revenue."
+      },
+      "netMargin": {
+        "label": "Net margin",
+        "definition": "Estimated net profit ÷ revenue."
+      },
+      "cashAvailable": {
+        "label": "Available cash",
+        "definition": "Sum of active account balances at the end of the period (or today if the period is not over): opening balance + validated inflows − outflows."
+      },
+      "cashIn": {
+        "label": "Cash inflows",
+        "definition": "Validated incoming transactions of the period (incl. VAT), excluding transfers between accounts."
+      },
+      "cashOut": {
+        "label": "Cash outflows",
+        "definition": "Validated outgoing transactions of the period (incl. VAT), excluding transfers between accounts."
+      },
+      "netCashFlow": {
+        "label": "Net cash flow",
+        "definition": "Cash inflows − outflows of the period."
+      },
+      "receivables": {
+        "label": "Customer receivables",
+        "definition": "Balance due (incl. VAT) on unpaid issued invoices, as of today."
+      },
+      "payables": {
+        "label": "Supplier payables",
+        "definition": "Balance due (incl. VAT) on unpaid supplier invoices, as of today."
+      },
+      "workingCapital": {
+        "label": "Working capital (estimate)",
+        "definition": "Cash + receivables − payables, as of today. Estimate: inventory and financial debt are not managed."
+      },
+      "liquidityRatio": {
+        "label": "Liquidity ratio",
+        "definition": "Current assets ÷ current liabilities. Not computed: the application does not yet know all current liabilities."
+      }
+    }
   }
 }

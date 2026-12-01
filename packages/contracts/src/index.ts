@@ -7,3 +7,4 @@ export * from './organizations.js';
 export * from './finance.js';
 export * from './transactions.js';
 export * from './documents.js';
+export * from './dashboard.js';

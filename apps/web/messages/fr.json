@@ -688,5 +688,151 @@
       "billed": "Facturé",
       "viewDocuments": "Voir les factures de {name}"
     }
+  },
+  "dashboard": {
+    "filters": "Filtres du tableau de bord",
+    "period": "Période",
+    "from": "Du",
+    "to": "Au",
+    "apply": "Appliquer",
+    "compare": "Comparer à la période précédente",
+    "periods": {
+      "today": "Aujourd’hui",
+      "week": "Cette semaine",
+      "month": "Ce mois",
+      "quarter": "Ce trimestre",
+      "year": "Cette année",
+      "fiscalYear": "Exercice en cours",
+      "custom": "Période personnalisée"
+    },
+    "chooseDates": "Choisissez les dates de début et de fin, puis appliquez.",
+    "loading": "Calcul des indicateurs…",
+    "range": "du {from} au {to}",
+    "periodSummary": "Période : {range} · montants en {currency}",
+    "comparedTo": "comparée à : {range}",
+    "unconverted": "Montants en {currencies} exclus faute de taux de change à leur date : certains indicateurs sont incomplets.",
+    "addRate": "Saisir un taux",
+    "groups": {
+      "result": {
+        "title": "Résultat",
+        "basis": "Base engagement : factures à leur date d’émission, montants HT."
+      },
+      "cash": {
+        "title": "Trésorerie",
+        "basis": "Base encaissement : transactions validées, montants TTC, hors transferts."
+      },
+      "position": {
+        "title": "Créances et dettes",
+        "basis": "Situation à ce jour, montants TTC."
+      }
+    },
+    "insufficientData": "Données insuffisantes",
+    "unavailable": {
+      "NO_REVENUE": "Aucun chiffre d’affaires sur la période.",
+      "NO_PREVIOUS_REVENUE": "Pas de chiffre d’affaires sur la période précédente.",
+      "NO_COST_OF_SALES": "Aucune dépense classée en coût des ventes sur la période.",
+      "NO_ACCOUNT": "Aucun compte financier actif.",
+      "NOT_SUPPORTED": "Pas encore calculable dans l’application."
+    },
+    "incompleteValue": "Incomplet : montants sans taux de change exclus.",
+    "points": "{value} pts",
+    "versus": "Précédente : {value}",
+    "asOf": "au {date}",
+    "definition": "Définition",
+    "charts": {
+      "revenueExpenses": "Revenus et dépenses",
+      "revenue": "Chiffre d’affaires",
+      "expenses": "Dépenses",
+      "period": "Période",
+      "revenueExpensesSummary": "Graphique en colonnes : chiffre d’affaires {revenue} et dépenses {expenses} sur la période. Détail dans le tableau des données.",
+      "cash": "Évolution de la trésorerie",
+      "endOf": "Fin de période",
+      "cashBalance": "Trésorerie",
+      "endOfDate": "Au {date}",
+      "cashSummary": "Courbe de la trésorerie : {value} au {date}. Détail dans le tableau des données.",
+      "noCash": "Aucune trésorerie à afficher pour cette période.",
+      "expensesByCategory": "Dépenses par catégorie",
+      "noExpenses": "Aucune dépense sur la période.",
+      "revenueByCustomer": "Revenus par client",
+      "noRevenue": "Aucun revenu sur la période.",
+      "overdue": "Créances et dettes en retard",
+      "budget": "Budget et réel",
+      "budgetSoon": "La comparaison budget / réel arrivera avec le module Budgets."
+    },
+    "showData": "Voir les données",
+    "others": "Autres",
+    "uncategorized": "Non catégorisées",
+    "noCustomer": "Sans client",
+    "receivablesTile": "Créances clients",
+    "payablesTile": "Dettes fournisseurs",
+    "overdueAmount": "{count, plural, =0 {Aucune facture en retard} one {{amount} en retard (# facture)} other {{amount} en retard (# factures)}}",
+    "seeOverdue": "Voir les factures en retard",
+    "overdueNote": "Restant dû TTC au {date}.",
+    "kpis": {
+      "revenue": {
+        "label": "Chiffre d’affaires",
+        "definition": "Factures émises (HT) à leur date d’émission et revenus validés non rattachés à une facture, des catégories de vente ou non catégorisés. Les encaissements de factures ne sont pas recomptés."
+      },
+      "revenueGrowth": {
+        "label": "Croissance du CA",
+        "definition": "(CA de la période − CA de la période précédente) ÷ CA de la période précédente."
+      },
+      "expenses": {
+        "label": "Dépenses totales",
+        "definition": "Factures fournisseurs (HT) à leur date d’émission et dépenses validées non rattachées à une facture."
+      },
+      "grossProfit": {
+        "label": "Résultat brut",
+        "definition": "CA − dépenses des catégories « coût des ventes ». Non calculé si aucune dépense de ce type n’est enregistrée sur la période."
+      },
+      "operatingProfit": {
+        "label": "Résultat opérationnel",
+        "definition": "Résultat brut − charges opérationnelles (les dépenses non catégorisées en font partie)."
+      },
+      "netProfit": {
+        "label": "Résultat net estimé",
+        "definition": "CA + autres produits (financiers, divers) − toutes les dépenses. Estimation hors amortissements et impôt sur les sociétés non saisis."
+      },
+      "grossMargin": {
+        "label": "Marge brute",
+        "definition": "Résultat brut ÷ CA."
+      },
+      "netMargin": {
+        "label": "Marge nette",
+        "definition": "Résultat net estimé ÷ CA."
+      },
+      "cashAvailable": {
+        "label": "Trésorerie disponible",
+        "definition": "Somme des soldes des comptes actifs en fin de période (ou aujourd’hui si la période n’est pas terminée) : solde initial + entrées − sorties validées."
+      },
+      "cashIn": {
+        "label": "Entrées de trésorerie",
+        "definition": "Transactions validées entrantes de la période (TTC), hors transferts entre comptes."
+      },
+      "cashOut": {
+        "label": "Sorties de trésorerie",
+        "definition": "Transactions validées sortantes de la période (TTC), hors transferts entre comptes."
+      },
+      "netCashFlow": {
+        "label": "Solde net des flux",
+        "definition": "Entrées − sorties de trésorerie de la période."
+      },
+      "receivables": {
+        "label": "Créances clients",
+        "definition": "Restant dû TTC des factures émises non soldées, à ce jour."
+      },
+      "payables": {
+        "label": "Dettes fournisseurs",
+        "definition": "Restant dû TTC des factures fournisseurs non soldées, à ce jour."
+      },
+      "workingCapital": {
+        "label": "Fonds de roulement (estimation)",
+        "definition": "Trésorerie + créances clients − dettes fournisseurs, à ce jour. Estimation : stocks et dettes financières ne sont pas gérés."
+      },
+      "liquidityRatio": {
+        "label": "Ratio de liquidité",
+        "definition": "Actifs courants ÷ passifs courants. Non calculé : l’application ne connaît pas encore tous les passifs courants."
+      }
+    }
   }
 }

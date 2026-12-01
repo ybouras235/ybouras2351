@@ -93,6 +93,12 @@ Interface : les filtres de la liste sont portés par l'URL (partage, favoris, bo
 | Anti double comptage | Une transaction liée à un paiement porte `document` dans son DTO ; elle ne se modifie pas directement (409 `TRANSACTION_LINKED_TO_DOCUMENT`) et sera exclue du CA et des dépenses (arbitrage A1).                                                     |
 | Intégrité            | Clés composites `(organization_id, …)` vers tiers, catégories, documents et transactions ; `payments.transaction_id` unique.                                                                                                                          |
 
+### Tableau de bord (Sprint 5)
+
+`GET /orgs/:orgId/dashboard?period=…&from=…&to=…&compare=previous|none` (permission `reports:read`) renvoie indicateurs, séries, ventilations, créances et dettes. Le service agrège en SQL (`SUM` sur `NUMERIC`, groupé par date, devise et catégorie) sur la période courante **et** la précédente en une seule passe, puis convertit et calcule en décimal exact dans des fonctions pures (`domain/periods.ts`, `domain/rate-book.ts`, `domain/kpis.ts`). Les formules sont dans [`kpi-definitions.md`](kpi-definitions.md).
+
+Interface : filtres dans l'URL ; graphiques en SVG maison (pas de bibliothèque), palette catégorielle validée (vision des couleurs et contraste) déclarée en variables CSS claires et sombres, infobulle au survol et au clavier, et tableau des données sous chaque graphique.
+
 ### IP du client derrière un proxy
 
 L'API applique `trust proxy = TRUST_PROXY` (par défaut `loopback`). En production, derrière un répartiteur de charge, il faut lui faire confiance (ex. `TRUST_PROXY=2` : répartiteur + Next.js). Sinon tous les utilisateurs partagent la même IP pour la limitation de débit.
