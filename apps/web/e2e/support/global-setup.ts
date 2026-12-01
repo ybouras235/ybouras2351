@@ -20,7 +20,7 @@ export default async function globalSetup(): Promise<void> {
       env,
       stdio: 'pipe',
       input:
-        'TRUNCATE TABLE transactions, exchange_rates, categories, financial_accounts, audit_logs, invitations, organization_members, organizations, user_tokens, sessions, users RESTART IDENTITY CASCADE;',
+        'TRUNCATE TABLE payments, documents, transactions, counterparties, exchange_rates, categories, financial_accounts, audit_logs, invitations, organization_members, organizations, user_tokens, sessions, users RESTART IDENTITY CASCADE;',
     },
   );
   const redis = new Redis(E2E.redisUrl);

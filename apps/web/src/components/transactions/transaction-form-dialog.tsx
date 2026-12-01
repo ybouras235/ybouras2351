@@ -2,6 +2,7 @@
 
 import {
   type CategoryDto,
+  type CounterpartyDto,
   type FinancialAccountDto,
   Permission,
   SINGLE_TRANSACTION_TYPES,
@@ -29,6 +30,7 @@ interface TransactionFormDialogProps {
   organizationId: string;
   accounts: readonly FinancialAccountDto[];
   categories: readonly CategoryDto[];
+  counterparties: readonly CounterpartyDto[];
   /** Brouillon à modifier ; absent pour une saisie. */
   transaction?: TransactionDto | undefined;
   open: boolean;
@@ -40,6 +42,7 @@ export function TransactionFormDialog({
   organizationId,
   accounts,
   categories,
+  counterparties,
   transaction,
   open,
   onClose,
@@ -68,6 +71,7 @@ export function TransactionFormDialog({
         ),
         direction: z.enum(['IN', 'OUT']),
         categoryId: z.string(),
+        counterpartyId: z.string(),
         externalRef: z.string().trim().max(100),
         validate: z.boolean(),
       }),
@@ -85,6 +89,7 @@ export function TransactionFormDialog({
       amount: transaction?.amount ?? '',
       direction: transaction?.direction ?? 'OUT',
       categoryId: transaction?.category?.id ?? '',
+      counterpartyId: transaction?.counterparty?.id ?? '',
       externalRef: transaction?.externalRef ?? '',
       validate: false,
     },
@@ -95,6 +100,11 @@ export function TransactionFormDialog({
   // Catégories proposées : même nature, actives, parents suivis de leurs sous-catégories.
   const options = categories.filter((c) => c.kind === kind && !c.archived);
   const roots = options.filter((c) => c.parentId === null);
+  // Revenu → client, dépense → fournisseur (un transfert ou un ajustement n'a pas de tiers).
+  const partyKind = type === 'INCOME' ? 'CUSTOMER' : type === 'EXPENSE' ? 'SUPPLIER' : null;
+  const parties = counterparties.filter(
+    (c) => c.kind === partyKind && (!c.archived || c.id === transaction?.counterparty?.id),
+  );
 
   const close = () => {
     setError(null);
@@ -114,6 +124,9 @@ export function TransactionFormDialog({
       ...(values.type === 'ADJUSTMENT'
         ? {}
         : { categoryId: values.categoryId === '' ? null : values.categoryId }),
+      ...(partyKind
+        ? { counterpartyId: values.counterpartyId === '' ? null : values.counterpartyId }
+        : {}),
     };
     try {
       if (transaction) {
@@ -188,7 +201,11 @@ export function TransactionFormDialog({
                     type="radio"
                     value={value}
                     className="sr-only"
-                    {...form.register('type')}
+                    {...form.register('type', {
+                      onChange: () => {
+                        form.setValue('counterpartyId', '');
+                      },
+                    })}
                   />
                   {tTypes(value)}
                 </label>
@@ -254,6 +271,21 @@ export function TransactionFormDialog({
             </FormField>
           )}
         </div>
+        {partyKind ? (
+          <FormField
+            label={partyKind === 'CUSTOMER' ? t('customer') : t('supplier')}
+            description={t('optional')}
+          >
+            <Select {...form.register('counterpartyId')}>
+              <option value="">{t('noCounterparty')}</option>
+              {parties.map((party) => (
+                <option key={party.id} value={party.id}>
+                  {party.name}
+                </option>
+              ))}
+            </Select>
+          </FormField>
+        ) : null}
         <FormField
           label={t('externalRef')}
           description={t('optional')}

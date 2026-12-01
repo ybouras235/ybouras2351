@@ -129,6 +129,9 @@ model Organization {
   categories        Category[]
   exchangeRates     ExchangeRate[]
   transactions      Transaction[]
+  counterparties    Counterparty[]
+  documents         Document[]
+  payments          Payment[]
 
   @@map("organizations")
 }
@@ -259,6 +262,7 @@ model Category {
   parent       Category?     @relation("CategoryTree", fields: [organizationId, parentId], references: [organizationId, id], onDelete: Restrict, onUpdate: Restrict)
   children     Category[]    @relation("CategoryTree")
   transactions Transaction[]
+  documents    Document[]
 
   @@unique([organizationId, id])
   @@unique([organizationId, kind, name])
@@ -327,6 +331,7 @@ model Transaction {
   currency        String               @db.Char(3)
   type            TransactionType
   categoryId      String?              @map("category_id") @db.Uuid
+  counterpartyId  String?              @map("counterparty_id") @db.Uuid
   externalRef     String?              @map("external_ref")
   status          TransactionStatus    @default(DRAFT)
   source          TransactionSource    @default(MANUAL)
@@ -349,12 +354,122 @@ model Transaction {
   /// Clés composites : le compte et la catégorie appartiennent forcément à la même organisation.
   account      FinancialAccount @relation(fields: [organizationId, accountId], references: [organizationId, id], onDelete: Restrict, onUpdate: Restrict)
   category     Category?        @relation(fields: [organizationId, categoryId], references: [organizationId, id], onDelete: Restrict, onUpdate: Restrict)
+  counterparty Counterparty?    @relation(fields: [organizationId, counterpartyId], references: [organizationId, id], onDelete: Restrict, onUpdate: Restrict)
+  payment      Payment?
 
+  @@unique([organizationId, id])
   @@index([organizationId, date(sort: Desc), id(sort: Desc)])
   @@index([organizationId, accountId, status, date])
   @@index([organizationId, categoryId])
+  @@index([organizationId, counterpartyId])
   @@index([organizationId, dedupHash])
   @@index([transferGroupId])
   @@index([description(ops: raw("gin_trgm_ops"))], type: Gin)
   @@map("transactions")
+}
+
+// ---------------------------------------------------------------------------
+// Sprint 4 — Tiers, documents (revenus et dépenses) et paiements
+// ---------------------------------------------------------------------------
+
+enum CounterpartyKind {
+  CUSTOMER
+  SUPPLIER
+}
+
+enum DocumentKind {
+  INVOICE
+  BILL
+}
+
+enum DocumentLifecycle {
+  DRAFT
+  ISSUED
+  CANCELLED
+}
+
+/// Client ou fournisseur.
+model Counterparty {
+  id               String           @id @default(uuid(7)) @db.Uuid
+  organizationId   String           @map("organization_id") @db.Uuid
+  kind             CounterpartyKind
+  name             String           @db.Citext
+  contactName      String?          @map("contact_name")
+  email            String?
+  phone            String?
+  address          String?
+  taxId            String?          @map("tax_id")
+  paymentTermsDays Int?             @map("payment_terms_days") @db.SmallInt
+  notes            String?
+  archivedAt       DateTime?        @map("archived_at") @db.Timestamptz(3)
+  createdAt        DateTime         @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt        DateTime         @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  organization Organization  @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+  documents    Document[]
+  transactions Transaction[]
+
+  @@unique([organizationId, id])
+  @@unique([organizationId, kind, name])
+  @@map("counterparties")
+}
+
+/// Facture émise (INVOICE, revenu) ou facture fournisseur (BILL, dépense) : ce qui est dû,
+/// en base engagement. Les montants sont figés à l'émission.
+model Document {
+  id             String            @id @default(uuid(7)) @db.Uuid
+  organizationId String            @map("organization_id") @db.Uuid
+  kind           DocumentKind
+  counterpartyId String?           @map("counterparty_id") @db.Uuid
+  reference      String?           @db.Citext
+  issueDate      DateTime          @map("issue_date") @db.Date
+  dueDate        DateTime          @map("due_date") @db.Date
+  currency       String            @db.Char(3)
+  subtotal       Decimal           @db.Decimal(19, 4)
+  taxRate        Decimal           @map("tax_rate") @db.Decimal(5, 2)
+  taxAmount      Decimal           @map("tax_amount") @db.Decimal(19, 4)
+  total          Decimal           @db.Decimal(19, 4)
+  /// Somme des paiements dont la transaction est VALIDÉE (recalculée à chaque changement).
+  paidAmount     Decimal           @default(0) @map("paid_amount") @db.Decimal(19, 4)
+  categoryId     String?           @map("category_id") @db.Uuid
+  description    String?
+  lifecycle      DocumentLifecycle @default(DRAFT)
+  issuedAt       DateTime?         @map("issued_at") @db.Timestamptz(3)
+  cancelledAt    DateTime?         @map("cancelled_at") @db.Timestamptz(3)
+  cancelReason   String?           @map("cancel_reason")
+  createdById    String?           @map("created_by_id") @db.Uuid
+  version        Int               @default(1)
+  createdAt      DateTime          @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt      DateTime          @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  organization Organization  @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+  counterparty Counterparty? @relation(fields: [organizationId, counterpartyId], references: [organizationId, id], onDelete: Restrict, onUpdate: Restrict)
+  category     Category?     @relation(fields: [organizationId, categoryId], references: [organizationId, id], onDelete: Restrict, onUpdate: Restrict)
+  payments     Payment[]
+
+  @@unique([organizationId, id])
+  @@index([organizationId, kind, issueDate(sort: Desc)])
+  @@index([organizationId, kind, lifecycle, dueDate])
+  @@index([organizationId, counterpartyId])
+  @@map("documents")
+}
+
+/// Paiement (partiel ou total) d'un document, matérialisé par une transaction.
+/// Une transaction règle au plus un document.
+model Payment {
+  id             String   @id @default(uuid(7)) @db.Uuid
+  organizationId String   @map("organization_id") @db.Uuid
+  documentId     String   @map("document_id") @db.Uuid
+  transactionId  String   @unique @map("transaction_id") @db.Uuid
+  amount         Decimal  @db.Decimal(19, 4)
+  createdAt      DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+  document     Document     @relation(fields: [organizationId, documentId], references: [organizationId, id], onDelete: Restrict, onUpdate: Restrict)
+  /// Supprimer un brouillon de transaction supprime son paiement.
+  transaction  Transaction  @relation(fields: [organizationId, transactionId], references: [organizationId, id], onDelete: Cascade, onUpdate: Restrict)
+
+  @@unique([organizationId, transactionId])
+  @@index([organizationId, documentId])
+  @@map("payments")
 }

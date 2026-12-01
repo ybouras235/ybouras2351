@@ -2,6 +2,7 @@
 
 import {
   type CategoryDto,
+  type CounterpartyDto,
   type FinancialAccountDto,
   Permission,
   TRANSACTION_STATUSES,
@@ -66,6 +67,7 @@ export function TransactionsPanel() {
   );
   const [accounts, reloadAccounts] = useResource<FinancialAccountDto[]>(`${base}/accounts`);
   const [categories] = useResource<CategoryDto[]>(`${base}/categories`);
+  const [counterparties] = useResource<CounterpartyDto[]>(`${base}/counterparties`);
   const [creating, setCreating] = useState<'transaction' | 'transfer' | null>(null);
   const [editing, setEditing] = useState<TransactionDto | null>(null);
   const [selected, setSelected] = useState<TransactionDto | null>(null);
@@ -457,6 +459,7 @@ export function TransactionsPanel() {
         organizationId={organization.id}
         accounts={accountList}
         categories={categoryList}
+        counterparties={counterparties.status === 'success' ? counterparties.data : []}
         transaction={editing ?? undefined}
         open={creating === 'transaction' || editing !== null}
         onClose={() => {

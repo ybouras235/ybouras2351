@@ -37,11 +37,38 @@ import {
   type TransactionWithRelations,
 } from './transaction.mapper';
 
+import {
+  checkCounterparty as checkCounterpartyRule,
+  expectedCounterpartyKind,
+} from '../documents/domain/document-rules';
+import { documentsPaidBy, recomputePaidAmounts } from '../documents/domain/ledger';
+
 type CreateInput = z.output<typeof createTransactionSchema>;
 type TransferInput = z.output<typeof createTransferSchema>;
 type UpdateInput = z.output<typeof updateTransactionSchema>;
 type Query = z.output<typeof transactionQuerySchema>;
 type Tx = Prisma.TransactionClient;
+
+const LINKED_RULES = {
+  COUNTERPARTY_NOT_ALLOWED: [
+    'Un transfert ou un ajustement n’a pas de client ni de fournisseur',
+    HttpStatus.BAD_REQUEST,
+  ],
+  COUNTERPARTY_KIND_MISMATCH: [
+    'Un revenu se rattache à un client, une dépense à un fournisseur',
+    HttpStatus.BAD_REQUEST,
+  ],
+  COUNTERPARTY_ARCHIVED: ['Ce tiers est archivé', HttpStatus.BAD_REQUEST],
+  TRANSACTION_LINKED_TO_DOCUMENT: [
+    'Cette transaction règle une facture : annulez-la puis enregistrez un nouveau paiement depuis la facture',
+    HttpStatus.CONFLICT,
+  ],
+} as const satisfies Record<string, [string, HttpStatus]>;
+
+function linkedRule(code: keyof typeof LINKED_RULES): AppException {
+  const [message, status] = LINKED_RULES[code];
+  return new AppException(code, message, status);
+}
 
 const RULE_ERRORS: Record<TransactionRuleViolation, [string, HttpStatus]> = {
   ACCOUNT_INACTIVE: ['Ce compte est désactivé', HttpStatus.BAD_REQUEST],
@@ -231,6 +258,12 @@ export class TransactionsService {
       const direction = resolveDirection(input.type, input.direction);
       if (direction !== 'IN' && direction !== 'OUT') throw rule(direction);
       await this.checkCategory(tx, membership.organizationId, input.type, input.categoryId ?? null);
+      await this.checkCounterparty(
+        tx,
+        membership.organizationId,
+        input.type,
+        input.counterpartyId ?? null,
+      );
 
       const amount = Money.of(input.amount, account.currency).toStorageString();
       const dedupHash = computeDedupHash({
@@ -271,6 +304,7 @@ export class TransactionsService {
           currency: account.currency,
           type: input.type,
           categoryId: input.categoryId ?? null,
+          counterpartyId: input.counterpartyId ?? null,
           externalRef: input.externalRef ?? null,
           dedupHash,
           createdById: actor.userId,
@@ -402,6 +436,10 @@ export class TransactionsService {
       if (before.type === 'TRANSFER') throw rule('TRANSFER_EDIT_NOT_SUPPORTED');
       this.check(lifecycle.canEdit(before.status));
       if (before.version !== input.version) throw concurrentUpdate();
+      // Une transaction de paiement suit sa facture : montant, compte et tiers ne se modifient pas ici.
+      if (await tx.payment.count({ where: { transactionId: before.id } })) {
+        throw linkedRule('TRANSACTION_LINKED_TO_DOCUMENT');
+      }
 
       const account = await this.findAccount(
         tx,
@@ -415,6 +453,11 @@ export class TransactionsService {
       const categoryId = input.categoryId === undefined ? before.categoryId : input.categoryId;
       if (input.categoryId !== undefined || input.accountId !== undefined) {
         await this.checkCategory(tx, membership.organizationId, before.type, categoryId);
+      }
+      const counterpartyId =
+        input.counterpartyId === undefined ? before.counterpartyId : input.counterpartyId;
+      if (input.counterpartyId !== undefined) {
+        await this.checkCounterparty(tx, membership.organizationId, before.type, counterpartyId);
       }
 
       const amount = Money.of(
@@ -438,6 +481,7 @@ export class TransactionsService {
           amount,
           direction,
           categoryId,
+          counterpartyId,
           externalRef,
           dedupHash: computeDedupHash({
             accountId: account.id,
@@ -504,6 +548,7 @@ export class TransactionsService {
         },
       });
       if (result.count !== members.length) throw concurrentUpdate();
+      await this.syncPaidAmounts(tx, members);
       for (const member of members) {
         await this.audit.record(
           {
@@ -550,6 +595,7 @@ export class TransactionsService {
         },
       });
       if (result.count !== members.length) throw concurrentUpdate();
+      await this.syncPaidAmounts(tx, members);
       for (const member of members) {
         await this.audit.record(
           {
@@ -577,6 +623,10 @@ export class TransactionsService {
     await this.prisma.$transaction(async (tx) => {
       const members = await this.groupOf(tx, membership.organizationId, transactionId);
       for (const member of members) this.check(lifecycle.canDelete(member.status));
+      const documentIds = await documentsPaidBy(
+        tx,
+        members.map((m) => m.id),
+      );
       const result = await tx.transaction.deleteMany({
         where: {
           id: { in: members.map((m) => m.id) },
@@ -585,6 +635,8 @@ export class TransactionsService {
         },
       });
       if (result.count !== members.length) throw concurrentUpdate();
+      // Le paiement disparaît avec son brouillon (cascade) : le reste dû est recalculé.
+      await recomputePaidAmounts(tx, documentIds);
       for (const member of members) {
         await this.audit.record(
           {
@@ -701,6 +753,38 @@ export class TransactionsService {
         type,
         category: { kind: category.kind, archived: category.archivedAt !== null },
       }),
+    );
+  }
+
+  private async checkCounterparty(
+    tx: Tx,
+    organizationId: string,
+    type: Transaction['type'],
+    counterpartyId: string | null,
+  ) {
+    if (!counterpartyId) return;
+    if (type !== 'INCOME' && type !== 'EXPENSE') throw linkedRule('COUNTERPARTY_NOT_ALLOWED');
+    const counterparty = await tx.counterparty.findFirst({
+      where: { id: counterpartyId, organizationId },
+    });
+    if (!counterparty) throw notFound('COUNTERPARTY_NOT_FOUND', 'Tiers introuvable');
+    const violation = checkCounterpartyRule({
+      expected: expectedCounterpartyKind(type),
+      counterparty: { kind: counterparty.kind, archived: counterparty.archivedAt !== null },
+    });
+    if (violation === 'COUNTERPARTY_KIND_MISMATCH' || violation === 'COUNTERPARTY_ARCHIVED') {
+      throw linkedRule(violation);
+    }
+  }
+
+  /** Après un changement de statut, recalcule le payé des factures réglées par ces écritures. */
+  private async syncPaidAmounts(tx: Tx, members: readonly { id: string }[]): Promise<void> {
+    await recomputePaidAmounts(
+      tx,
+      await documentsPaidBy(
+        tx,
+        members.map((m) => m.id),
+      ),
     );
   }
 

@@ -1,12 +1,22 @@
 import type { Metadata } from 'next';
 import { getTranslations } from 'next-intl/server';
-import { SectionPlaceholder } from '@/components/section-placeholder';
+import { Suspense } from 'react';
+import { DocumentsPanel } from '@/components/documents/documents-panel';
+import { PageHeader } from '@/components/page-header';
 
 export async function generateMetadata(): Promise<Metadata> {
-  const t = await getTranslations('nav');
-  return { title: t('revenues') };
+  return { title: (await getTranslations('nav'))('revenues') };
 }
 
-export default function Page() {
-  return <SectionPlaceholder section="revenues" />;
+export default async function Page() {
+  const t = await getTranslations();
+  return (
+    <>
+      <PageHeader title={t('nav.revenues')} description={t('sections.revenues')} />
+      {/* useSearchParams (filtres dans l'URL) exige une frontière Suspense. */}
+      <Suspense>
+        <DocumentsPanel kind="INVOICE" />
+      </Suspense>
+    </>
+  );
 }

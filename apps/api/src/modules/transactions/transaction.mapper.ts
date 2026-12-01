@@ -6,6 +6,8 @@ import { toBusinessDate } from '../../common/dates/business-date';
 export const transactionInclude = {
   account: { select: { id: true, name: true } },
   category: { select: { id: true, name: true, color: true } },
+  counterparty: { select: { id: true, name: true } },
+  payment: { select: { document: { select: { id: true, kind: true, reference: true } } } },
 } as const satisfies Prisma.TransactionInclude;
 
 export type TransactionWithRelations = Prisma.TransactionGetPayload<{
@@ -28,6 +30,8 @@ export function toTransactionDto(
     currency: transaction.currency,
     account: transaction.account,
     category: transaction.category,
+    counterparty: transaction.counterparty,
+    document: transaction.payment?.document ?? null,
     externalRef: transaction.externalRef,
     transferGroupId: transaction.transferGroupId,
     counterpartAccount,
@@ -48,6 +52,7 @@ export function auditableTransaction(transaction: {
   direction: string;
   type: string;
   categoryId: string | null;
+  counterpartyId?: string | null;
   externalRef: string | null;
   status: string;
 }): Record<string, unknown> {
@@ -59,6 +64,7 @@ export function auditableTransaction(transaction: {
     direction: transaction.direction,
     type: transaction.type,
     categoryId: transaction.categoryId,
+    counterpartyId: transaction.counterpartyId ?? null,
     externalRef: transaction.externalRef,
     status: transaction.status,
   };

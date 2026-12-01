@@ -80,6 +80,19 @@ Cinq gardes globaux s'exécutent dans cet ordre (`app.module.ts`) :
 
 Interface : les filtres de la liste sont portés par l'URL (partage, favoris, bouton « Précédent ») ; le montant est signé et coloré (le signe garantit l'accessibilité) ; une fiche de détail regroupe les actions et l'historique.
 
+### Revenus, dépenses et tiers (Sprint 4)
+
+| Élément              | Règle                                                                                                                                                                                                                                                 |
+| -------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Tiers                | Table unique `counterparties` (`CUSTOMER` / `SUPPLIER`), nom unique par organisation et par type (insensible à la casse), archivage plutôt que suppression.                                                                                           |
+| Documents            | Table unique `documents` : `INVOICE` (facture émise, revenu) et `BILL` (facture fournisseur, dépense). Le serveur calcule TVA et TTC à partir du HT et du taux (`computeDocumentTotals`, arrondi au centime) ; CHECK `total = subtotal + tax_amount`. |
+| Cycle de vie         | `DRAFT` → `ISSUED` → `CANCELLED`. Un document émis a ses montants, son tiers, sa devise et sa date d'émission figés par le trigger `documents_protect_issued` ; il ne se supprime pas et une annulation est définitive.                               |
+| Statut affiché       | Calculé : brouillon, émise, partiellement payée, payée, en retard (échéance dépassée dans le fuseau de l'organisation et reste dû > 0), annulée. Les filtres par statut sont traduits en SQL.                                                         |
+| Paiements            | `POST …/documents/:id/payments` crée la transaction (`INCOME` ou `EXPENSE`) sur le compte choisi, de même devise que le document, et la ligne `payments` qui la relie au document. Verrou `FOR UPDATE` sur le document.                               |
+| Montant payé         | `paid_amount` = Σ paiements dont la transaction est **validée**, recalculé en SQL dans la même transaction à chaque création, validation, annulation ou suppression. Le contrôle de dépassement compte aussi les paiements en brouillon.              |
+| Anti double comptage | Une transaction liée à un paiement porte `document` dans son DTO ; elle ne se modifie pas directement (409 `TRANSACTION_LINKED_TO_DOCUMENT`) et sera exclue du CA et des dépenses (arbitrage A1).                                                     |
+| Intégrité            | Clés composites `(organization_id, …)` vers tiers, catégories, documents et transactions ; `payments.transaction_id` unique.                                                                                                                          |
+
 ### IP du client derrière un proxy
 
 L'API applique `trust proxy = TRUST_PROXY` (par défaut `loopback`). En production, derrière un répartiteur de charge, il faut lui faire confiance (ex. `TRUST_PROXY=2` : répartiteur + Next.js). Sinon tous les utilisateurs partagent la même IP pour la limitation de débit.

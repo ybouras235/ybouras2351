@@ -38,6 +38,8 @@ export const createTransactionSchema = z
     /** Obligatoire pour un ajustement ; déduit du type sinon (revenu = entrée, dépense = sortie). */
     direction: z.enum(TRANSACTION_DIRECTIONS).optional(),
     categoryId: z.uuid().nullable().optional(),
+    /** Client (revenu) ou fournisseur (dépense), facultatif. */
+    counterpartyId: z.uuid().nullable().optional(),
     externalRef: optionalText(100),
     /** Valider dès la saisie (permission transactions:validate requise). */
     validate: z.boolean().default(false),
@@ -63,6 +65,7 @@ export const updateTransactionSchema = z.object({
   amount: positiveAmountSchema.optional(),
   direction: z.enum(TRANSACTION_DIRECTIONS).optional(),
   categoryId: z.uuid().nullable().optional(),
+  counterpartyId: z.uuid().nullable().optional(),
   externalRef: optionalText(100),
 });
 export type UpdateTransactionInput = z.input<typeof updateTransactionSchema>;
@@ -124,6 +127,12 @@ export interface TransactionDto {
   currency: string;
   account: { id: string; name: string };
   category: { id: string; name: string; color: string } | null;
+  counterparty: { id: string; name: string } | null;
+  /**
+   * Document payé par cette transaction (paiement d'une facture). Une transaction liée n'est pas
+   * recomptée dans le chiffre d'affaires ni dans les dépenses : le document l'est déjà (arbitrage A1).
+   */
+  document: { id: string; kind: 'INVOICE' | 'BILL'; reference: string | null } | null;
   externalRef: string | null;
   /** Pour un transfert : identifiant commun et compte de l'autre écriture. */
   transferGroupId: string | null;

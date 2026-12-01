@@ -13,6 +13,7 @@ import { Button } from '@/components/ui/button';
 import { ConfirmButton } from '@/components/ui/confirm-button';
 import { Dialog } from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
+import { Link } from '@/i18n/navigation';
 import { apiFetch } from '@/lib/api/client';
 import { useApiErrorMessage } from '@/lib/use-api-error';
 import { useResource } from '@/lib/use-resource';
@@ -107,6 +108,28 @@ function DetailsBody({
       transaction.category?.name ??
         (isTransfer || transaction.type === 'ADJUSTMENT' ? '—' : t('uncategorized')),
     ],
+    ...(transaction.counterparty
+      ? ([
+          [
+            transaction.type === 'INCOME' ? t('customer') : t('supplier'),
+            <bdi key="party">{transaction.counterparty.name}</bdi>,
+          ],
+        ] as [string, ReactNode][])
+      : []),
+    ...(transaction.document
+      ? ([
+          [
+            t('linkedDocument'),
+            <Link
+              key="document"
+              href={`/o/${organizationId}/${transaction.document.kind === 'INVOICE' ? 'revenues' : 'expenses'}?q=${encodeURIComponent(transaction.document.reference ?? '')}`}
+              className="underline"
+            >
+              {transaction.document.reference ?? t('linkedDocumentNoRef')}
+            </Link>,
+          ],
+        ] as [string, ReactNode][])
+      : []),
     [t('externalRef'), transaction.externalRef ?? '—'],
     [t('status'), <StatusBadge key="status" status={transaction.status} />],
   ];
@@ -120,6 +143,9 @@ function DetailsBody({
         <Alert variant="info">{t('voidedBecause', { reason: transaction.voidReason })}</Alert>
       ) : null}
       {isTransfer ? <p className="text-sm text-muted-foreground">{t('transferNote')}</p> : null}
+      {transaction.document ? (
+        <p className="text-sm text-muted-foreground">{t('paymentNote')}</p>
+      ) : null}
       <dl className="grid grid-cols-[minmax(7rem,auto)_1fr] gap-x-4 gap-y-2 text-sm">
         {rows.map(([label, value]) => (
           <div key={label} className="contents">
@@ -182,7 +208,7 @@ function DetailsBody({
               {isTransfer ? t('validateTransfer') : t('validate')}
             </Button>
           ) : null}
-          {isDraft && canWrite && !isTransfer ? (
+          {isDraft && canWrite && !isTransfer && !transaction.document ? (
             <Button
               size="sm"
               variant="outline"

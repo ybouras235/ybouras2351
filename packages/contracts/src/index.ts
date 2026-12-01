@@ -6,3 +6,4 @@ export * from './auth.js';
 export * from './organizations.js';
 export * from './finance.js';
 export * from './transactions.js';
+export * from './documents.js';

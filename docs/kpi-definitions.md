@@ -18,7 +18,7 @@
 | **Engagement** (date de facture)   | Indicateurs de résultat : CA, dépenses, marges | Factures émises et factures fournisseurs, **hors taxe**, à leur date d'émission, plus les transactions revenu/dépense **non rattachées** à un document |
 | **Trésorerie** (date de mouvement) | Indicateurs de trésorerie et de flux           | Transactions validées, TTC                                                                                                                             |
 
-Une transaction rattachée à un document par un paiement n'est **jamais recomptée** dans le CA ni dans les dépenses : c'est la règle anti-double comptage.
+Une transaction rattachée à un document par un paiement n'est **jamais recomptée** dans le CA ni dans les dépenses : c'est la règle anti-double comptage. Depuis le Sprint 4, ce rattachement est la table `payments` (une transaction au plus par paiement) ; une transaction est « rattachée » si une ligne `payments` la référence.
 
 ## Indicateurs
 

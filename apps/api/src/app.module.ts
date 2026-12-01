@@ -21,6 +21,8 @@ import { AccountsModule } from './modules/accounts/accounts.module';
 import { AuditModule } from './modules/audit/audit.module';
 import { AuthModule } from './modules/auth/auth.module';
 import { CategoriesModule } from './modules/categories/categories.module';
+import { CounterpartiesModule } from './modules/counterparties/counterparties.module';
+import { DocumentsModule } from './modules/documents/documents.module';
 import { ExchangeRatesModule } from './modules/exchange-rates/exchange-rates.module';
 import { HealthModule } from './modules/health/health.module';
 import { OrganizationsModule } from './modules/organizations/organizations.module';
@@ -74,6 +76,8 @@ export class AppModule {
         CategoriesModule,
         ExchangeRatesModule,
         TransactionsModule,
+        CounterpartiesModule,
+        DocumentsModule,
         HealthModule,
       ],
       providers: [
