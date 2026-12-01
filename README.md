@@ -2,7 +2,7 @@
 
 SaaS de pilotage financier pour PME. Marché de lancement : Maroc (devise par défaut MAD). Langues : français, anglais et arabe (interface RTL).
 
-> **État : Sprint 8 terminé.** Comptes utilisateurs, organisations, rôles, audit, comptes financiers, catégories, taux de change, trésorerie, transactions, clients et fournisseurs, factures (HT, TVA, TTC) avec paiements partiels, tableau de bord, import/export CSV et XLSX, créances, dettes, budgets avec alertes, prévision de trésorerie en trois scénarios et rapports PDF/CSV/XLSX sont livrés. La stabilisation et la préparation au lancement font l'objet du Sprint 9.
+> **État : Sprint 9 terminé.** Comptes utilisateurs, organisations, rôles, audit, comptes financiers, catégories, taux de change, trésorerie, transactions, clients et fournisseurs, factures (HT, TVA, TTC) avec paiements partiels, tableau de bord, import/export CSV et XLSX, créances, dettes, budgets avec alertes, prévision de trésorerie en trois scénarios et rapports PDF/CSV/XLSX sont livrés. L'application est stabilisée et prête à déployer (images Docker, HTTPS, sauvegardes, supervision) : voir [docs/deploiement.md](docs/deploiement.md) et [docs/securite.md](docs/securite.md). Le choix de l'hébergeur (D3) reste ouvert.
 > Cadrage et plan : [`docs/00-CADRAGE-SPRINT0.md`](docs/00-CADRAGE-SPRINT0.md). Cahier des charges : [`docs/CAHIER_DES_CHARGES.md`](docs/CAHIER_DES_CHARGES.md).
 
 ## Stack
@@ -56,6 +56,7 @@ Ouvrez http://localhost:3000 : vous arrivez sur la connexion. Créez un compte, 
 | `pnpm test:e2e`                              | Compile puis lance les parcours Playwright sur une pile isolée           |
 | `pnpm verify`                                | Formatage, lint, types, tests et build : à lancer avant chaque PR        |
 | `pnpm db:migrate` / `db:reset` / `db:seed`   | Migrations Prisma / réinitialisation / données de démonstration `[DEMO]` |
+| `pnpm --filter @financepilot/api test:perf`  | Tests de volume (20 000 transactions) avec budget de temps de réponse    |
 | `pnpm --filter @financepilot/api queue:ping` | Diagnostic de bout en bout API → Redis → worker (après `pnpm build`)     |
 
 Les tests n'utilisent jamais les données de développement :

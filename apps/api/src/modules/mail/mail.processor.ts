@@ -1,4 +1,4 @@
-import { Processor, WorkerHost } from '@nestjs/bullmq';
+import { OnWorkerEvent, Processor, WorkerHost } from '@nestjs/bullmq';
 import { Inject, Logger } from '@nestjs/common';
 import { type Job } from 'bullmq';
 import { createTransport, type Transporter } from 'nodemailer';
@@ -28,5 +28,24 @@ export class MailProcessor extends WorkerHost {
     await this.transport.sendMail({ from: this.config.SMTP_FROM, to: job.data.to, subject, text });
     // Ni destinataire ni contenu dans les logs (données personnelles, liens à jeton).
     this.logger.log({ jobId: job.id, template: job.data.template }, 'Email envoyé');
+  }
+
+  /**
+   * Échec d'envoi : journalisé à chaque tentative (avertissement), puis en erreur quand les
+   * tentatives sont épuisées, pour qu'une panne SMTP ne passe jamais inaperçue. Sans destinataire.
+   */
+  @OnWorkerEvent('failed')
+  onFailed(job: Job<MailJobData> | undefined, error: Error): void {
+    const attempts = job?.opts.attempts ?? 1;
+    const made = job?.attemptsMade ?? attempts;
+    const context = {
+      jobId: job?.id,
+      template: job?.data.template,
+      attempt: made,
+      attempts,
+      reason: error.message,
+    };
+    if (made >= attempts) this.logger.error(context, 'Email non envoyé : tentatives épuisées');
+    else this.logger.warn(context, 'Échec d’envoi d’email, nouvelle tentative prévue');
   }
 }

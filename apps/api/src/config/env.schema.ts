@@ -48,6 +48,16 @@ export const envSchema = z
      * couvrant l'arabe (ADR 0009).
      */
     PDF_CHROMIUM_PATH: z.string().min(1).optional(),
+    /** Jeton du point de collecte Prometheus (/api/v1/metrics) ; sans jeton, il est désactivé. */
+    METRICS_TOKEN: z
+      .string()
+      .min(24, { error: 'METRICS_TOKEN : 24 caractères au moins' })
+      .optional(),
+    /** Documentation OpenAPI (/api/docs) : activée par défaut, sauf en production. */
+    API_DOCS_ENABLED: z
+      .enum(['true', 'false'])
+      .optional()
+      .transform((v) => (v === undefined ? undefined : v === 'true')),
   })
   .superRefine((env, ctx) => {
     if (env.NODE_ENV === 'production' && env.SESSION_SECRET.startsWith('dev-only')) {

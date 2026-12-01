@@ -111,3 +111,39 @@ jobs:
           name: playwright-report
           path: apps/web/playwright-report
           retention-days: 7
+
+  images:
+    name: Images Docker et test de fumée en mode production
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    needs: verify
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Construire les images (API, worker, migrations ; frontend)
+        run: |
+          docker build --target api -t financepilot-api:local .
+          docker build --target web -t financepilot-web:local .
+
+      - name: Démarrer la pile de production (HTTPS local, secrets éphémères)
+        run: |
+          {
+            echo "DOMAIN=localhost"
+            echo "POSTGRES_PASSWORD=$(openssl rand -hex 24)"
+            echo "REDIS_PASSWORD=$(openssl rand -hex 24)"
+            echo "SESSION_SECRET=$(openssl rand -hex 32)"
+            echo "SMTP_HOST=localhost"
+            echo "SMTP_FROM=FinancePilot CI <no-reply@financepilot.test>"
+          } > .env.ci
+          docker compose -f compose.prod.yml --env-file .env.ci up -d --wait
+
+      - name: Test de fumée
+        run: infra/smoke-test.sh https://localhost --insecure
+
+      - name: Journaux des conteneurs
+        if: failure()
+        run: docker compose -f compose.prod.yml --env-file .env.ci logs --no-color --tail 200
+
+      - name: Arrêt
+        if: always()
+        run: docker compose -f compose.prod.yml --env-file .env.ci down --volumes

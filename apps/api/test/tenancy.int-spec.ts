@@ -60,6 +60,8 @@ describe('Isolation des organisations — toutes les routes', () => {
     expect(others).toEqual(
       [
         'public GET /api/v1/health',
+        'public GET /api/v1/health/live',
+        'public GET /api/v1/metrics',
         'public POST /api/v1/auth/login',
         'public POST /api/v1/auth/password/forgot',
         'public POST /api/v1/auth/password/reset',

@@ -1,0 +1,129 @@
+# Déploiement de FinancePilot sur un serveur (préproduction ou production).
+#
+#   cp .env.production.example .env.production   # puis renseigner les secrets
+#   docker compose -f compose.prod.yml --env-file .env.production up -d
+#
+# Seul Caddy est exposé (80/443, HTTPS automatique). La base, Redis, l'API et le worker ne sont
+# joignables que sur le réseau interne. Les migrations s'appliquent avant le démarrage de l'API.
+# Procédures (sauvegarde, restauration, mise à jour) : docs/deploiement.md.
+name: financepilot
+
+x-api-env: &api-env
+  NODE_ENV: production
+  LOG_LEVEL: ${LOG_LEVEL:-info}
+  API_PORT: '3001'
+  WEB_ORIGIN: https://${DOMAIN:?DOMAIN est obligatoire}
+  DATABASE_URL: postgresql://${POSTGRES_USER:-financepilot}:${POSTGRES_PASSWORD:?POSTGRES_PASSWORD est obligatoire}@postgres:5432/${POSTGRES_DB:-financepilot}?schema=public
+  REDIS_URL: redis://:${REDIS_PASSWORD:?REDIS_PASSWORD est obligatoire}@redis:6379/0
+  SESSION_SECRET: ${SESSION_SECRET:?SESSION_SECRET est obligatoire}
+  # Proxys de confiance : Caddy puis le frontend, sur le réseau privé Docker.
+  TRUST_PROXY: uniquelocal
+  SMTP_HOST: ${SMTP_HOST:?SMTP_HOST est obligatoire}
+  SMTP_PORT: ${SMTP_PORT:-587}
+  SMTP_SECURE: ${SMTP_SECURE:-false}
+  SMTP_USER: ${SMTP_USER:-}
+  SMTP_PASSWORD: ${SMTP_PASSWORD:-}
+  SMTP_FROM: ${SMTP_FROM:?SMTP_FROM est obligatoire}
+  METRICS_TOKEN: ${METRICS_TOKEN:-}
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-financepilot}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      POSTGRES_DB: ${POSTGRES_DB:-financepilot}
+      TZ: UTC
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U "$${POSTGRES_USER}" -d "$${POSTGRES_DB}"']
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  redis:
+    image: redis:7-alpine
+    restart: unless-stopped
+    command:
+      [
+        'redis-server',
+        '--appendonly',
+        'yes',
+        '--maxmemory-policy',
+        'noeviction',
+        '--requirepass',
+        '${REDIS_PASSWORD}',
+      ]
+    environment:
+      REDIS_PASSWORD: ${REDIS_PASSWORD}
+    volumes:
+      - redis-data:/data
+    healthcheck:
+      test: ['CMD-SHELL', 'redis-cli -a "$${REDIS_PASSWORD}" --no-auth-warning ping | grep PONG']
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  migrate:
+    image: ${FP_API_IMAGE:-financepilot-api:local}
+    command: ['./node_modules/.bin/prisma', 'migrate', 'deploy']
+    environment: *api-env
+    healthcheck:
+      disable: true
+    depends_on:
+      postgres:
+        condition: service_healthy
+    restart: 'no'
+
+  api:
+    image: ${FP_API_IMAGE:-financepilot-api:local}
+    restart: unless-stopped
+    environment: *api-env
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+      redis:
+        condition: service_healthy
+
+  worker:
+    image: ${FP_API_IMAGE:-financepilot-api:local}
+    command: ['node', 'dist/worker.js']
+    restart: unless-stopped
+    environment: *api-env
+    healthcheck:
+      disable: true
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+      redis:
+        condition: service_healthy
+
+  web:
+    image: ${FP_WEB_IMAGE:-financepilot-web:local}
+    restart: unless-stopped
+    environment:
+      API_INTERNAL_URL: http://api:3001
+    depends_on:
+      api:
+        condition: service_healthy
+
+  caddy:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    ports:
+      - '${HTTP_PORT:-80}:80'
+      - '${HTTPS_PORT:-443}:443'
+    environment:
+      DOMAIN: ${DOMAIN}
+    volumes:
+      - ./infra/caddy/Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy-data:/data
+    depends_on:
+      - web
+
+volumes:
+  postgres-data:
+  redis-data:
+  caddy-data:

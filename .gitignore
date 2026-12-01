@@ -19,6 +19,7 @@ blob-report/
 .env
 .env.*
 !.env.example
+!.env.production.example
 
 # Divers
 .DS_Store

@@ -1,0 +1,17 @@
+# Terminaison TLS (certificat Let's Encrypt automatique pour {$DOMAIN}) et relais vers le
+# frontend, qui relaie lui-même /api vers l'API (ADR 0007). Pour un essai local, DOMAIN=localhost
+# utilise l'autorité de certification interne de Caddy.
+{$DOMAIN} {
+	encode zstd gzip
+	# Les métriques restent internes : jamais exposées sur Internet.
+	@metrics path /api/v1/metrics*
+	respond @metrics 404
+	request_body {
+		max_size 6MB
+	}
+	reverse_proxy web:3000
+	log {
+		output stdout
+		format json
+	}
+}

@@ -19,6 +19,15 @@ import { HealthService } from './health.service';
 export class HealthController {
   constructor(private readonly health: HealthService) {}
 
+  /** Vivacité : le processus répond (sans dépendances). Pour redémarrer un conteneur bloqué. */
+  @Get('live')
+  @ApiOperation({ summary: 'Vivacité du processus (sans vérifier les dépendances)' })
+  live(@Res({ passthrough: true }) res: Response): { status: 'ok' } {
+    res.setHeader('cache-control', 'no-store');
+    return { status: 'ok' };
+  }
+
+  /** Disponibilité : PostgreSQL et Redis répondent. Pour router du trafic vers l'instance. */
   @Get()
   @ApiOperation({ summary: 'État de l’API et de ses dépendances (PostgreSQL, Redis)' })
   @ApiOkResponse({

@@ -1,5 +1,6 @@
 import ExcelJS from 'exceljs';
 import Papa from 'papaparse';
+import { checkZip } from './zip-guard';
 
 /** Valeur d'une cellule : texte, nombre (cellule numérique XLSX) ou vide. */
 export type Cell = string | number | null;
@@ -87,6 +88,9 @@ export function readCsv(buffer: Buffer, maxRows: number): ParsedTable {
 
 /** Première feuille du classeur. Les dates deviennent AAAA-MM-JJ ; les nombres restent des nombres. */
 export async function readXlsx(buffer: Buffer, maxRows: number): Promise<ParsedTable> {
+  // Refus avant décompression : une archive piégée épuiserait la mémoire du serveur.
+  const violation = checkZip(buffer);
+  if (violation) throw new FileReadError('FILE_UNREADABLE', `Classeur refusé (${violation})`);
   const workbook = new ExcelJS.Workbook();
   try {
     await workbook.xlsx.load(buffer as unknown as ArrayBuffer);

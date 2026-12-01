@@ -45,6 +45,13 @@ export function configureApp(app: INestApplication, env: Env): void {
     app.enableCors({ origin: env.WEB_ORIGIN, credentials: true });
   }
 
+  // En production, la documentation n'est exposée que sur demande explicite (API_DOCS_ENABLED=true).
+  if (env.API_DOCS_ENABLED ?? env.NODE_ENV !== 'production') setupDocs(app, env);
+
+  app.enableShutdownHooks();
+}
+
+function setupDocs(app: INestApplication, env: Env): void {
   const document = SwaggerModule.createDocument(
     app,
     new DocumentBuilder()
@@ -59,8 +66,6 @@ export function configureApp(app: INestApplication, env: Env): void {
       .build(),
   );
   SwaggerModule.setup(DOCS_PATH, app, document, { jsonDocumentUrl: `${DOCS_PATH}/openapi.json` });
-
-  app.enableShutdownHooks();
 }
 
 function parseTrustProxy(value: string): boolean | number | string {

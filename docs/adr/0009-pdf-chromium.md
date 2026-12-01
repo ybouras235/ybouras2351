@@ -16,5 +16,5 @@ Les rapports doivent être exportables en PDF (CDC §4.16), dans les trois langu
 ## Conséquences
 
 - L'image de production de l'API doit fournir Chromium et des polices couvrant l'arabe (ex. `fonts-dejavu`, `fonts-noto-core`). Variable facultative `PDF_CHROMIUM_PATH` ; par défaut, le Chromium installé avec Playwright.
-- Coût : ~150 Mo d'image et ~100 Mo de mémoire pour le navigateur. Si la charge l'exige, le rendu passera dans le worker BullMQ sans changer le format des rapports.
+- Coût : ~150 Mo d'image et ~100 Mo de mémoire pour le navigateur (mesuré au Sprint 9 avec le paquet Debian : ~350 Mo pour Chromium et ses polices, image API de 1,9 Go au total). Si la charge l'exige, le rendu passera dans le worker BullMQ sans changer le format des rapports.
 - Les rapports CSV et XLSX restent produits sans navigateur.

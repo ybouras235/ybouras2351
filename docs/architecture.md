@@ -121,9 +121,16 @@ Interface : filtres dans l'URL ; graphiques en SVG maison (pas de bibliothèque)
 - `GET …/cash-forecast?horizon=30|60|90|custom` : fonctions pures (`forecast/domain/forecast.ts`) alimentées par le tableau de bord (historique), la balance âgée (échéances) et les transactions ; trois scénarios calculés en décimal exact.
 - `GET …/reports/:type?format=json|pdf|csv|xlsx` : un rapport est une liste de sections tabulaires typées (montant, ratio, date…), construite à partir des services existants, puis rendue en JSON (aperçu), CSV, XLSX ou PDF ([ADR 0009](adr/0009-pdf-chromium.md)). Le JSON demande `reports:read`, les fichiers aussi `data:export`.
 
+### Exploitation (Sprint 9)
+
+- **Santé** : `GET /api/v1/health/live` (processus seul, sonde Docker) et `GET /api/v1/health` (base et Redis).
+- **Métriques** : module `metrics` (prom-client). Un middleware mesure toutes les requêtes par **modèle de route** (`/api/v1/orgs/:orgId/...`, jamais l'identifiant réel) ; une jauge suit les files BullMQ. `GET /api/v1/metrics` répond 404 sans `METRICS_TOKEN`, 401 sans le bon jeton (comparaison à durée constante).
+- **Emails** : le worker journalise chaque échec d'envoi (avertissement, puis erreur quand les tentatives sont épuisées), sans le destinataire.
+- **Déploiement** : `Dockerfile` multi-étapes (cibles `api` et `web`), `compose.prod.yml` derrière Caddy, scripts `infra/` ; voir [deploiement.md](deploiement.md). Contrôles de sécurité : [securite.md](securite.md).
+
 ### IP du client derrière un proxy
 
-L'API applique `trust proxy = TRUST_PROXY` (par défaut `loopback`). En production, derrière un répartiteur de charge, il faut lui faire confiance (ex. `TRUST_PROXY=2` : répartiteur + Next.js). Sinon tous les utilisateurs partagent la même IP pour la limitation de débit.
+L'API applique `trust proxy = TRUST_PROXY` (par défaut `loopback`). En production, derrière un répartiteur de charge, il faut lui faire confiance (ex. `TRUST_PROXY=2` : répartiteur + Next.js ; `compose.prod.yml` utilise `uniquelocal`, Caddy et Next.js étant sur le réseau privé Docker). Sinon tous les utilisateurs partagent la même IP pour la limitation de débit.
 
 ### Ajouter un module métier
 
@@ -164,10 +171,13 @@ Les deux paquets sont compilés en ESM et CJS (tsup), car l'API est en CommonJS 
 
 ## Tests
 
-| Niveau                                  | Outil                                                                                | Commande         |
-| --------------------------------------- | ------------------------------------------------------------------------------------ | ---------------- |
-| Unitaires                               | Vitest (SWC pour les décorateurs Nest)                                               | `pnpm test:unit` |
-| Intégration (PostgreSQL et Redis réels) | Vitest + Supertest, base `financepilot_test`, migrations appliquées en `globalSetup` | `pnpm test`      |
-| Bout en bout                            | Playwright (desktop et mobile) + axe-core (WCAG 2.1 AA)                              | `pnpm test:e2e`  |
+| Niveau                                  | Outil                                                                                | Commande                                    |
+| --------------------------------------- | ------------------------------------------------------------------------------------ | ------------------------------------------- |
+| Unitaires                               | Vitest (SWC pour les décorateurs Nest)                                               | `pnpm test:unit`                            |
+| Intégration (PostgreSQL et Redis réels) | Vitest + Supertest, base `financepilot_test`, migrations appliquées en `globalSetup` | `pnpm test`                                 |
+| Bout en bout                            | Playwright (desktop et mobile) + axe-core (WCAG 2.1 AA)                              | `pnpm test:e2e`                             |
+| Volume                                  | Vitest, 20 000 transactions, budget de 2 s par écran                                 | `pnpm --filter @financepilot/api test:perf` |
 
-La CI (`.github/workflows/ci.yml`) exécute formatage, lint, types, migrations, contrôle de dérive schéma/migrations, tests, build et e2e.
+La CI (`.github/workflows/ci.yml`) exécute formatage, lint, types, migrations, contrôle de dérive schéma/migrations, tests, build et e2e ; le job `images` construit les images Docker, démarre `compose.prod.yml` en HTTPS local et lance `infra/smoke-test.sh`.
+
+Deux tests matriciels découvrent automatiquement toutes les routes : `tenancy.int-spec.ts` (aucune route `:orgId` accessible depuis une autre organisation) et `permissions.int-spec.ts` (403 exactement quand le rôle n'a pas la permission).

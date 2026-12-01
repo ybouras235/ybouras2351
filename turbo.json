@@ -1,7 +1,17 @@
 {
   "$schema": "https://turborepo.com/schema.json",
   "globalDependencies": ["tsconfig.json", ".env"],
-  "globalPassThroughEnv": ["NODE_ENV", "CI", "PLAYWRIGHT_BROWSERS_PATH", "PDF_CHROMIUM_PATH"],
+  "globalPassThroughEnv": [
+    "NODE_ENV",
+    "CI",
+    "PLAYWRIGHT_BROWSERS_PATH",
+    "PDF_CHROMIUM_PATH",
+    "NODE_EXTRA_CA_CERTS",
+    "HTTPS_PROXY",
+    "https_proxy",
+    "NO_PROXY",
+    "no_proxy"
+  ],
   "tasks": {
     "build": {
       "dependsOn": ["^build", "generate"],

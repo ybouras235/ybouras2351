@@ -1,0 +1,14 @@
+# Contexte de construction Docker : uniquement le code source (aucun secret, aucun artefact local).
+**/node_modules
+**/dist
+**/.next
+**/.turbo
+**/coverage
+**/playwright-report
+**/test-results
+.git
+.env
+.env.*
+!.env.example
+*.log
+docs
