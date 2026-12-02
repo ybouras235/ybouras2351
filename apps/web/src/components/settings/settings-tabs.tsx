@@ -17,6 +17,7 @@ export function SettingsTabs() {
     { href: `/o/${id}/settings/categories`, label: t('categoriesTab') },
     { href: `/o/${id}/settings/currencies`, label: t('currenciesTab') },
     ...(canReadAudit ? [{ href: `/o/${id}/settings/audit`, label: t('auditTab') }] : []),
+    { href: `/o/${id}/settings/data`, label: t('dataTab') },
   ];
 
   return (

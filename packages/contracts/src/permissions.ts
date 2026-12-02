@@ -10,6 +10,8 @@ export const Permission = {
   ORG_READ: 'org:read',
   ORG_UPDATE: 'org:update',
   ORG_DELETE: 'org:delete',
+  /** Export complet des données de l'organisation (CDC §9). */
+  ORG_EXPORT: 'org:export',
   BILLING_MANAGE: 'billing:manage',
   MEMBERS_READ: 'members:read',
   MEMBERS_MANAGE: 'members:manage',

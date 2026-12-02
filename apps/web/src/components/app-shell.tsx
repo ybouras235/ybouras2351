@@ -5,8 +5,10 @@ import { useTranslations } from 'next-intl';
 import type { ReactNode } from 'react';
 import { Button } from '@/components/ui/button';
 import type { SidebarPreference } from '@/lib/sidebar-preference';
+import { DeletionBanner } from './deletion-banner';
 import { EmailVerificationBanner } from './email-verification-banner';
 import { LocaleSwitcher } from './locale-switcher';
+import { NotificationBell } from './notifications/notification-bell';
 import { useOrganization } from './session-context';
 import { Sidebar } from './sidebar/sidebar';
 import { SidebarProvider, useSidebar } from './sidebar/sidebar-context';
@@ -68,9 +70,11 @@ function ShellLayout({ children }: { children: ReactNode }) {
             <bdi>{organization.tradeName ?? organization.legalName}</bdi>
           </p>
           <div className="ms-auto flex items-center gap-2">
+            <NotificationBell />
             <LocaleSwitcher />
           </div>
         </header>
+        <DeletionBanner />
         <EmailVerificationBanner />
         <main
           id="main-content"

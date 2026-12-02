@@ -27,6 +27,7 @@ describe('matrice des permissions', () => {
   it('laisse l’Admin gérer l’organisation et ses membres', () => {
     expect(hasPermission(Role.ADMIN, Permission.ORG_UPDATE)).toBe(true);
     expect(hasPermission(Role.ADMIN, Permission.MEMBERS_MANAGE)).toBe(true);
+    expect(hasPermission(Role.ADMIN, Permission.ORG_EXPORT)).toBe(true);
   });
 
   it.each([Role.FINANCE_MANAGER, Role.ACCOUNTANT, Role.ANALYST, Role.VIEWER])(
@@ -34,6 +35,7 @@ describe('matrice des permissions', () => {
     (role) => {
       expect(hasPermission(role, Permission.ORG_UPDATE)).toBe(false);
       expect(hasPermission(role, Permission.MEMBERS_MANAGE)).toBe(false);
+      expect(hasPermission(role, Permission.ORG_EXPORT)).toBe(false);
       expect(hasPermission(role, Permission.MEMBERS_READ)).toBe(true);
     },
   );

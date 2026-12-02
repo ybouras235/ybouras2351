@@ -161,7 +161,8 @@
     "membersTab": "Members",
     "auditTab": "Audit log",
     "categoriesTab": "Categories",
-    "currenciesTab": "Currencies"
+    "currenciesTab": "Currencies",
+    "dataTab": "Data"
   },
   "members": {
     "title": "Members",
@@ -255,7 +256,10 @@
     "budget_revised": "Budget revision created",
     "budget_archived": "Budget archived",
     "budget_deleted": "Budget draft deleted",
-    "report_exported": "Report exported"
+    "report_exported": "Report exported",
+    "organization_exported": "Full data export",
+    "organization_deletion_scheduled": "Organization deletion scheduled",
+    "organization_deletion_cancelled": "Organization deletion cancelled"
   },
   "errors": {
     "generic": "Something went wrong. Please try again.",
@@ -337,7 +341,12 @@
     "BUDGET_NOT_ACTIVE": "Only an active budget can be revised or archived.",
     "BUDGET_PERIODS_MISMATCH": "Each line needs one amount per period.",
     "BUDGET_PARENT_AND_CHILD": "Budget a category or its subcategories, not both.",
-    "REPORT_NO_BUDGET": "No active budget: choose a budget."
+    "REPORT_NO_BUDGET": "No active budget: choose a budget.",
+    "CONFIRMATION_MISMATCH": "The name you typed does not match the organization.",
+    "INVALID_PASSWORD": "Incorrect password.",
+    "DELETION_ALREADY_SCHEDULED": "Deletion of this organization is already scheduled.",
+    "DELETION_NOT_SCHEDULED": "No deletion is scheduled.",
+    "NOTIFICATION_NOT_FOUND": "Notification not found."
   },
   "sidebar": {
     "label": "Sidebar",
@@ -1238,5 +1247,113 @@
       "budgetVsActual": "Budget vs actual",
       "cashFlow": "Cash flow"
     }
+  },
+  "notifications": {
+    "title": "Notifications",
+    "description": "Financial alerts and activity in your organizations.",
+    "bellLabel": "{count, plural, =0 {Notifications} one {Notifications, # unread} other {Notifications, # unread}}",
+    "panelTitle": "Notifications",
+    "empty": "No notifications yet.",
+    "emptyUnread": "All caught up.",
+    "loading": "Loading notifications…",
+    "markAllRead": "Mark all as read",
+    "markRead": "Mark as read",
+    "viewAll": "View all notifications",
+    "unread": "Unread",
+    "filterAll": "All",
+    "filterUnread": "Unread",
+    "filterLabel": "Filter notifications",
+    "loadMore": "Show more",
+    "personal": "Personal",
+    "preferencesTitle": "Emails",
+    "preferencesDescription": "Notifications always appear in the app. Choose which ones you also receive by email.",
+    "preferencesSaved": "Preferences saved.",
+    "save": "Save",
+    "alwaysEmailed": "Always sent by email",
+    "neverEmailed": "Already sent in a dedicated email",
+    "types": {
+      "INVOICE_OVERDUE": "Overdue customer invoice",
+      "BILL_DUE_SOON": "Supplier bill due soon",
+      "BUDGET_EXCEEDED": "Budget exceeded",
+      "BUDGET_WARNING": "Budget alert threshold reached",
+      "LOW_CASH": "Low forecast cash",
+      "INVITATION_RECEIVED": "Invitation received",
+      "MEMBER_JOINED": "New member",
+      "ROLE_CHANGED": "Your role changed",
+      "MEMBER_REMOVED": "Removed from an organization",
+      "DATA_EXPORTED": "Full data export",
+      "ORG_DELETION_SCHEDULED": "Organization deletion scheduled",
+      "ORG_DELETION_CANCELLED": "Organization deletion cancelled"
+    },
+    "text": {
+      "INVOICE_OVERDUE": {
+        "title": "Overdue customer invoice{reference, select, none {} other {: {reference}}}",
+        "body": "{counterparty} — {amount} outstanding, {days, plural, one {# day} other {# days}} past due ({date})."
+      },
+      "BILL_DUE_SOON": {
+        "title": "Supplier bill due soon{reference, select, none {} other {: {reference}}}",
+        "body": "{counterparty} — {amount} to pay {days, plural, =0 {today} one {in # day} other {in # days}} ({date})."
+      },
+      "BUDGET_EXCEEDED": {
+        "title": "Budget exceeded: {category}",
+        "body": "\"{budget}\": {actual} actual vs {budgeted} budgeted ({ratio})."
+      },
+      "BUDGET_WARNING": {
+        "title": "Budget alert threshold reached: {category}",
+        "body": "\"{budget}\": {actual} actual vs {budgeted} budgeted ({ratio})."
+      },
+      "LOW_CASH": {
+        "title": "Low forecast cash",
+        "body": "The forecast balance drops to {amount} on {date} (central scenario)."
+      },
+      "INVITATION_RECEIVED": {
+        "title": "Invitation to join {organization}",
+        "body": "{inviter} invites you as {role}. Open the link sent by email to respond."
+      },
+      "MEMBER_JOINED": {
+        "title": "New member",
+        "body": "{member} joined the organization as {role}."
+      },
+      "ROLE_CHANGED": {
+        "title": "Your role changed",
+        "body": "{actor} changed your role: {previousRole} → {role}."
+      },
+      "MEMBER_REMOVED": {
+        "title": "Access removed: {organization}",
+        "body": "{actor} removed you from the organization."
+      },
+      "DATA_EXPORTED": {
+        "title": "Full data export",
+        "body": "{actor} downloaded the full export of the organization’s data."
+      },
+      "ORG_DELETION_SCHEDULED": {
+        "title": "Deletion scheduled: {organization}",
+        "body": "{actor} requested the deletion. All data will be erased on {date}."
+      },
+      "ORG_DELETION_CANCELLED": {
+        "title": "Deletion cancelled: {organization}",
+        "body": "{actor} cancelled the deletion of the organization."
+      }
+    },
+    "unknownCounterparty": "No counterparty"
+  },
+  "organizationData": {
+    "exportTitle": "Export all data",
+    "exportDescription": "ZIP archive of all the organization’s data (accounts, transactions, invoices, budgets, members, audit log) in JSON. Other administrators are notified.",
+    "exportButton": "Download export",
+    "deleteTitle": "Delete organization",
+    "deleteDescription": "All the organization’s data will be permanently erased after 30 days, during which an owner can cancel. Members’ accounts are not deleted. Export your data before continuing.",
+    "deleteButton": "Delete organization…",
+    "dialogTitle": "Permanently delete the organization?",
+    "dialogDescription": "Type the organization’s name and your password to confirm. All members will be notified.",
+    "confirmNameLabel": "Organization name ({name})",
+    "passwordLabel": "Your password",
+    "confirmButton": "Schedule deletion",
+    "scheduled": "Deletion scheduled for {date}.",
+    "cancelButton": "Cancel deletion",
+    "cancelled": "Deletion cancelled.",
+    "ownerOnly": "Only an owner can delete the organization.",
+    "banner": "This organization will be permanently deleted on {date}.",
+    "bannerLink": "Manage"
   }
 }

@@ -8,6 +8,7 @@ import {
 import { AppException } from '../../common/errors/app-exception';
 import { PrismaService } from '../../infra/prisma/prisma.service';
 import { AuditService } from '../audit/audit.service';
+import { NotificationsService } from '../notifications/notifications.service';
 import { memberRuleException } from './domain/member-errors';
 import { checkRemoval, checkRoleChange } from './domain/member-rules';
 
@@ -19,6 +20,7 @@ export class MembersService {
   constructor(
     private readonly prisma: PrismaService,
     private readonly audit: AuditService,
+    private readonly notifications: NotificationsService,
   ) {}
 
   async list(organizationId: string): Promise<MemberDto[]> {
@@ -43,7 +45,7 @@ export class MembersService {
     memberId: string,
     newRole: Role,
   ): Promise<MemberDto> {
-    await this.prisma.$transaction(async (tx) => {
+    const change = await this.prisma.$transaction(async (tx) => {
       const target = await this.findInOrganization(tx, membership.organizationId, memberId);
       const ownerCount = await this.lockOwners(tx, membership.organizationId);
       const violation = checkRoleChange({
@@ -53,7 +55,7 @@ export class MembersService {
         ownerCount,
       });
       if (violation) throw memberRuleException(violation);
-      if (target.role === newRole) return;
+      if (target.role === newRole) return null;
 
       await tx.organizationMember.update({ where: { id: target.id }, data: { role: newRole } });
       await this.audit.record(
@@ -68,7 +70,23 @@ export class MembersService {
         },
         tx,
       );
+      return { userId: target.userId, previousRole: target.role };
     });
+    if (change && change.userId !== actor.userId) {
+      await this.notifications.notify([
+        {
+          userId: change.userId,
+          organizationId: membership.organizationId,
+          type: 'ROLE_CHANGED',
+          params: {
+            role: newRole,
+            previousRole: change.previousRole,
+            actor: await this.notifications.userName(actor.userId),
+          },
+          link: `/o/${membership.organizationId}/dashboard`,
+        },
+      ]);
+    }
     const members = await this.list(membership.organizationId);
     const updated = members.find((m) => m.id === memberId);
     if (!updated) throw memberNotFound();
@@ -81,7 +99,7 @@ export class MembersService {
     membership: CurrentMembershipContext,
     memberId: string,
   ): Promise<void> {
-    await this.prisma.$transaction(async (tx) => {
+    const removed = await this.prisma.$transaction(async (tx) => {
       const target = await this.findInOrganization(tx, membership.organizationId, memberId);
       const ownerCount = await this.lockOwners(tx, membership.organizationId);
       const isSelf = target.userId === actor.userId;
@@ -105,7 +123,26 @@ export class MembersService {
         },
         tx,
       );
+      return isSelf ? null : target.userId;
     });
+    if (removed) {
+      // Notification personnelle : l'ancien membre n'a plus accès à l'organisation.
+      const org = await this.prisma.organization.findUniqueOrThrow({
+        where: { id: membership.organizationId },
+        select: { legalName: true, tradeName: true },
+      });
+      await this.notifications.notify([
+        {
+          userId: removed,
+          organizationId: null,
+          type: 'MEMBER_REMOVED',
+          params: {
+            organization: org.tradeName ?? org.legalName,
+            actor: await this.notifications.userName(actor.userId),
+          },
+        },
+      ]);
+    }
   }
 
   private async findInOrganization(

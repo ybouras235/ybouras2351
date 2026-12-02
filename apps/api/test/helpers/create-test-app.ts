@@ -48,6 +48,8 @@ const TABLES = [
   'exchange_rates',
   'categories',
   'financial_accounts',
+  'notifications',
+  'notification_preferences',
   'audit_logs',
   'invitations',
   'organization_members',

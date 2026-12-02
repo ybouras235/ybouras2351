@@ -161,7 +161,8 @@
     "membersTab": "الأعضاء",
     "auditTab": "سجل التدقيق",
     "categoriesTab": "الفئات",
-    "currenciesTab": "العملات"
+    "currenciesTab": "العملات",
+    "dataTab": "البيانات"
   },
   "members": {
     "title": "الأعضاء",
@@ -255,7 +256,10 @@
     "budget_revised": "إنشاء مراجعة ميزانية",
     "budget_archived": "أرشفة ميزانية",
     "budget_deleted": "حذف مسودة ميزانية",
-    "report_exported": "تصدير تقرير"
+    "report_exported": "تصدير تقرير",
+    "organization_exported": "تصدير كامل للبيانات",
+    "organization_deletion_scheduled": "برمجة حذف المؤسسة",
+    "organization_deletion_cancelled": "إلغاء حذف المؤسسة"
   },
   "errors": {
     "generic": "حدث خطأ. أعد المحاولة.",
@@ -337,7 +341,12 @@
     "BUDGET_NOT_ACTIVE": "لا تُراجَع ولا تُؤرشف إلا الميزانية النشطة.",
     "BUDGET_PERIODS_MISMATCH": "يجب أن يتضمن كل سطر مبلغاً لكل فترة.",
     "BUDGET_PARENT_AND_CHILD": "ارصد الفئة أو فئاتها الفرعية، لا كليهما.",
-    "REPORT_NO_BUDGET": "لا توجد ميزانية نشطة: اختر ميزانية."
+    "REPORT_NO_BUDGET": "لا توجد ميزانية نشطة: اختر ميزانية.",
+    "CONFIRMATION_MISMATCH": "الاسم المُدخل لا يطابق اسم المؤسسة.",
+    "INVALID_PASSWORD": "كلمة المرور غير صحيحة.",
+    "DELETION_ALREADY_SCHEDULED": "حذف هذه المؤسسة مبرمج بالفعل.",
+    "DELETION_NOT_SCHEDULED": "لا يوجد حذف مبرمج.",
+    "NOTIFICATION_NOT_FOUND": "الإشعار غير موجود."
   },
   "sidebar": {
     "label": "الشريط الجانبي",
@@ -1238,5 +1247,113 @@
       "budgetVsActual": "الميزانية والمنجز",
       "cashFlow": "تدفقات الخزينة"
     }
+  },
+  "notifications": {
+    "title": "الإشعارات",
+    "description": "التنبيهات المالية ونشاط مؤسساتك.",
+    "bellLabel": "{count, plural, =0 {الإشعارات} other {الإشعارات، # غير مقروءة}}",
+    "panelTitle": "الإشعارات",
+    "empty": "لا توجد إشعارات حاليًا.",
+    "emptyUnread": "تمت قراءة الكل.",
+    "loading": "جارٍ تحميل الإشعارات…",
+    "markAllRead": "تعليم الكل كمقروء",
+    "markRead": "تعليم كمقروء",
+    "viewAll": "عرض كل الإشعارات",
+    "unread": "غير مقروء",
+    "filterAll": "الكل",
+    "filterUnread": "غير المقروءة",
+    "filterLabel": "تصفية الإشعارات",
+    "loadMore": "عرض المزيد",
+    "personal": "شخصي",
+    "preferencesTitle": "البريد الإلكتروني",
+    "preferencesDescription": "تظهر الإشعارات دائمًا في التطبيق. اختر ما يصلك منها أيضًا عبر البريد الإلكتروني.",
+    "preferencesSaved": "تم حفظ التفضيلات.",
+    "save": "حفظ",
+    "alwaysEmailed": "يُرسل دائمًا عبر البريد",
+    "neverEmailed": "يُرسل في بريد مخصص",
+    "types": {
+      "INVOICE_OVERDUE": "فاتورة عميل متأخرة",
+      "BILL_DUE_SOON": "فاتورة مورد مستحقة قريبًا",
+      "BUDGET_EXCEEDED": "تجاوز الميزانية",
+      "BUDGET_WARNING": "بلوغ عتبة تنبيه الميزانية",
+      "LOW_CASH": "خزينة متوقعة منخفضة",
+      "INVITATION_RECEIVED": "دعوة مستلمة",
+      "MEMBER_JOINED": "عضو جديد",
+      "ROLE_CHANGED": "تغيير دورك",
+      "MEMBER_REMOVED": "الإزالة من مؤسسة",
+      "DATA_EXPORTED": "تصدير كامل للبيانات",
+      "ORG_DELETION_SCHEDULED": "برمجة حذف مؤسسة",
+      "ORG_DELETION_CANCELLED": "إلغاء حذف مؤسسة"
+    },
+    "text": {
+      "INVOICE_OVERDUE": {
+        "title": "فاتورة عميل متأخرة{reference, select, none {} other {: {reference}}}",
+        "body": "{counterparty} — المتبقي {amount}، متأخرة منذ {days, plural, one {يوم واحد} two {يومين} few {# أيام} many {# يومًا} other {# يوم}} ({date})."
+      },
+      "BILL_DUE_SOON": {
+        "title": "فاتورة مورد مستحقة قريبًا{reference, select, none {} other {: {reference}}}",
+        "body": "{counterparty} — {amount} للدفع {days, plural, =0 {اليوم} one {خلال يوم واحد} two {خلال يومين} few {خلال # أيام} many {خلال # يومًا} other {خلال # يوم}} ({date})."
+      },
+      "BUDGET_EXCEEDED": {
+        "title": "تجاوز الميزانية: {category}",
+        "body": "«{budget}»: المنجز {actual} مقابل {budgeted} في الميزانية ({ratio})."
+      },
+      "BUDGET_WARNING": {
+        "title": "بلوغ عتبة تنبيه الميزانية: {category}",
+        "body": "«{budget}»: المنجز {actual} مقابل {budgeted} في الميزانية ({ratio})."
+      },
+      "LOW_CASH": {
+        "title": "خزينة متوقعة منخفضة",
+        "body": "ينخفض الرصيد المتوقع إلى {amount} في {date} (السيناريو المركزي)."
+      },
+      "INVITATION_RECEIVED": {
+        "title": "دعوة للانضمام إلى {organization}",
+        "body": "يدعوك {inviter} بدور {role}. افتح الرابط المرسل عبر البريد الإلكتروني للرد."
+      },
+      "MEMBER_JOINED": {
+        "title": "عضو جديد",
+        "body": "انضم {member} إلى المؤسسة بدور {role}."
+      },
+      "ROLE_CHANGED": {
+        "title": "تغيّر دورك",
+        "body": "غيّر {actor} دورك: {previousRole} ← {role}."
+      },
+      "MEMBER_REMOVED": {
+        "title": "سحب الوصول: {organization}",
+        "body": "أزالك {actor} من المؤسسة."
+      },
+      "DATA_EXPORTED": {
+        "title": "تصدير كامل للبيانات",
+        "body": "قام {actor} بتنزيل التصدير الكامل لبيانات المؤسسة."
+      },
+      "ORG_DELETION_SCHEDULED": {
+        "title": "حذف مبرمج: {organization}",
+        "body": "طلب {actor} الحذف. ستُمحى جميع البيانات في {date}."
+      },
+      "ORG_DELETION_CANCELLED": {
+        "title": "إلغاء الحذف: {organization}",
+        "body": "ألغى {actor} حذف المؤسسة."
+      }
+    },
+    "unknownCounterparty": "طرف غير محدد"
+  },
+  "organizationData": {
+    "exportTitle": "تصدير كل البيانات",
+    "exportDescription": "أرشيف ZIP لكل بيانات المؤسسة (الحسابات، المعاملات، الفواتير، الميزانيات، الأعضاء، سجل التدقيق) بصيغة JSON. يتم إخطار المسؤولين الآخرين.",
+    "exportButton": "تنزيل التصدير",
+    "deleteTitle": "حذف المؤسسة",
+    "deleteDescription": "ستُمحى جميع بيانات المؤسسة نهائيًا بعد 30 يومًا، يمكن خلالها للمالك الإلغاء. لا تُحذف حسابات الأعضاء. صدّر بياناتك قبل المتابعة.",
+    "deleteButton": "حذف المؤسسة…",
+    "dialogTitle": "حذف المؤسسة نهائيًا؟",
+    "dialogDescription": "اكتب اسم المؤسسة وكلمة المرور للتأكيد. سيتم إخطار جميع الأعضاء.",
+    "confirmNameLabel": "اسم المؤسسة ({name})",
+    "passwordLabel": "كلمة المرور",
+    "confirmButton": "برمجة الحذف",
+    "scheduled": "الحذف مبرمج في {date}.",
+    "cancelButton": "إلغاء الحذف",
+    "cancelled": "تم إلغاء الحذف.",
+    "ownerOnly": "لا يمكن حذف المؤسسة إلا من طرف المالك.",
+    "banner": "ستُحذف هذه المؤسسة نهائيًا في {date}.",
+    "bannerLink": "إدارة"
   }
 }

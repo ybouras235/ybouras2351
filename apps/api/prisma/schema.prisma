@@ -66,7 +66,9 @@ model User {
   sessions           Session[]
   tokens             UserToken[]
   memberships        OrganizationMember[]
-  invitationsCreated Invitation[]         @relation("InvitationInviter")
+  invitationsCreated Invitation[]             @relation("InvitationInviter")
+  notifications      Notification[]
+  notificationPrefs  NotificationPreference[]
 
   @@map("users")
 }
@@ -106,24 +108,27 @@ model UserToken {
 }
 
 model Organization {
-  id                   String    @id @default(uuid(7)) @db.Uuid
-  legalName            String    @map("legal_name")
-  tradeName            String?   @map("trade_name")
-  countryCode          String    @default("MA") @map("country_code") @db.Char(2)
-  industry             String?
-  baseCurrency         String    @default("MAD") @map("base_currency") @db.Char(3)
-  timezone             String    @default("Africa/Casablanca")
-  locale               Locale    @default(fr)
-  fiscalYearStartMonth Int       @default(1) @map("fiscal_year_start_month") @db.SmallInt
+  id                    String    @id @default(uuid(7)) @db.Uuid
+  legalName             String    @map("legal_name")
+  tradeName             String?   @map("trade_name")
+  countryCode           String    @default("MA") @map("country_code") @db.Char(2)
+  industry              String?
+  baseCurrency          String    @default("MAD") @map("base_currency") @db.Char(3)
+  timezone              String    @default("Africa/Casablanca")
+  locale                Locale    @default(fr)
+  fiscalYearStartMonth  Int       @default(1) @map("fiscal_year_start_month") @db.SmallInt
   /// Seuil d'alerte de trésorerie prévisionnelle (devise de base), facultatif.
-  lowCashThreshold     Decimal?  @map("low_cash_threshold") @db.Decimal(19, 4)
-  taxId                String?   @map("tax_id")
-  email                String?
-  phone                String?
-  address              Json?
-  createdAt            DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
-  updatedAt            DateTime  @updatedAt @map("updated_at") @db.Timestamptz(3)
-  archivedAt           DateTime? @map("archived_at") @db.Timestamptz(3)
+  lowCashThreshold      Decimal?  @map("low_cash_threshold") @db.Decimal(19, 4)
+  taxId                 String?   @map("tax_id")
+  email                 String?
+  phone                 String?
+  address               Json?
+  createdAt             DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt             DateTime  @updatedAt @map("updated_at") @db.Timestamptz(3)
+  archivedAt            DateTime? @map("archived_at") @db.Timestamptz(3)
+  /// Suppression demandée : l'organisation et toutes ses données seront effacées à cette date.
+  deletionScheduledFor  DateTime? @map("deletion_scheduled_for") @db.Timestamptz(3)
+  deletionRequestedById String?   @map("deletion_requested_by_id") @db.Uuid
 
   members           OrganizationMember[]
   invitations       Invitation[]
@@ -138,7 +143,9 @@ model Organization {
   importRows        ImportRow[]
   budgets           Budget[]
   budgetLines       BudgetLine[]
+  notifications     Notification[]
 
+  @@index([deletionScheduledFor])
   @@map("organizations")
 }
 
@@ -624,4 +631,63 @@ model BudgetLine {
 
   @@unique([budgetId, categoryId, periodIndex])
   @@map("budget_lines")
+}
+
+// ---------------------------------------------------------------------------
+// Notifications (CDC §4.18) — Sprint 10
+// ---------------------------------------------------------------------------
+
+enum NotificationType {
+  INVOICE_OVERDUE
+  BILL_DUE_SOON
+  BUDGET_EXCEEDED
+  BUDGET_WARNING
+  LOW_CASH
+  INVITATION_RECEIVED
+  MEMBER_JOINED
+  ROLE_CHANGED
+  MEMBER_REMOVED
+  DATA_EXPORTED
+  ORG_DELETION_SCHEDULED
+  ORG_DELETION_CANCELLED
+}
+
+/// Notification destinée à un utilisateur. Le texte n'est pas stocké : il est rendu dans la
+/// langue du lecteur à partir du type et des paramètres. organizationId nul : notification
+/// personnelle (invitation, retrait d'une organisation).
+model Notification {
+  id             String           @id @default(uuid(7)) @db.Uuid
+  userId         String           @map("user_id") @db.Uuid
+  organizationId String?          @map("organization_id") @db.Uuid
+  type           NotificationType
+  params         Json             @default("{}")
+  /// Chemin de l'application (sans la langue) vers l'objet concerné.
+  link           String?
+  /// Clé d'unicité par utilisateur : une même alerte n'est jamais créée deux fois.
+  dedupeKey      String?          @map("dedupe_key")
+  readAt         DateTime?        @map("read_at") @db.Timestamptz(3)
+  emailedAt      DateTime?        @map("emailed_at") @db.Timestamptz(3)
+  createdAt      DateTime         @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  user         User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  organization Organization? @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, dedupeKey])
+  @@index([userId, createdAt(sort: Desc)])
+  @@index([userId, readAt])
+  @@index([organizationId])
+  @@map("notifications")
+}
+
+/// Choix d'envoi par email d'un type de notification ; absence de ligne = valeur par défaut.
+model NotificationPreference {
+  userId    String           @map("user_id") @db.Uuid
+  type      NotificationType
+  email     Boolean
+  updatedAt DateTime         @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@id([userId, type])
+  @@map("notification_preferences")
 }

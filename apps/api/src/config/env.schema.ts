@@ -28,6 +28,8 @@ export const envSchema = z
     AUTH_RATE_LIMIT_MAX: z.coerce.number().int().positive().default(10),
     /** Durée de vie d'une session (prolongée à l'usage). */
     SESSION_TTL_DAYS: z.coerce.number().int().min(1).max(90).default(14),
+    /** Délai entre la demande de suppression d'une organisation et l'effacement définitif. */
+    ORG_DELETION_GRACE_DAYS: z.coerce.number().int().min(1).max(90).default(30),
     /**
      * Valeur Express « trust proxy » : proxys de confiance pour déterminer l'IP réelle du client
      * (limitation de débit, audit). Par défaut : loopback (frontend Next.js sur la même machine).

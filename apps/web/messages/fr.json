@@ -161,7 +161,8 @@
     "membersTab": "Membres",
     "auditTab": "Journal d’audit",
     "categoriesTab": "Catégories",
-    "currenciesTab": "Devises"
+    "currenciesTab": "Devises",
+    "dataTab": "Données"
   },
   "members": {
     "title": "Membres",
@@ -255,7 +256,10 @@
     "budget_revised": "Révision de budget créée",
     "budget_archived": "Budget archivé",
     "budget_deleted": "Brouillon de budget supprimé",
-    "report_exported": "Rapport exporté"
+    "report_exported": "Rapport exporté",
+    "organization_exported": "Export complet des données",
+    "organization_deletion_scheduled": "Suppression de l’organisation programmée",
+    "organization_deletion_cancelled": "Suppression de l’organisation annulée"
   },
   "errors": {
     "generic": "Une erreur est survenue. Réessayez.",
@@ -337,7 +341,12 @@
     "BUDGET_NOT_ACTIVE": "Seul un budget actif peut être révisé ou archivé.",
     "BUDGET_PERIODS_MISMATCH": "Chaque ligne doit avoir un montant par période.",
     "BUDGET_PARENT_AND_CHILD": "Budgétez une catégorie ou ses sous-catégories, pas les deux.",
-    "REPORT_NO_BUDGET": "Aucun budget actif : choisissez un budget."
+    "REPORT_NO_BUDGET": "Aucun budget actif : choisissez un budget.",
+    "CONFIRMATION_MISMATCH": "Le nom saisi ne correspond pas à celui de l’organisation.",
+    "INVALID_PASSWORD": "Mot de passe incorrect.",
+    "DELETION_ALREADY_SCHEDULED": "La suppression de cette organisation est déjà programmée.",
+    "DELETION_NOT_SCHEDULED": "Aucune suppression n’est programmée.",
+    "NOTIFICATION_NOT_FOUND": "Notification introuvable."
   },
   "sidebar": {
     "label": "Barre latérale",
@@ -1238,5 +1247,113 @@
       "budgetVsActual": "Budget et réel",
       "cashFlow": "Flux de trésorerie"
     }
+  },
+  "notifications": {
+    "title": "Notifications",
+    "description": "Alertes financières et activité de vos organisations.",
+    "bellLabel": "{count, plural, =0 {Notifications} one {Notifications, # non lue} other {Notifications, # non lues}}",
+    "panelTitle": "Notifications",
+    "empty": "Aucune notification pour le moment.",
+    "emptyUnread": "Tout est lu.",
+    "loading": "Chargement des notifications…",
+    "markAllRead": "Tout marquer comme lu",
+    "markRead": "Marquer comme lu",
+    "viewAll": "Voir toutes les notifications",
+    "unread": "Non lue",
+    "filterAll": "Toutes",
+    "filterUnread": "Non lues",
+    "filterLabel": "Filtrer les notifications",
+    "loadMore": "Afficher plus",
+    "personal": "Personnel",
+    "preferencesTitle": "Emails",
+    "preferencesDescription": "Les notifications s’affichent toujours dans l’application. Choisissez celles que vous recevez aussi par email.",
+    "preferencesSaved": "Préférences enregistrées.",
+    "save": "Enregistrer",
+    "alwaysEmailed": "Toujours envoyé par email",
+    "neverEmailed": "Déjà envoyé par un email dédié",
+    "types": {
+      "INVOICE_OVERDUE": "Facture client en retard",
+      "BILL_DUE_SOON": "Facture fournisseur bientôt due",
+      "BUDGET_EXCEEDED": "Budget dépassé",
+      "BUDGET_WARNING": "Seuil d’alerte budgétaire atteint",
+      "LOW_CASH": "Trésorerie prévisionnelle faible",
+      "INVITATION_RECEIVED": "Invitation reçue",
+      "MEMBER_JOINED": "Nouveau membre",
+      "ROLE_CHANGED": "Changement de votre rôle",
+      "MEMBER_REMOVED": "Retrait d’une organisation",
+      "DATA_EXPORTED": "Export complet des données",
+      "ORG_DELETION_SCHEDULED": "Suppression d’une organisation programmée",
+      "ORG_DELETION_CANCELLED": "Suppression d’une organisation annulée"
+    },
+    "text": {
+      "INVOICE_OVERDUE": {
+        "title": "Facture client en retard{reference, select, none {} other { : {reference}}}",
+        "body": "{counterparty} — {amount} restant dû, échue depuis {days, plural, one {# jour} other {# jours}} ({date})."
+      },
+      "BILL_DUE_SOON": {
+        "title": "Facture fournisseur bientôt due{reference, select, none {} other { : {reference}}}",
+        "body": "{counterparty} — {amount} à payer {days, plural, =0 {aujourd’hui} one {dans # jour} other {dans # jours}} ({date})."
+      },
+      "BUDGET_EXCEEDED": {
+        "title": "Budget dépassé : {category}",
+        "body": "« {budget} » : {actual} réalisés pour {budgeted} budgétés ({ratio})."
+      },
+      "BUDGET_WARNING": {
+        "title": "Seuil d’alerte budgétaire atteint : {category}",
+        "body": "« {budget} » : {actual} réalisés pour {budgeted} budgétés ({ratio})."
+      },
+      "LOW_CASH": {
+        "title": "Trésorerie prévisionnelle faible",
+        "body": "Le solde prévu passe à {amount} le {date} (scénario central)."
+      },
+      "INVITATION_RECEIVED": {
+        "title": "Invitation à rejoindre {organization}",
+        "body": "{inviter} vous invite avec le rôle {role}. Ouvrez le lien reçu par email pour répondre."
+      },
+      "MEMBER_JOINED": {
+        "title": "Nouveau membre",
+        "body": "{member} a rejoint l’organisation avec le rôle {role}."
+      },
+      "ROLE_CHANGED": {
+        "title": "Votre rôle a changé",
+        "body": "{actor} a changé votre rôle : {previousRole} → {role}."
+      },
+      "MEMBER_REMOVED": {
+        "title": "Accès retiré : {organization}",
+        "body": "{actor} vous a retiré de l’organisation."
+      },
+      "DATA_EXPORTED": {
+        "title": "Export complet des données",
+        "body": "{actor} a téléchargé l’export complet des données de l’organisation."
+      },
+      "ORG_DELETION_SCHEDULED": {
+        "title": "Suppression programmée : {organization}",
+        "body": "{actor} a demandé la suppression. Toutes les données seront effacées le {date}."
+      },
+      "ORG_DELETION_CANCELLED": {
+        "title": "Suppression annulée : {organization}",
+        "body": "{actor} a annulé la suppression de l’organisation."
+      }
+    },
+    "unknownCounterparty": "Tiers non renseigné"
+  },
+  "organizationData": {
+    "exportTitle": "Exporter toutes les données",
+    "exportDescription": "Archive ZIP de toutes les données de l’organisation (comptes, transactions, factures, budgets, membres, journal d’audit), au format JSON. Les autres administrateurs en sont informés.",
+    "exportButton": "Télécharger l’export",
+    "deleteTitle": "Supprimer l’organisation",
+    "deleteDescription": "Toutes les données de l’organisation seront effacées définitivement après un délai de 30 jours, pendant lequel un propriétaire peut annuler. Les comptes des membres ne sont pas supprimés. Exportez vos données avant de continuer.",
+    "deleteButton": "Supprimer l’organisation…",
+    "dialogTitle": "Supprimer définitivement l’organisation ?",
+    "dialogDescription": "Tapez le nom de l’organisation et votre mot de passe pour confirmer. Tous les membres seront prévenus.",
+    "confirmNameLabel": "Nom de l’organisation ({name})",
+    "passwordLabel": "Votre mot de passe",
+    "confirmButton": "Programmer la suppression",
+    "scheduled": "Suppression programmée pour le {date}.",
+    "cancelButton": "Annuler la suppression",
+    "cancelled": "Suppression annulée.",
+    "ownerOnly": "Seul un propriétaire peut supprimer l’organisation.",
+    "banner": "Cette organisation sera supprimée définitivement le {date}.",
+    "bannerLink": "Gérer"
   }
 }

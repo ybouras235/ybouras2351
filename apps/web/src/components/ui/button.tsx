@@ -11,6 +11,8 @@ const buttonVariants = cva(
         default: 'bg-primary text-primary-foreground hover:bg-primary/90',
         outline: 'border bg-surface text-surface-foreground hover:bg-muted',
         ghost: 'hover:bg-muted',
+        /** Action irréversible : contraste suffisant en clair et en sombre (texte danger sur fond doux). */
+        destructive: 'border border-danger/40 bg-danger-soft text-danger hover:bg-danger/15',
       },
       size: {
         default: 'h-9 px-4 py-2',

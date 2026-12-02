@@ -23,13 +23,22 @@ export function toOrganizationDto(
     createdAt: org.createdAt.toISOString(),
     baseCurrencyLocked,
     lowCashThreshold: org.lowCashThreshold?.toFixed(2) ?? null,
+    deletionScheduledFor: org.deletionScheduledFor?.toISOString() ?? null,
     myRole,
   };
 }
 
 /** Champs audités lors d'une modification de l'organisation. */
 export function auditableOrganization(org: Organization): Record<string, unknown> {
-  const { createdAt: _c, updatedAt: _u, archivedAt: _a, id: _id, ...fields } = org;
+  const {
+    createdAt: _c,
+    updatedAt: _u,
+    archivedAt: _a,
+    id: _id,
+    deletionScheduledFor: _d,
+    deletionRequestedById: _r,
+    ...fields
+  } = org;
   return fields;
 }
 

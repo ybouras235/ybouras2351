@@ -31,6 +31,8 @@ import { ImportsModule } from './modules/imports/imports.module';
 import { ExchangeRatesModule } from './modules/exchange-rates/exchange-rates.module';
 import { HealthModule } from './modules/health/health.module';
 import { MetricsModule } from './modules/metrics/metrics.module';
+import { NotificationsModule } from './modules/notifications/notifications.module';
+import { OrganizationDataModule } from './modules/organization-data/organization-data.module';
 import { ReceivablesModule } from './modules/receivables/receivables.module';
 import { ReportsModule } from './modules/reports/reports.module';
 import { OrganizationsModule } from './modules/organizations/organizations.module';
@@ -95,6 +97,8 @@ export class AppModule {
         ReportsModule,
         HealthModule,
         MetricsModule,
+        NotificationsModule,
+        OrganizationDataModule,
       ],
       providers: [
         { provide: APP_GUARD, useClass: ThrottlerGuard },

@@ -46,15 +46,16 @@ cp .env.production.example .env.production && chmod 600 .env.production
 openssl rand -base64 48   # une fois par secret : POSTGRES_PASSWORD, REDIS_PASSWORD, SESSION_SECRET, METRICS_TOKEN
 ```
 
-| Variable                                              | Rôle                                                                                |
-| ----------------------------------------------------- | ----------------------------------------------------------------------------------- |
-| `DOMAIN`                                              | Domaine public ; fixe aussi `WEB_ORIGIN` (contrôle d'origine CSRF) et le certificat |
-| `POSTGRES_USER` / `POSTGRES_DB` / `POSTGRES_PASSWORD` | Base de données                                                                     |
-| `REDIS_PASSWORD`                                      | Redis protégé par mot de passe même sur le réseau interne                           |
-| `SESSION_SECRET`                                      | Signature des sessions (32 caractères minimum). Le changer déconnecte tout le monde |
-| `SMTP_*`                                              | Envoi des emails                                                                    |
-| `METRICS_TOKEN`                                       | Facultatif. Active `/api/v1/metrics` (sinon 404)                                    |
-| `FP_API_IMAGE` / `FP_WEB_IMAGE`                       | Facultatif. Images d'un registre (ex. `registry.example.ma/financepilot-api:1.0.0`) |
+| Variable                                              | Rôle                                                                                                   |
+| ----------------------------------------------------- | ------------------------------------------------------------------------------------------------------ |
+| `DOMAIN`                                              | Domaine public ; fixe aussi `WEB_ORIGIN` (contrôle d'origine CSRF) et le certificat                    |
+| `POSTGRES_USER` / `POSTGRES_DB` / `POSTGRES_PASSWORD` | Base de données                                                                                        |
+| `REDIS_PASSWORD`                                      | Redis protégé par mot de passe même sur le réseau interne                                              |
+| `SESSION_SECRET`                                      | Signature des sessions (32 caractères minimum). Le changer déconnecte tout le monde                    |
+| `SMTP_*`                                              | Envoi des emails                                                                                       |
+| `METRICS_TOKEN`                                       | Facultatif. Active `/api/v1/metrics` (sinon 404)                                                       |
+| `ORG_DELETION_GRACE_DAYS`                             | Facultatif (30 par défaut). Délai entre la demande de suppression d'une organisation et son effacement |
+| `FP_API_IMAGE` / `FP_WEB_IMAGE`                       | Facultatif. Images d'un registre (ex. `registry.example.ma/financepilot-api:1.0.0`)                    |
 
 `compose.prod.yml` refuse de démarrer si une variable obligatoire manque. La documentation OpenAPI est **désactivée en production** ; `API_DOCS_ENABLED=true` la réactive explicitement.
 
@@ -130,6 +131,17 @@ Test réalisé au Sprint 9 : création de données, sauvegarde, suppression volo
 
 À lancer après chaque déploiement ; `--insecure` n'est destiné qu'aux certificats locaux (CI, `DOMAIN=localhost`).
 
+## Tâches planifiées
+
+Le **worker** enregistre au démarrage deux tâches quotidiennes dans Redis (une seule exécution même avec plusieurs workers), à l'heure du Maroc :
+
+| Heure | Tâche         | Effet                                                                                                                |
+| ----- | ------------- | -------------------------------------------------------------------------------------------------------------------- |
+| 03:30 | `maintenance` | Purge des organisations dont la suppression est échue, puis [politique de conservation](conservation-des-donnees.md) |
+| 07:00 | `alerts-scan` | Alertes financières (retards, échéances, budgets, trésorerie) et emails récapitulatifs                               |
+
+Le worker doit donc tourner en permanence. Chaque exécution journalise son bilan (« Maintenance quotidienne terminée », « Analyse quotidienne des alertes terminée »).
+
 ## Supervision
 
 | Point de contrôle         | Usage                                                                                                              |
@@ -143,16 +155,17 @@ Métriques exposées : durée et nombre des requêtes HTTP par méthode, **modè
 
 Alertes recommandées :
 
-| Alerte               | Condition indicative                                                                                       |
-| -------------------- | ---------------------------------------------------------------------------------------------------------- |
-| Service indisponible | `/api/v1/health` différent de `ok` pendant 3 minutes                                                       |
-| Erreurs serveur      | plus de 1 % de réponses 5xx sur 5 minutes                                                                  |
-| Lenteur              | p95 de `http_request_duration_seconds` supérieur à 1 s sur 10 minutes                                      |
-| Emails en échec      | `queue_jobs{queue="mail",state="failed"}` en hausse, ou journal « Email non envoyé : tentatives épuisées » |
-| File bloquée         | `queue_jobs{state="waiting"}` supérieur à 100 pendant 15 minutes                                           |
-| Sauvegarde           | dernière sauvegarde de plus de 26 h                                                                        |
-| Certificat           | expiration dans moins de 14 jours (Caddy renouvelle seul ; l'alerte détecte un échec)                      |
-| Disque               | plus de 80 % utilisés                                                                                      |
+| Alerte                   | Condition indicative                                                                                       |
+| ------------------------ | ---------------------------------------------------------------------------------------------------------- |
+| Service indisponible     | `/api/v1/health` différent de `ok` pendant 3 minutes                                                       |
+| Erreurs serveur          | plus de 1 % de réponses 5xx sur 5 minutes                                                                  |
+| Lenteur                  | p95 de `http_request_duration_seconds` supérieur à 1 s sur 10 minutes                                      |
+| Emails en échec          | `queue_jobs{queue="mail",state="failed"}` en hausse, ou journal « Email non envoyé : tentatives épuisées » |
+| File bloquée             | `queue_jobs{state="waiting"}` supérieur à 100 pendant 15 minutes                                           |
+| Tâche planifiée en échec | `queue_jobs{queue="scheduled",state="failed"}` en hausse, ou absence du journal quotidien de maintenance   |
+| Sauvegarde               | dernière sauvegarde de plus de 26 h                                                                        |
+| Certificat               | expiration dans moins de 14 jours (Caddy renouvelle seul ; l'alerte détecte un échec)                      |
+| Disque                   | plus de 80 % utilisés                                                                                      |
 
 ## Hébergement et loi 09-08
 

@@ -18,6 +18,7 @@ x-api-env: &api-env
   SESSION_SECRET: ${SESSION_SECRET:?SESSION_SECRET est obligatoire}
   # Proxys de confiance : Caddy puis le frontend, sur le réseau privé Docker.
   TRUST_PROXY: uniquelocal
+  ORG_DELETION_GRACE_DAYS: ${ORG_DELETION_GRACE_DAYS:-30}
   SMTP_HOST: ${SMTP_HOST:?SMTP_HOST est obligatoire}
   SMTP_PORT: ${SMTP_PORT:-587}
   SMTP_SECURE: ${SMTP_SECURE:-false}

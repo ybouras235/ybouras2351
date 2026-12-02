@@ -23,7 +23,11 @@ export class QueueModule {
   }
 
   private static build(processors: DynamicModule['providers']): DynamicModule {
-    const queues = BullModule.registerQueue({ name: QueueName.SYSTEM }, { name: QueueName.MAIL });
+    const queues = BullModule.registerQueue(
+      { name: QueueName.SYSTEM },
+      { name: QueueName.MAIL },
+      { name: QueueName.SCHEDULED },
+    );
     return {
       module: QueueModule,
       global: true,

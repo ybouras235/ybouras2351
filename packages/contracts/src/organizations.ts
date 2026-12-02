@@ -91,9 +91,18 @@ export interface OrganizationDto {
    */
   baseCurrencyLocked: boolean;
   lowCashThreshold: string | null;
+  /** Date de suppression définitive programmée (CDC §9), ou null. */
+  deletionScheduledFor: string | null;
   /** Rôle de l'utilisateur courant dans cette organisation. */
   myRole: Role;
 }
+
+/** Demande de suppression : nom de l'organisation retapé et mot de passe (double confirmation). */
+export const scheduleDeletionSchema = z.object({
+  confirmName: z.string().trim().min(1).max(200),
+  password: z.string().min(1).max(200),
+});
+export type ScheduleDeletionInput = z.input<typeof scheduleDeletionSchema>;
 
 export const updateMemberRoleSchema = z.object({ role: roleSchema });
 export type UpdateMemberRoleInput = z.input<typeof updateMemberRoleSchema>;

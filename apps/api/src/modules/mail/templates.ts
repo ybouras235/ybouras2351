@@ -1,7 +1,12 @@
 import { type Locale } from '@financepilot/contracts';
 
 export type MailTemplate =
-  'email-verification' | 'account-exists' | 'password-reset' | 'password-changed' | 'invitation';
+  | 'email-verification'
+  | 'account-exists'
+  | 'password-reset'
+  | 'password-changed'
+  | 'invitation'
+  | 'notifications';
 
 export interface MailParams {
   'email-verification': { fullName: string; link: string };
@@ -9,7 +14,17 @@ export interface MailParams {
   'password-reset': { link: string };
   'password-changed': { fullName: string };
   invitation: { organizationName: string; inviterName: string; roleLabel: string; link: string };
+  /** Notifications déjà rendues dans la langue du destinataire (voir NotificationsService). */
+  notifications: {
+    fullName: string;
+    organizationName: string | null;
+    items: { title: string; body: string; link: string | null }[];
+    settingsLink: string;
+  };
 }
+
+const items = (list: MailParams['notifications']['items']) =>
+  list.map((i) => `• ${i.title}\n  ${i.body}${i.link ? `\n  ${i.link}` : ''}`).join('\n\n');
 
 export interface RenderedMail {
   subject: string;
@@ -45,6 +60,13 @@ const fr: Catalog = {
     subject: `Invitation à rejoindre ${organizationName} sur FinancePilot`,
     text: `Bonjour,\n\n${inviterName} vous invite à rejoindre « ${organizationName} » sur FinancePilot avec le rôle ${roleLabel}.\nPour accepter ou refuser l'invitation :\n${link}\n\nCette invitation expire dans 7 jours.`,
   }),
+  notifications: ({ fullName, organizationName, items: list, settingsLink }) => ({
+    subject:
+      list.length === 1
+        ? (list[0]?.title ?? 'Notification')
+        : `${list.length} nouvelles notifications${organizationName ? ` — ${organizationName}` : ''}`,
+    text: `Bonjour ${fullName},\n\n${items(list)}\n\nPour choisir les notifications reçues par email :\n${settingsLink}`,
+  }),
 };
 
 const en: Catalog = {
@@ -68,6 +90,13 @@ const en: Catalog = {
     subject: `Invitation to join ${organizationName} on FinancePilot`,
     text: `Hello,\n\n${inviterName} invites you to join "${organizationName}" on FinancePilot as ${roleLabel}.\nTo accept or decline the invitation:\n${link}\n\nThis invitation expires in 7 days.`,
   }),
+  notifications: ({ fullName, organizationName, items: list, settingsLink }) => ({
+    subject:
+      list.length === 1
+        ? (list[0]?.title ?? 'Notification')
+        : `${list.length} new notifications${organizationName ? ` — ${organizationName}` : ''}`,
+    text: `Hello ${fullName},\n\n${items(list)}\n\nTo choose which notifications you receive by email:\n${settingsLink}`,
+  }),
 };
 
 const ar: Catalog = {
@@ -90,6 +119,13 @@ const ar: Catalog = {
   invitation: ({ organizationName, inviterName, roleLabel, link }) => ({
     subject: `دعوة للانضمام إلى ${organizationName} على FinancePilot`,
     text: `مرحبًا،\n\nيدعوك ${inviterName} للانضمام إلى «${organizationName}» على FinancePilot بدور ${roleLabel}.\nلقبول الدعوة أو رفضها:\n${link}\n\nتنتهي صلاحية هذه الدعوة خلال 7 أيام.`,
+  }),
+  notifications: ({ fullName, organizationName, items: list, settingsLink }) => ({
+    subject:
+      list.length === 1
+        ? (list[0]?.title ?? 'إشعار')
+        : `${list.length} إشعارات جديدة${organizationName ? ` — ${organizationName}` : ''}`,
+    text: `مرحبًا ${fullName}،\n\n${items(list)}\n\nلاختيار الإشعارات التي تصلك عبر البريد الإلكتروني:\n${settingsLink}`,
   }),
 };
 

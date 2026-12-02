@@ -4,6 +4,7 @@ import {
   type InvitationDto,
   type InvitationPreviewDto,
   type Locale,
+  Permission,
 } from '@financepilot/contracts';
 import { type Prisma, type Role } from '@prisma/client';
 import { type z } from 'zod';
@@ -17,6 +18,7 @@ import { AuditService } from '../audit/audit.service';
 import { TokenService } from '../auth/token.service';
 import { MailService } from '../mail/mail.service';
 import { ROLE_LABELS } from '../mail/templates';
+import { NotificationsService } from '../notifications/notifications.service';
 import { memberRuleException } from './domain/member-errors';
 import { checkInvitationRole } from './domain/member-rules';
 
@@ -44,6 +46,7 @@ export class InvitationsService {
     private readonly tokens: TokenService,
     private readonly mail: MailService,
     private readonly audit: AuditService,
+    private readonly notifications: NotificationsService,
   ) {}
 
   async create(
@@ -107,7 +110,7 @@ export class InvitationsService {
           inviter: created.invitedBy,
           invitee: await tx.user.findUnique({
             where: { email: input.email },
-            select: { locale: true },
+            select: { id: true, locale: true },
           }),
         };
       },
@@ -126,6 +129,22 @@ export class InvitationsService {
         link: this.mail.link(locale, '/invitation', token),
       },
     });
+    if (invitee) {
+      // Déjà inscrit : l'invitation apparaît aussi dans ses notifications (sans le lien à jeton).
+      await this.notifications.notify([
+        {
+          userId: invitee.id,
+          organizationId: null,
+          type: 'INVITATION_RECEIVED',
+          params: {
+            organization: organization.tradeName ?? organization.legalName,
+            inviter: inviter?.fullName ?? '',
+            role: invitation.role,
+          },
+          dedupeKey: `invitation:${invitation.id}`,
+        },
+      ]);
+    }
     return this.toDto(invitation);
   }
 
@@ -179,7 +198,7 @@ export class InvitationsService {
    * Recevoir le lien prouve la possession de l'adresse : l'email est marqué comme vérifié.
    */
   async accept(user: AuthenticatedUser, token: string): Promise<{ organizationId: string }> {
-    return this.prisma.$transaction(async (tx) => {
+    const result = await this.prisma.$transaction(async (tx) => {
       const invitation = await this.findPending(tx, token);
       if (invitation.email.toLowerCase() !== user.email.toLowerCase()) {
         throw new AppException(
@@ -199,7 +218,9 @@ export class InvitationsService {
           organizationId_userId: { organizationId: invitation.organizationId, userId: user.userId },
         },
       });
+      let joined = false;
       if (!existing) {
+        joined = true;
         const member = await tx.organizationMember.create({
           data: {
             organizationId: invitation.organizationId,
@@ -223,8 +244,26 @@ export class InvitationsService {
         where: { id: user.userId, emailVerifiedAt: null },
         data: { emailVerifiedAt: new Date() },
       });
-      return { organizationId: invitation.organizationId };
+      return { organizationId: invitation.organizationId, role: invitation.role, joined };
     });
+    if (result.joined) {
+      const name = await this.notifications.userName(user.userId);
+      const managers = await this.notifications.recipients(
+        result.organizationId,
+        Permission.MEMBERS_MANAGE,
+        user.userId,
+      );
+      await this.notifications.notify(
+        managers.map((userId) => ({
+          userId,
+          organizationId: result.organizationId,
+          type: 'MEMBER_JOINED' as const,
+          params: { member: name, role: result.role },
+          link: `/o/${result.organizationId}/settings/members`,
+        })),
+      );
+    }
+    return { organizationId: result.organizationId };
   }
 
   async decline(token: string): Promise<void> {

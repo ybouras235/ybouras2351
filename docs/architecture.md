@@ -121,6 +121,13 @@ Interface : filtres dans l'URL ; graphiques en SVG maison (pas de bibliothèque)
 - `GET …/cash-forecast?horizon=30|60|90|custom` : fonctions pures (`forecast/domain/forecast.ts`) alimentées par le tableau de bord (historique), la balance âgée (échéances) et les transactions ; trois scénarios calculés en décimal exact.
 - `GET …/reports/:type?format=json|pdf|csv|xlsx` : un rapport est une liste de sections tabulaires typées (montant, ratio, date…), construite à partir des services existants, puis rendue en JSON (aperçu), CSV, XLSX ou PDF ([ADR 0009](adr/0009-pdf-chromium.md)). Le JSON demande `reports:read`, les fichiers aussi `data:export`.
 
+### Notifications et données de l'organisation (Sprint 10)
+
+- **Notifications** ([ADR 0010](adr/0010-notifications-et-taches-planifiees.md)) : module global `notifications` ; `NotificationsService.notify()` crée des notifications dédupliquées (`userId` + `dedupeKey`) et envoie un email récapitulatif selon les préférences ; il ne lève jamais d'exception. Routes utilisateur `/api/v1/notifications` (liste paginée par curseur, non-lues, lecture, préférences), hors organisation : la visibilité est filtrée par appartenance.
+- **Alertes quotidiennes** : `AlertsService` (worker) appelle la balance âgée, les budgets et la prévision, puis `domain/alert-rules.ts` (fonctions pures) décide des alertes.
+- **Tâches planifiées** : file BullMQ `scheduled`, consommée par `SchedulerModule` (worker uniquement) : `maintenance` à 03:30 et `alerts-scan` à 07:00, heure du Maroc.
+- **Données de l'organisation** ([ADR 0011](adr/0011-suppression-des-organisations.md)) : `GET …/data-export` (ZIP), `POST`/`DELETE …/deletion` ; `organization-purge.ts` efface une organisation en une transaction ; `RetentionService` applique la [politique de conservation](conservation-des-donnees.md). Toute nouvelle table liée à une organisation doit être ajoutée à la purge et à l'export.
+
 ### Exploitation (Sprint 9)
 
 - **Santé** : `GET /api/v1/health/live` (processus seul, sonde Docker) et `GET /api/v1/health` (base et Redis).

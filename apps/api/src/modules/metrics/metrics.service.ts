@@ -17,6 +17,7 @@ export class MetricsService {
   constructor(
     @InjectQueue(QueueName.MAIL) private readonly mailQueue: Queue,
     @InjectQueue(QueueName.SYSTEM) private readonly systemQueue: Queue,
+    @InjectQueue(QueueName.SCHEDULED) private readonly scheduledQueue: Queue,
   ) {
     this.registry.setDefaultLabels({ service: 'financepilot-api' });
     collectDefaultMetrics({ register: this.registry });
@@ -27,7 +28,7 @@ export class MetricsService {
       buckets: [0.025, 0.05, 0.1, 0.25, 0.5, 1, 2, 5],
       registers: [this.registry],
     });
-    const queues = [this.mailQueue, this.systemQueue];
+    const queues = [this.mailQueue, this.systemQueue, this.scheduledQueue];
     new Gauge({
       name: 'queue_jobs',
       help: 'Jobs BullMQ par file et par état',
