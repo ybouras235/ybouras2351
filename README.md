@@ -21,7 +21,7 @@ SaaS de pilotage financier pour PME. Marché de lancement : Maroc (devise par d�
 - Node.js 22 LTS (`nvm use` lit `.nvmrc`)
 - pnpm 10 (`corepack enable`)
 - Docker et Docker Compose
-- Chromium pour les rapports PDF : `pnpm exec playwright install chromium` (déjà requis par les tests de bout en bout)
+- Chromium pour les rapports PDF : `pnpm --filter @financepilot/web exec playwright install chromium` (déjà requis par les tests de bout en bout)
 
 ## Démarrage rapide
 
