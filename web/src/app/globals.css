@@ -1,0 +1,33 @@
+@import "tailwindcss";
+
+@theme inline {
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+}
+
+body {
+  background: #f6f6fb;
+  color: #1e293b;
+}
+
+@keyframes pop {
+  from { opacity: 0; transform: translateY(6px) scale(0.98); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes slide-in {
+  from { transform: translateX(40px); opacity: 0; }
+  to { transform: none; opacity: 1; }
+}
+@keyframes fall {
+  from { transform: translateY(-10vh) rotate(0); opacity: 1; }
+  to { transform: translateY(105vh) rotate(540deg); opacity: 0.6; }
+}
+.animate-pop { animation: pop 0.18s ease-out; }
+.animate-slide-in { animation: slide-in 0.22s ease-out; }
+.confetti { top: 0; animation: fall 2.2s ease-in forwards; }
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-pop, .animate-slide-in, .confetti { animation: none; }
+}
+
+.scrollbar-thin::-webkit-scrollbar { height: 8px; width: 8px; }
+.scrollbar-thin::-webkit-scrollbar-thumb { background: #e2e8f0; border-radius: 8px; }
