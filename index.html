@@ -1,0 +1,640 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>PEACOCK — Cinematic Prompt Library</title>
+<meta name="description" content="PEACOCK is a cinematic prompt library for websites that open in full colour.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500&family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#E2E8E1;
+  --paper:#F3F0E7;
+  --ink:#10201F;
+  --ink-2:#2E3D3A;
+  --ink-3:#4E5E58;
+  --line:rgba(16,32,31,.14);
+  --ghost:#AEB7AD;
+  --gold:#B8862A;
+  --gold-2:#E2B85A;
+  --cobalt:#1F55A8;
+  --emerald:#0E7A5F;
+  --panel:#0F1D1C;
+  --panel-2:#172A28;
+  --ease:cubic-bezier(.2,.7,.1,1);
+  --serif:"Instrument Serif","Iowan Old Style","Palatino Linotype",Palatino,Georgia,"Times New Roman",serif;
+  --sans:"Manrope",system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+  --mono:"JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace;
+  --gutter:clamp(16px,3.6vw,56px);
+}
+*,*::before,*::after{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%;scroll-behavior:smooth}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--sans);font-size:15px;line-height:1.55;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+@supports (overflow:clip){body{overflow-x:clip}}
+a{color:inherit;text-decoration:none}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none;padding:0}
+img,svg,canvas,video{display:block;max-width:100%}
+.mono{font-family:var(--mono);font-size:10px;font-weight:500;letter-spacing:.18em;text-transform:uppercase}
+:focus-visible{outline:2px solid var(--cobalt);outline-offset:3px;border-radius:6px}
+
+/* ============ HERO ============ */
+.hero{position:relative;height:100svh;min-height:680px;overflow:hidden;isolation:isolate;background:var(--bg)}
+@supports not (height:100svh){.hero{height:100vh}}
+.hero__video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:0;background:var(--bg)}
+
+/* The giant word: darken-blended, so the darker bird wins and sits in front of it */
+.ghost{position:absolute;left:0;right:0;top:20vh;z-index:1;margin:0;text-align:center;white-space:nowrap;pointer-events:none;user-select:none;
+  font-family:var(--serif);font-weight:400;text-transform:uppercase;font-size:clamp(90px,14.5vw,270px);line-height:.8;
+  color:var(--ghost);mix-blend-mode:darken;opacity:0;letter-spacing:.01em;
+  -webkit-mask-image:linear-gradient(180deg,#000 0%,#000 78%,rgba(0,0,0,.6) 92%,rgba(0,0,0,.35) 100%);
+          mask-image:linear-gradient(180deg,#000 0%,#000 78%,rgba(0,0,0,.6) 92%,rgba(0,0,0,.35) 100%);
+  transition:opacity 1.6s var(--ease),letter-spacing 2.4s var(--ease)}
+.hero.is-playing .ghost{opacity:1;letter-spacing:-.02em}
+.hero.is-fanned .ghost{opacity:0;transition:opacity 1.4s var(--ease),letter-spacing 2.4s var(--ease)}
+.hero.is-resetting .ghost{transition:none}
+
+/* Legibility overlay: over the video, under the UI. color-mix follows the sampled --bg */
+.hero__veil{position:absolute;inset:0;z-index:2;pointer-events:none;
+  background:
+    linear-gradient(90deg,rgba(226,232,225,.82) 0%,rgba(226,232,225,.4) 30%,rgba(226,232,225,0) 44%),
+    linear-gradient(270deg,rgba(226,232,225,.7) 0%,rgba(226,232,225,0) 34%),
+    linear-gradient(180deg,rgba(226,232,225,.62) 0%,rgba(226,232,225,0) 13%),
+    linear-gradient(180deg,rgba(226,232,225,0) 62%,rgba(226,232,225,.55) 100%)}
+@supports (background:color-mix(in srgb,red 50%,transparent)){
+  .hero__veil{background:
+    linear-gradient(90deg,color-mix(in srgb,var(--bg) 82%,transparent) 0%,color-mix(in srgb,var(--bg) 40%,transparent) 30%,transparent 44%),
+    linear-gradient(270deg,color-mix(in srgb,var(--bg) 70%,transparent) 0%,transparent 34%),
+    linear-gradient(180deg,color-mix(in srgb,var(--bg) 62%,transparent) 0%,transparent 13%),
+    linear-gradient(180deg,transparent 62%,color-mix(in srgb,var(--bg) 55%,transparent) 100%)}
+}
+
+/* Staggered reveal */
+.rv{opacity:0;transform:translateY(18px);filter:blur(6px);
+  transition:opacity .9s var(--ease),transform .9s var(--ease),filter .9s var(--ease);
+  transition-delay:calc(var(--d,0) * 90ms)}
+.hero.is-revealed .rv{opacity:1;transform:none;filter:blur(0)}
+.hero:not(.is-revealed) .rv{pointer-events:none}
+
+/* Nav */
+.nav{position:absolute;top:0;left:0;right:0;z-index:4;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:24px;padding:22px var(--gutter)}
+.brand{display:inline-flex;align-items:center;gap:10px;font-weight:700;letter-spacing:.22em;font-size:13px}
+.brand svg{width:22px;height:30px;flex:none}
+.nav__links{display:flex;gap:30px;font-family:var(--mono);font-size:10.5px;font-weight:500;letter-spacing:.18em;color:var(--ink-2)}
+.nav__links a{position:relative;padding:4px 0}
+.nav__links a::after{content:"";position:absolute;left:0;right:0;bottom:0;height:1px;background:currentColor;transform:scaleX(0);transform-origin:left;transition:transform .5s var(--ease)}
+.nav__links a:hover::after{transform:scaleX(1)}
+.nav__right{display:flex;justify-content:flex-end;align-items:center;gap:22px}
+.nav__signin{font-family:var(--mono);font-size:10.5px;font-weight:500;letter-spacing:.18em}
+.pill-dark{display:inline-flex;align-items:center;gap:8px;background:var(--ink);color:var(--paper);border-radius:999px;padding:11px 18px;font-family:var(--mono);font-size:10.5px;font-weight:500;letter-spacing:.18em;transition:transform .4s var(--ease),background .3s}
+.pill-dark:hover{transform:translateY(-1px);background:var(--panel-2)}
+
+/* Body: copy left, cluster right */
+.hero__body{position:absolute;inset:0;z-index:3;display:flex;align-items:center;justify-content:space-between;gap:32px;padding:0 var(--gutter);pointer-events:none}
+.hero__body > *{pointer-events:auto}
+.copy{position:relative;top:76px;max-width:470px}
+.eyebrow{display:flex;align-items:center;gap:12px;color:var(--ink-2);margin:0 0 20px}
+.eyebrow::before{content:"";width:28px;height:1px;background:currentColor}
+.hero h1{font-family:var(--serif);font-weight:400;font-size:clamp(44px,5vw,76px);line-height:.95;letter-spacing:-.01em;margin:0 0 20px;color:var(--ink)}
+.hero h1 em{font-style:italic;color:var(--cobalt)}
+.lede{font-size:15px;line-height:1.6;color:var(--ink-2);max-width:400px;margin:0 0 28px}
+.actions{display:flex;align-items:center;gap:22px;flex-wrap:wrap}
+.btn-gold{display:inline-flex;align-items:center;gap:14px;padding:7px 7px 7px 22px;border-radius:999px;font-weight:700;font-size:14px;color:var(--ink);
+  background:linear-gradient(135deg,var(--gold-2) 0%,#D3A243 45%,var(--gold) 100%);
+  box-shadow:0 10px 30px -12px rgba(184,134,42,.7),inset 0 1px 0 rgba(255,255,255,.45);transition:transform .45s var(--ease),box-shadow .45s var(--ease)}
+.btn-gold:hover{transform:translateY(-2px);box-shadow:0 16px 36px -14px rgba(184,134,42,.85),inset 0 1px 0 rgba(255,255,255,.45)}
+.btn-gold .arrow{display:grid;place-items:center;width:34px;height:34px;border-radius:50%;background:var(--ink);color:var(--gold-2);transition:transform .45s var(--ease)}
+.btn-gold:hover .arrow{transform:translateX(3px) rotate(-45deg)}
+.btn-gold .arrow svg{width:14px;height:14px}
+.link-under{font-weight:600;font-size:14px;color:var(--ink);text-decoration:underline;text-underline-offset:5px;text-decoration-thickness:1px;text-decoration-color:rgba(16,32,31,.4);transition:text-decoration-color .3s}
+.link-under:hover{text-decoration-color:var(--ink)}
+
+.cluster{position:relative;top:76px;width:min(400px,34vw);flex:none}
+.trust{display:flex;align-items:center;gap:14px;margin-bottom:16px}
+.avatars{display:flex}
+.av{width:28px;height:28px;border-radius:50%;border:2px solid var(--paper);margin-left:-9px;box-shadow:0 2px 6px rgba(16,32,31,.18)}
+.av:first-child{margin-left:0}
+.av--1{background:radial-gradient(circle at 35% 30%,#6E9BE0,var(--cobalt) 60%,#0F2F63)}
+.av--2{background:radial-gradient(circle at 35% 30%,#4FC2A0,var(--emerald) 60%,#064333)}
+.av--3{background:radial-gradient(circle at 35% 30%,#F4D88E,var(--gold-2) 45%,var(--gold))}
+.av--4{background:radial-gradient(circle at 35% 30%,#4FC2A0,var(--cobalt) 70%)}
+.trust .mono{color:var(--ink-2);font-size:9.5px}
+.cards{display:grid;grid-template-columns:1fr 1fr;gap:12px;align-items:start}
+.card{background:linear-gradient(170deg,var(--panel-2),var(--panel) 60%);color:var(--paper);border-radius:22px;padding:12px 12px 14px;border:1px solid rgba(255,255,255,.06);
+  box-shadow:0 30px 60px -24px rgba(16,32,31,.55),0 8px 20px -10px rgba(16,32,31,.35)}
+.card--2{margin-top:18px}
+.card__head{display:flex;justify-content:space-between;color:rgba(243,240,231,.6);font-size:9px;padding:2px 4px 10px}
+.thumb{position:relative;aspect-ratio:1/1;border-radius:14px;overflow:hidden;
+  background:radial-gradient(circle at 50% 40%,#2C7FB8 0%,var(--cobalt) 26%,var(--emerald) 58%,#08302A 100%)}
+.thumb canvas{position:absolute;inset:0;width:100%;height:100%;opacity:0;transition:opacity .9s var(--ease)}
+.thumb canvas.is-painted{opacity:1}
+.thumb__cap{position:absolute;left:0;right:0;bottom:0;padding:22px 10px 9px;font-size:8.5px;letter-spacing:.16em;color:rgba(243,240,231,.92);
+  background:linear-gradient(180deg,transparent,rgba(15,29,28,.85))}
+.card__stat{font-family:var(--serif);font-size:clamp(22px,2.15vw,30px);line-height:1;margin:14px 4px 10px;white-space:nowrap}
+.dots{display:flex;gap:5px;padding:0 4px}
+.dots i{width:6px;height:6px;border-radius:50%;background:rgba(243,240,231,.25)}
+.dots i:first-child{background:var(--gold-2)}
+
+/* Bottom strip */
+.strip{position:absolute;left:0;right:0;bottom:0;z-index:4;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:16px;padding:18px var(--gutter) 22px}
+.species{display:flex;align-items:baseline;gap:12px;color:var(--ink-2)}
+.species em{font-family:var(--serif);font-size:19px;letter-spacing:0;text-transform:none;color:var(--ink);font-weight:400}
+.coords{color:var(--ink-2);text-align:center}
+.strip__right{display:flex;justify-content:flex-end}
+.frost{display:inline-flex;align-items:center;gap:9px;padding:10px 16px;border-radius:999px;background:rgba(243,240,231,.55);border:1px solid rgba(255,255,255,.6);
+  -webkit-backdrop-filter:blur(14px) saturate(1.2);backdrop-filter:blur(14px) saturate(1.2);color:var(--ink);box-shadow:0 8px 24px -12px rgba(16,32,31,.3);transition:background .3s,transform .4s var(--ease)}
+.frost:hover{background:rgba(243,240,231,.8);transform:translateY(-1px)}
+.frost svg{width:13px;height:13px}
+
+/* Autoplay-blocked pill */
+.play-pill{position:absolute;left:50%;top:50%;z-index:6;transform:translate(-50%,-50%);font-family:var(--mono);font-size:11px;letter-spacing:.18em;text-transform:uppercase;padding:14px 22px}
+.play-pill[hidden]{display:none}
+.play-pill:hover{transform:translate(-50%,calc(-50% - 1px))}
+
+/* ============ WHY A PEACOCK ============ */
+.why{position:relative;background:linear-gradient(180deg,var(--bg) 0,var(--paper) 220px);padding:clamp(80px,10vw,140px) 0 clamp(60px,8vw,110px)}
+.wrap{max-width:1320px;margin:0 auto;padding:0 var(--gutter)}
+.why__head{display:grid;grid-template-columns:1.45fr 1fr;gap:clamp(28px,5vw,80px);align-items:end;margin-bottom:clamp(44px,6vw,72px)}
+.kicker{color:var(--ink-3);margin:0 0 22px}
+.kicker b{color:var(--gold);font-weight:500}
+.why h2{font-family:var(--serif);font-weight:400;font-size:clamp(40px,5.2vw,78px);line-height:.98;letter-spacing:-.012em;margin:0}
+.why h2 em{color:var(--cobalt)}
+.why__lede{font-size:16px;line-height:1.65;color:var(--ink-2);margin:0;max-width:440px}
+
+.bento{display:grid;grid-template-columns:1.35fr 1fr 1fr;grid-template-rows:auto auto;gap:16px}
+.note{position:relative;border-radius:22px;padding:26px 26px 28px;overflow:hidden}
+.note--light{background:rgba(255,255,255,.45);border:1px solid var(--line)}
+.note--dark{background:linear-gradient(165deg,var(--panel-2),var(--panel) 70%);color:var(--paper);box-shadow:0 40px 80px -40px rgba(16,32,31,.6);display:flex;flex-direction:column}
+.note--1{grid-column:1;grid-row:1 / span 2}
+.note--4{grid-column:2 / span 2;display:grid;grid-template-columns:1fr auto;gap:24px;align-items:center}
+.note p.note__tag{color:var(--ink-3);margin:0 0 18px;display:flex;justify-content:space-between;gap:12px;font-size:10px;line-height:1.4}
+.note--dark p.note__tag{color:rgba(243,240,231,.55)}
+.note h3{font-family:var(--serif);font-weight:400;font-size:clamp(26px,2.3vw,36px);line-height:1.02;margin:0 0 12px}
+.note p{margin:0;color:var(--ink-2);font-size:14.5px;line-height:1.6}
+.note--dark p{color:rgba(243,240,231,.72)}
+.note p.lesson{margin-top:18px;color:var(--emerald);font-family:var(--mono);font-size:10px;letter-spacing:.18em;font-weight:500;text-transform:uppercase}
+
+/* Fan diagram */
+.fan{margin-top:auto;padding-top:24px}
+.fan svg{width:100%;height:auto;overflow:visible}
+.fan .feather{transform-box:view-box;transform-origin:200px 214px;transform:rotate(var(--r0));transition:transform 1.5s var(--ease);transition-delay:calc(220ms + var(--i) * 45ms)}
+.fan .shaft{stroke-dasharray:1;stroke-dashoffset:1;transition:stroke-dashoffset 1.3s var(--ease);transition-delay:calc(var(--i) * 45ms)}
+.fan .spot{opacity:0;transform-box:fill-box;transform-origin:center;transform:scale(.3);transition:opacity .6s var(--ease),transform .8s var(--ease);transition-delay:calc(900ms + var(--i) * 45ms)}
+.fan .guide{stroke-dasharray:1;stroke-dashoffset:1;transition:stroke-dashoffset 1.8s var(--ease) .4s}
+.in .fan .feather{transform:rotate(var(--r1))}
+.in .fan .shaft,.in .fan .guide{stroke-dashoffset:0}
+.in .fan .spot{opacity:1;transform:none}
+.fan__labels{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:14px;color:rgba(243,240,231,.5)}
+.fan__labels .line{flex:1;height:1px;background:linear-gradient(90deg,rgba(243,240,231,.2),rgba(226,184,90,.6))}
+.fan__labels .disp{transition:color .6s var(--ease) 1.4s}
+.in .fan__labels .disp{color:var(--gold-2)}
+
+.chips{display:flex;gap:10px;margin-top:20px}
+.chip{flex:1;min-width:0}
+.chip span{display:block;height:46px;border-radius:12px;background-size:260% 100%;background-position:0 0;transition:transform .4s var(--ease);box-shadow:inset 0 0 0 1px rgba(255,255,255,.2)}
+.chip small{display:block;margin-top:8px;color:var(--ink-3);font-size:9px}
+.chip--c span{background-image:linear-gradient(110deg,var(--cobalt) 0%,#163F80 30%,#4E8BE0 48%,#163F80 66%,var(--cobalt) 100%)}
+.chip--e span{background-image:linear-gradient(110deg,var(--emerald) 0%,#085040 30%,#39B48D 48%,#085040 66%,var(--emerald) 100%)}
+.chip--b span{background-image:linear-gradient(110deg,var(--gold) 0%,#7E5A17 30%,var(--gold-2) 48%,#7E5A17 66%,var(--gold) 100%)}
+.chip:hover span{animation:shimmer 1.4s linear infinite;transform:translateY(-2px)}
+@keyframes shimmer{from{background-position:0 0}to{background-position:-260% 0}}
+
+.eyespot{width:clamp(120px,13vw,170px);height:auto}
+.eyespot .spin{transform-box:view-box;transform-origin:100px 100px;animation:spin 40s linear infinite}
+.eyespot .spin--rev{animation-duration:60s;animation-direction:reverse}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+/* Stats band */
+.stats{margin-top:clamp(56px,7vw,96px);border-radius:26px;overflow:hidden;background:rgba(243,240,231,.08);display:grid;grid-template-columns:repeat(4,1fr);gap:1px;
+  box-shadow:0 40px 90px -40px rgba(16,32,31,.6);background-color:#23332F}
+.stat{background:var(--panel);color:var(--paper);padding:30px 28px 32px;display:flex;flex-direction:column;gap:14px;min-height:220px}
+.stat .mono{color:rgba(243,240,231,.5)}
+.stat__v{font-family:var(--serif);font-size:clamp(38px,3.6vw,56px);line-height:1;margin:0}
+.stat__v small{font-family:var(--mono);font-size:10px;letter-spacing:.18em;text-transform:uppercase;color:rgba(243,240,231,.5);display:block;margin-top:10px}
+.stat__v--gold{font-style:italic;color:var(--gold-2)}
+.stat__viz{margin-top:auto}
+.ruler{position:relative;height:16px;border-bottom:1px solid rgba(243,240,231,.25);
+  background:repeating-linear-gradient(90deg,rgba(243,240,231,.28) 0 1px,transparent 1px 10%) bottom/100% 7px no-repeat}
+.ruler::after{content:"";position:absolute;left:0;bottom:-1px;height:3px;width:0;border-radius:2px;background:linear-gradient(90deg,var(--gold),var(--gold-2));transition:width 1.6s var(--ease) .2s}
+.in .ruler::after{width:80%}
+.pips{display:flex;gap:9px}
+.pips i{width:12px;height:12px;border-radius:50%;background:radial-gradient(circle,var(--cobalt) 0 30%,var(--emerald) 32% 60%,var(--gold-2) 62%);transform:scale(0);transition:transform .5s cubic-bezier(.3,1.6,.5,1);transition-delay:calc(var(--i) * 140ms + 200ms)}
+.in .pips i{transform:scale(1)}
+.shimmer-bar{height:8px;border-radius:99px;background:linear-gradient(90deg,var(--cobalt),var(--emerald),var(--gold-2),var(--emerald),var(--cobalt));background-size:300% 100%;animation:barShift 6s linear infinite}
+@keyframes barShift{from{background-position:0 0}to{background-position:-300% 0}}
+.arc{width:100%;max-width:150px;height:auto;overflow:visible}
+.arc path{stroke-dasharray:1;stroke-dashoffset:1;transition:stroke-dashoffset 1.8s var(--ease) .3s}
+.in .arc path{stroke-dashoffset:0}
+
+.closing{display:flex;align-items:center;justify-content:space-between;gap:28px;flex-wrap:wrap;margin-top:clamp(56px,7vw,90px);padding-top:clamp(36px,4vw,52px);border-top:1px solid var(--line)}
+.closing p{font-family:var(--serif);font-size:clamp(28px,3.4vw,50px);line-height:1.02;margin:0;max-width:820px}
+.closing p em{color:var(--cobalt)}
+.foot{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-top:56px;color:var(--ink-3)}
+
+/* Scroll reveal */
+.io{opacity:0;transform:translateY(28px);transition:opacity .9s var(--ease),transform .9s var(--ease);transition-delay:calc(var(--i,0) * 110ms)}
+.io.in{opacity:1;transform:none}
+
+/* ============ RESPONSIVE ============ */
+@media (max-width:1100px){
+  .nav__links{gap:20px}
+}
+@media (max-width:900px){
+  :root{--gutter:16px}
+  .nav__links,.nav__signin{display:none}
+  .nav{grid-template-columns:1fr auto;padding:16px}
+  .hero{height:auto;min-height:100svh;display:flex;flex-direction:column;padding:46svh 16px 20px}
+  .hero__video,.hero__veil{bottom:auto;height:64svh}
+  .hero__veil{background:linear-gradient(0deg,var(--bg) 0%,rgba(226,232,225,.7) 24%,rgba(226,232,225,0) 52%),linear-gradient(180deg,rgba(226,232,225,.62) 0%,rgba(226,232,225,0) 14%)}
+  @supports (background:color-mix(in srgb,red 50%,transparent)){
+    .hero__veil{background:linear-gradient(0deg,var(--bg) 0%,color-mix(in srgb,var(--bg) 70%,transparent) 24%,transparent 52%),linear-gradient(180deg,color-mix(in srgb,var(--bg) 62%,transparent) 0%,transparent 14%)}
+  }
+  .ghost{font-size:22vw;top:12vh}
+  .hero__body{position:relative;inset:auto;flex-direction:column;align-items:stretch;padding:0;gap:32px}
+  .copy,.cluster{top:0}
+  .copy{max-width:none}
+  .cluster{width:100%;max-width:460px}
+  .card--2{margin-top:0}
+  .card__stat{font-size:clamp(22px,6vw,30px)}
+  .strip{position:relative;grid-template-columns:1fr auto;padding:28px 0 0}
+  .coords{grid-column:1 / -1;grid-row:2;text-align:left}
+  .play-pill{top:32svh}
+  .why__head{grid-template-columns:1fr}
+  .bento{grid-template-columns:1fr}
+  .note--1,.note--4{grid-column:auto;grid-row:auto}
+  .note--4{grid-template-columns:1fr}
+  .stats{grid-template-columns:1fr 1fr}
+  .stat{min-height:200px;padding:24px 20px}
+}
+@media (max-width:420px){
+  .stat{padding:22px 16px}
+  .stat__v{font-size:34px}
+}
+
+/* Reduced motion: no transitions, jump to the end state */
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{transition:none !important;animation:none !important;scroll-behavior:auto !important}
+}
+</style>
+<noscript><style>.rv,.io{opacity:1 !important;transform:none !important;filter:none !important}.ghost{opacity:1}</style></noscript>
+</head>
+<body>
+
+<header class="hero" id="hero">
+  <video class="hero__video" id="heroVideo" src="https://thinkingods.com/demos/peacock-hero/hero.mp4"
+         muted autoplay playsinline preload="auto" crossorigin="anonymous" aria-hidden="true" tabindex="-1"></video>
+
+  <p class="ghost" aria-hidden="true">PEACOCK</p>
+  <div class="hero__veil" aria-hidden="true"></div>
+
+  <nav class="nav rv" style="--d:0" aria-label="Primary">
+    <a class="brand" href="#" aria-label="Peacock home">
+      <svg viewBox="0 0 22 30" aria-hidden="true">
+        <line x1="11" y1="17" x2="11" y2="29" stroke="#10201F" stroke-width="1.4" stroke-linecap="round"/>
+        <ellipse cx="11" cy="10" rx="9.5" ry="9" fill="#B8862A"/>
+        <ellipse cx="11" cy="10.6" rx="6.4" ry="6" fill="#0E7A5F"/>
+        <ellipse cx="11" cy="11.2" rx="3.4" ry="3.3" fill="#1F55A8"/>
+      </svg>
+      PEACOCK
+    </a>
+    <div class="nav__links">
+      <a href="#">LIBRARY</a><a href="#">TEMPLATES</a><a href="#">PROMPTS</a><a href="#">PRICING</a>
+    </div>
+    <div class="nav__right">
+      <a class="nav__signin" href="#">SIGN IN</a>
+      <a class="pill-dark" href="#">GET ACCESS</a>
+    </div>
+  </nav>
+
+  <div class="hero__body">
+    <div class="copy">
+      <p class="eyebrow mono rv" style="--d:1">Cinematic prompt library</p>
+      <h1 class="rv" style="--d:2">Websites that open in <em>full colour</em></h1>
+      <p class="lede rv" style="--d:3">Cinematic hero prompts, motion recipes and page templates. Each one lands, holds, then opens the whole page in one move. Copy it, paste it, ship it.</p>
+      <div class="actions rv" style="--d:4">
+        <a class="btn-gold" href="#why">Get the library
+          <span class="arrow" aria-hidden="true"><svg viewBox="0 0 14 14" fill="none"><path d="M2 7h10M8 3l4 4-4 4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+        </a>
+        <a class="link-under" href="#">Watch a build ↗</a>
+      </div>
+    </div>
+
+    <aside class="cluster" aria-label="Library highlights">
+      <div class="trust rv" style="--d:5">
+        <div class="avatars" aria-hidden="true"><i class="av av--1"></i><i class="av av--2"></i><i class="av av--3"></i><i class="av av--4"></i></div>
+        <span class="mono">Built for creators who ship</span>
+      </div>
+      <div class="cards">
+        <article class="card rv" style="--d:6">
+          <div class="card__head mono"><span>Prompts</span><span>/ 01</span></div>
+          <div class="thumb">
+            <canvas width="480" height="480" data-crop="0.50,0.60,0.14" aria-hidden="true"></canvas>
+            <span class="thumb__cap mono">Cobalt neck · close</span>
+          </div>
+          <p class="card__stat">Copy · Paste</p>
+          <div class="dots" aria-hidden="true"><i></i><i></i><i></i></div>
+        </article>
+        <article class="card card--2 rv" style="--d:7">
+          <div class="card__head mono"><span>Motion</span><span>/ 02</span></div>
+          <div class="thumb">
+            <canvas width="480" height="480" data-crop="0.36,0.30,0.22" aria-hidden="true"></canvas>
+            <span class="thumb__cap mono">Eye-spots · full fan</span>
+          </div>
+          <p class="card__stat">60fps</p>
+          <div class="dots" aria-hidden="true"><i></i><i></i><i></i></div>
+        </article>
+      </div>
+    </aside>
+  </div>
+
+  <div class="strip rv" style="--d:8">
+    <div class="species mono"><span>Species 03</span><em>Pavo cristatus</em></div>
+    <div class="coords mono">Delhi NCR · 28.61° N</div>
+    <div class="strip__right">
+      <button class="frost mono" id="replay" type="button" aria-label="Replay the intro">
+        <svg viewBox="0 0 14 14" fill="none" aria-hidden="true"><path d="M2.2 7a4.8 4.8 0 1 0 1.5-3.5M2 1.6v2.6h2.6" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        Replay
+      </button>
+    </div>
+  </div>
+
+  <button class="frost play-pill" id="playPill" type="button" hidden>▶ Play intro</button>
+</header>
+
+<main>
+<section class="why" id="why" aria-labelledby="why-title">
+  <div class="wrap">
+    <div class="why__head">
+      <div class="io">
+        <p class="kicker mono"><b>02</b> Field notes — why a peacock</p>
+        <h2 id="why-title">It lands, it settles, then opens in <em>full colour.</em></h2>
+      </div>
+      <p class="why__lede io" style="--i:1">A peacock doesn't show everything at once. He lands, settles his weight on the branch, and only then opens the whole display in one move. That is how every template in the library is built: arrive quietly, hold the frame, then reveal the page in full colour.</p>
+    </div>
+
+    <div class="bento">
+      <article class="note note--dark note--1 io" style="--i:0">
+        <p class="note__tag mono"><span>Note 01 · Anatomy</span><span>Rest → Display</span></p>
+        <h3>The tail isn't actually the tail</h3>
+        <p>The train is made of around two hundred elongated upper-tail coverts. The real tail is short, stiff and brown. It sits underneath and props the whole display up from behind.</p>
+        <div class="fan" aria-hidden="true">
+          <svg viewBox="0 0 400 230" id="fanSvg">
+            <path class="guide" pathLength="1" d="M18 214 A182 182 0 0 1 382 214" fill="none" stroke="rgba(226,184,90,.35)" stroke-width="1" stroke-dasharray="1"/>
+            <g id="feathers"></g>
+            <ellipse cx="200" cy="214" rx="12" ry="16" fill="#1F55A8"/>
+            <circle cx="200" cy="196" r="5" fill="#1F55A8"/>
+          </svg>
+          <div class="fan__labels mono"><span>Rest</span><span class="line"></span><span class="disp">Display</span></div>
+        </div>
+      </article>
+
+      <article class="note note--light note--2 io" style="--i:1">
+        <p class="note__tag mono"><span>Note 02 · Colour</span></p>
+        <h3>That blue isn't pigment</h3>
+        <p>It is structural colour. Tiny lattices of melanin rods in each barbule bounce light back at exact wavelengths. Tilt the feather and the colour moves.</p>
+        <div class="chips">
+          <div class="chip chip--c"><span></span><small class="mono">Cobalt</small></div>
+          <div class="chip chip--e"><span></span><small class="mono">Emerald</small></div>
+          <div class="chip chip--b"><span></span><small class="mono">Bronze</small></div>
+        </div>
+      </article>
+
+      <article class="note note--light note--3 io" style="--i:2">
+        <p class="note__tag mono"><span>Note 03 · Renewal</span></p>
+        <h3>A new train every year</h3>
+        <p>He sheds the whole train after the breeding season and grows it back, eye-spot by eye-spot, in time for the next one.</p>
+        <p class="lesson">→ Refresh the show, keep the bird</p>
+      </article>
+
+      <article class="note note--light note--4 io" style="--i:3">
+        <div>
+          <p class="note__tag mono"><span>Note 04 · Home</span></p>
+          <h3>India's national bird</h3>
+          <p>Pavo cristatus has been India's national bird since 1963. It is fully protected, and you can find it anywhere from Delhi gardens to the forests of the Western Ghats.</p>
+        </div>
+        <svg class="eyespot" viewBox="0 0 200 200" aria-hidden="true">
+          <g class="spin">
+            <ellipse cx="100" cy="100" rx="92" ry="86" fill="none" stroke="#B8862A" stroke-width="1" stroke-dasharray="2 6"/>
+          </g>
+          <ellipse cx="100" cy="104" rx="76" ry="70" fill="#E2B85A" opacity=".35"/>
+          <ellipse cx="100" cy="106" rx="62" ry="57" fill="#0E7A5F"/>
+          <g class="spin spin--rev">
+            <ellipse cx="100" cy="106" rx="50" ry="46" fill="none" stroke="#E2B85A" stroke-width="2" stroke-dasharray="14 6"/>
+          </g>
+          <ellipse cx="100" cy="110" rx="38" ry="35" fill="#B8862A"/>
+          <ellipse cx="100" cy="113" rx="27" ry="25" fill="#1F55A8"/>
+          <ellipse cx="100" cy="117" rx="14" ry="13" fill="#10201F"/>
+          <g class="spin">
+            <circle cx="100" cy="100" r="99" fill="none" stroke="rgba(16,32,31,.18)" stroke-width="1"/>
+            <circle cx="100" cy="1" r="3" fill="#1F55A8"/>
+          </g>
+        </svg>
+      </article>
+    </div>
+
+    <div class="stats io" role="list">
+      <div class="stat" role="listitem">
+        <span class="mono">Train</span>
+        <p class="stat__v">~1.5 m</p>
+        <div class="stat__viz"><div class="ruler" aria-hidden="true"></div></div>
+      </div>
+      <div class="stat" role="listitem">
+        <span class="mono">Eye-spots</span>
+        <p class="stat__v">150+</p>
+        <div class="stat__viz pips" aria-hidden="true"><i style="--i:0"></i><i style="--i:1"></i><i style="--i:2"></i><i style="--i:3"></i><i style="--i:4"></i><i style="--i:5"></i></div>
+      </div>
+      <div class="stat" role="listitem">
+        <span class="mono">Colour</span>
+        <p class="stat__v">Zero<small>Blue pigment</small></p>
+        <div class="stat__viz"><div class="shimmer-bar" aria-hidden="true"></div></div>
+      </div>
+      <div class="stat" role="listitem">
+        <span class="mono">Display</span>
+        <p class="stat__v stat__v--gold">One fan</p>
+        <div class="stat__viz">
+          <svg class="arc" viewBox="0 0 150 80" aria-hidden="true"><path pathLength="1" d="M6 76 A69 69 0 0 1 144 76" fill="none" stroke="#E2B85A" stroke-width="2" stroke-linecap="round"/></svg>
+        </div>
+      </div>
+    </div>
+
+    <div class="closing io">
+      <p>Pick a template. Paste the prompt. Open it in <em>full colour.</em></p>
+      <a class="btn-gold" href="#">Get the library
+        <span class="arrow" aria-hidden="true"><svg viewBox="0 0 14 14" fill="none"><path d="M2 7h10M8 3l4 4-4 4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+      </a>
+    </div>
+
+    <div class="foot mono"><span>© 2026 Peacock · A fictional prompt library</span><span>Pavo cristatus · Field notes</span></div>
+  </div>
+</section>
+</main>
+
+<script>
+(function () {
+  "use strict";
+
+  /* ---- Timing: tune these to your clip (seconds) ---- */
+  const REVEAL_AT = 6.0;   // the fan is opening: UI starts revealing
+  const FAN_OPEN  = 7.0;   // the fan is fully open: the giant word fades out
+  const HARD_TIMEOUT = 12000;
+
+  const hero   = document.getElementById("hero");
+  const video  = document.getElementById("heroVideo");
+  const pill   = document.getElementById("playPill");
+  const replay = document.getElementById("replay");
+  const thumbs = Array.from(hero.querySelectorAll("canvas[data-crop]"));
+  const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  let started = false, revealed = false, fanned = false, sampled = false;
+
+  /* ---- Match page to footage: sample top-right backdrop into --bg ---- */
+  function sampleBackdrop() {
+    if (sampled || video.readyState < 2 || !video.videoWidth) return;
+    try {
+      const c = document.createElement("canvas");
+      c.width = c.height = 1;
+      const ctx = c.getContext("2d", { willReadFrequently: true });
+      const vw = video.videoWidth, vh = video.videoHeight;
+      ctx.drawImage(video, vw * 0.94, vh * 0.12, vw * 0.04, vh * 0.04, 0, 0, 1, 1);
+      const d = ctx.getImageData(0, 0, 1, 1).data; // throws on file:// (tainted canvas)
+      const root = document.documentElement.style;
+      root.setProperty("--bg", `rgb(${d[0]}, ${d[1]}, ${d[2]})`);
+      root.setProperty("--ghost", `rgb(${Math.round(d[0] * .8)}, ${Math.round(d[1] * .8)}, ${Math.round(d[2] * .8)})`);
+      sampled = true;
+    } catch (e) { /* keep the CSS fallbacks */ }
+  }
+
+  /* ---- Card thumbnails: crops of the video's own frame ---- */
+  function paintThumbs() {
+    if (video.readyState < 2 || !video.videoWidth) return;
+    const vw = video.videoWidth, vh = video.videoHeight;
+    thumbs.forEach(cv => {
+      const [x, y, size] = cv.dataset.crop.split(",").map(Number);
+      const s = Math.min(size * vw, vh);              // square side, as a fraction of width
+      const sx = Math.min(Math.max(x * vw - s / 2, 0), vw - s); // x,y = crop centre
+      const sy = Math.min(Math.max(y * vh - s / 2, 0), vh - s);
+      try {
+        cv.getContext("2d").drawImage(video, sx, sy, s, s, 0, 0, cv.width, cv.height);
+        cv.classList.add("is-painted");
+      } catch (e) { /* placeholder stays */ }
+    });
+  }
+
+  function reveal() {
+    if (revealed) return;
+    revealed = true;
+    hero.classList.add("is-revealed");
+    paintThumbs();
+  }
+  function fan() {
+    if (fanned) return;
+    fanned = true;
+    hero.classList.add("is-fanned");
+  }
+  function showPill() { pill.hidden = false; }
+  function hidePill() { pill.hidden = true; }
+
+  function tryPlay() {
+    video.muted = true;
+    const p = video.play();
+    if (p && typeof p.catch === "function") p.catch(showPill);
+  }
+
+  function jumpToEnd() {
+    const go = () => {
+      video.pause();
+      video.addEventListener("seeked", () => {
+        sampleBackdrop();
+        hero.classList.add("is-playing");
+        reveal(); fan(); paintThumbs();
+      }, { once: true });
+      video.currentTime = Math.max(0, (video.duration || 8) - 0.05);
+    };
+    if (video.readyState >= 1) go();
+    else video.addEventListener("loadedmetadata", go, { once: true });
+  }
+
+  function start() {
+    if (started) return;
+    started = true;
+    sampleBackdrop();
+    if (reduce) { jumpToEnd(); return; }
+    tryPlay();
+  }
+
+  /* ---- Events ---- */
+  video.addEventListener("loadeddata", () => { sampleBackdrop(); start(); });
+  video.addEventListener("playing", () => { hidePill(); hero.classList.add("is-playing"); });
+  video.addEventListener("timeupdate", () => {
+    const t = video.currentTime;
+    if (t >= REVEAL_AT) reveal();
+    if (t >= FAN_OPEN) fan();
+  });
+  video.addEventListener("ended", () => { reveal(); fan(); paintThumbs(); });
+  video.addEventListener("error", () => { hero.classList.add("is-playing"); reveal(); });
+
+  // Never leave the hero blank
+  setTimeout(() => {
+    if (revealed) return;
+    if (video.readyState < 2) hero.classList.add("is-playing"); // show the word on the bare backdrop
+    reveal();
+  }, HARD_TIMEOUT);
+
+  pill.addEventListener("click", () => {
+    video.muted = true;
+    const p = video.play();
+    if (p && p.then) p.then(hidePill).catch(() => { hidePill(); reveal(); });
+  });
+
+  replay.addEventListener("click", () => {
+    hero.classList.add("is-resetting");
+    hero.classList.remove("is-revealed", "is-fanned", "is-playing");
+    void hero.offsetWidth;                 // commit the reset before re-enabling transitions
+    hero.classList.remove("is-resetting");
+    thumbs.forEach(cv => cv.classList.remove("is-painted"));
+    revealed = fanned = false;
+    hidePill();
+    video.currentTime = 0;
+    tryPlay();
+  });
+
+  if (reduce) { video.removeAttribute("autoplay"); video.pause(); }
+  // loadeddata may already have fired before this script ran
+  if (video.readyState >= 2) start();
+
+  /* ================= Below the fold ================= */
+  // Build the fan: feathers bunched upright at rest, spread into a semicircle on display
+  const NS = "http://www.w3.org/2000/svg";
+  const featherG = document.getElementById("feathers");
+  const N = 15, L = 172;
+  for (let i = 0; i < N; i++) {
+    const a = -172 + (164 * i) / (N - 1);        // display angle
+    const r0 = -90 + (i - (N - 1) / 2) * 1.4;    // rest angle: a closed bundle
+    const g = document.createElementNS(NS, "g");
+    g.setAttribute("class", "feather");
+    g.style.cssText = `--r0:${r0}deg;--r1:${a}deg;--i:${i}`;
+    const len = L - (Math.abs(i - (N - 1) / 2) % 2) * 18;
+    g.innerHTML =
+      `<path class="shaft" pathLength="1" d="M200 214 L${200 + len - 12} 214" stroke="rgba(226,184,90,.55)" stroke-width="1.1" fill="none"/>` +
+      `<g class="spot"><ellipse cx="${200 + len}" cy="214" rx="13" ry="9.5" fill="#B8862A"/>` +
+      `<ellipse cx="${200 + len + 1}" cy="214" rx="8.5" ry="6.5" fill="#0E7A5F"/>` +
+      `<ellipse cx="${200 + len + 2}" cy="214" rx="4.2" ry="3.6" fill="#1F55A8"/></g>`;
+    featherG.appendChild(g);
+  }
+
+  const ioEls = document.querySelectorAll(".io");
+  if ("IntersectionObserver" in window) {
+    const io = new IntersectionObserver(entries => {
+      entries.forEach(e => {
+        if (e.isIntersecting) { e.target.classList.add("in"); io.unobserve(e.target); }
+      });
+    }, { threshold: 0.18 });
+    ioEls.forEach(el => io.observe(el));
+  } else {
+    ioEls.forEach(el => el.classList.add("in"));
+  }
+})();
+</script>
+</body>
+</html>
