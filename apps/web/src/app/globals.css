@@ -2,81 +2,97 @@
 @import 'tw-animate-css';
 
 /*
- * Design tokens FinancePilot.
- * Toutes les couleurs passent par ces variables (thème clair par défaut, sombre selon le système).
+ * Design tokens FinancePilot — style « Graphite » (uberdesigner, groupe graphite : budget-mixer).
+ * Gris calmes, filets d'un pixel, Geist et Geist Mono, une seule couleur d'accent ; la couleur vive est
+ * réservée aux états (succès, alerte, dépassement), comme les vumètres du modèle.
+ * Thème sombre graphite selon le système, variante claire « graphite pâle » sinon.
  * Les contrastes texte/fond respectent WCAG AA (≥ 4,5:1), vérifiés par les tests axe.
  * Convention RTL : utiliser uniquement les utilitaires logiques (ms-*, pe-*, start-*, border-e…).
  */
 :root {
-  --radius: 0.625rem;
+  --radius: 0.75rem;
 
-  --background: oklch(0.985 0.003 250);
-  --foreground: oklch(0.21 0.03 260);
-  --surface: oklch(1 0 0);
-  --surface-foreground: oklch(0.21 0.03 260);
-  --muted: oklch(0.955 0.006 250);
-  --muted-foreground: oklch(0.45 0.025 260);
-  --border: oklch(0.9 0.01 255);
-  --ring: oklch(0.5 0.15 255);
+  --background: #f4f4f5;
+  --foreground: #111113;
+  --surface: #ffffff;
+  --surface-foreground: #111113;
+  --muted: #ececee;
+  --muted-foreground: #55555b;
+  --border: #dcdce0;
+  --ring: #2563eb;
 
-  --primary: oklch(0.45 0.15 258);
-  --primary-foreground: oklch(0.985 0 0);
-  --accent: oklch(0.94 0.03 255);
-  --accent-foreground: oklch(0.3 0.1 258);
+  /* Bouton principal monochrome, comme le capuchon métal des faders. */
+  --primary: #18181b;
+  --primary-foreground: #fafafa;
+  --accent: #ececee;
+  --accent-foreground: #18181b;
+  /* L'unique accent coloré : focus, liens, seconde série des graphiques. */
+  --highlight: #2563eb;
 
-  --success: oklch(0.48 0.12 150);
-  --success-soft: oklch(0.95 0.04 150);
-  --warning: oklch(0.5 0.12 70);
-  --warning-soft: oklch(0.96 0.05 85);
-  --danger: oklch(0.5 0.19 27);
-  --danger-soft: oklch(0.95 0.03 27);
+  --success: #1f7a4d;
+  --success-soft: #e7f5ee;
+  --warning: #9a5800;
+  --warning-soft: #fdf1df;
+  --danger: #c4291c;
+  --danger-soft: #fdeceb;
 
-  --sidebar: oklch(0.21 0.04 262);
-  --sidebar-foreground: oklch(0.93 0.01 255);
-  --sidebar-muted: oklch(0.75 0.02 255);
-  --sidebar-active: oklch(0.32 0.07 260);
+  --sidebar: #131315;
+  --sidebar-foreground: #f1f1f3;
+  --sidebar-muted: #a1a1a7;
+  --sidebar-active: #26262a;
 
-  /* Graphiques : palette catégorielle validée (vision des couleurs, contraste), cf. dataviz. */
-  --series-1: #257de0;
-  --series-2: #f47230;
-  --chart-grid: oklch(0.93 0.006 255);
-  --chart-axis: oklch(0.8 0.01 255);
+  /* Graphiques : une série graphite, une série accent (distinctes en clair et en sombre). */
+  --series-1: #3f3f46;
+  --series-2: #2563eb;
+  --chart-grid: #e8e8eb;
+  --chart-axis: #c8c8cd;
+
+  /* Légende des panneaux : petites capitales mono espacées (budget-mixer). */
+  --caption-tracking: 0.12em;
+  --panel-highlight: inset 0 1px 0 rgb(255 255 255 / 0.9);
 
   --font-sans:
-    system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans', 'Noto Sans Arabic', 'Helvetica Neue',
-    Arial, sans-serif;
+    var(--font-geist-sans), 'Noto Sans Arabic', system-ui, -apple-system, 'Segoe UI', Roboto,
+    'Helvetica Neue', Arial, sans-serif;
+  --font-mono:
+    var(--font-geist-mono), ui-monospace, 'SFMono-Regular', Menlo, Consolas, 'Noto Sans Arabic',
+    monospace;
 }
 
 @media (prefers-color-scheme: dark) {
   :root {
-    --background: oklch(0.17 0.02 262);
-    --foreground: oklch(0.94 0.01 255);
-    --surface: oklch(0.21 0.025 262);
-    --surface-foreground: oklch(0.94 0.01 255);
-    --muted: oklch(0.25 0.025 262);
-    --muted-foreground: oklch(0.75 0.02 255);
-    --border: oklch(0.32 0.03 262);
-    --ring: oklch(0.7 0.13 255);
+    --background: #0c0c0e;
+    --foreground: #f1f1f3;
+    --surface: #141416;
+    --surface-foreground: #f1f1f3;
+    --muted: #1c1c1f;
+    --muted-foreground: #a1a1a7;
+    --border: #2a2a2e;
+    --ring: #8ab4ff;
 
-    --primary: oklch(0.72 0.13 255);
-    --primary-foreground: oklch(0.18 0.03 262);
-    --accent: oklch(0.3 0.06 260);
-    --accent-foreground: oklch(0.92 0.03 255);
+    --primary: #f1f1f3;
+    --primary-foreground: #111113;
+    --accent: #1f1f23;
+    --accent-foreground: #f1f1f3;
+    --highlight: #8ab4ff;
 
-    --success: oklch(0.75 0.13 150);
-    --success-soft: oklch(0.28 0.05 150);
-    --warning: oklch(0.8 0.12 80);
-    --warning-soft: oklch(0.3 0.05 80);
-    --danger: oklch(0.72 0.15 25);
-    --danger-soft: oklch(0.3 0.06 25);
+    /* Les couleurs des vumètres : blanc vert, ambre, rouge. */
+    --success: #7ad6a6;
+    --success-soft: #13261d;
+    --warning: #ffb547;
+    --warning-soft: #2b2112;
+    --danger: #ff6a5e;
+    --danger-soft: #2e1513;
 
-    --sidebar: oklch(0.14 0.02 262);
-    --sidebar-active: oklch(0.27 0.05 260);
+    --sidebar: #0f0f11;
+    --sidebar-active: #26262a;
 
-    --series-1: #338ced;
-    --series-2: #e76624;
-    --chart-grid: oklch(0.29 0.025 262);
-    --chart-axis: oklch(0.4 0.03 262);
+    --series-1: #d4d4d8;
+    --series-2: #8ab4ff;
+    --chart-grid: #222226;
+    --chart-axis: #3a3a3f;
+
+    --panel-highlight: inset 0 1px 0 rgb(255 255 255 / 0.06);
   }
 }
 
@@ -93,6 +109,7 @@
   --color-primary-foreground: var(--primary-foreground);
   --color-accent: var(--accent);
   --color-accent-foreground: var(--accent-foreground);
+  --color-highlight: var(--highlight);
   --color-success: var(--success);
   --color-success-soft: var(--success-soft);
   --color-warning: var(--warning);
@@ -110,6 +127,7 @@
   --radius-lg: var(--radius);
   --radius-xl: calc(var(--radius) + 4px);
   --font-sans: var(--font-sans);
+  --font-mono: var(--font-mono);
 }
 
 @layer base {
@@ -125,10 +143,34 @@
     font-family: var(--font-sans);
     -webkit-font-smoothing: antialiased;
   }
-  /* Montants : chiffres tabulaires pour l'alignement dans les tableaux. */
-  .tabular-nums {
-    font-variant-numeric: tabular-nums;
+  h1,
+  h2,
+  h3 {
+    letter-spacing: -0.02em;
   }
+  /* Montants : Geist Mono et chiffres tabulaires, alignés dans les tableaux (budget-mixer). */
+  .tabular-nums {
+    font-family: var(--font-mono);
+    font-variant-numeric: tabular-nums;
+    letter-spacing: -0.01em;
+  }
+  /* En-têtes de tableaux : la légende mono en petites capitales du style Graphite. */
+  thead th {
+    font-family: var(--font-mono);
+    font-size: 0.6875rem;
+    font-weight: 400;
+    letter-spacing: var(--caption-tracking);
+    text-transform: uppercase;
+  }
+}
+
+/* Légende « Graphite » : petites capitales mono espacées, en gris secondaire. */
+.fp-caption {
+  font-family: var(--font-mono);
+  font-size: 0.6875rem;
+  letter-spacing: var(--caption-tracking);
+  text-transform: uppercase;
+  color: var(--color-muted-foreground);
 }
 
 /*
@@ -144,23 +186,18 @@
   --sidebar-width-collapsed: 4.75rem;
   --sidebar-width-expanded: 16.5rem;
   --sidebar-gap: 0.75rem;
-  --sidebar-glass-top: oklch(0.3 0.11 262 / 0.92);
-  --sidebar-glass-bottom: oklch(0.19 0.06 264 / 0.95);
-  --sidebar-glow: oklch(0.62 0.19 255 / 0.35);
-  --sidebar-border: oklch(1 0 0 / 0.1);
-  --sidebar-hover: oklch(1 0 0 / 0.08);
-  --sidebar-capsule: oklch(0.99 0.003 250);
-  --sidebar-capsule-foreground: oklch(0.22 0.05 262);
+  /* Le « pupitre » graphite du modèle budget-mixer : dégradé sombre, filet clair d'un pixel. */
+  --sidebar-panel-top: #1b1b1e;
+  --sidebar-panel-mid: #131315;
+  --sidebar-panel-bottom: #0f0f11;
+  --sidebar-sheen: rgb(255 255 255 / 0.06);
+  --sidebar-border: rgb(255 255 255 / 0.1);
+  --sidebar-hover: rgb(255 255 255 / 0.07);
+  /* Élément actif : le capuchon métal des faders. */
+  --sidebar-capsule: linear-gradient(180deg, #f4f4f6 0%, #dcdce0 50%, #c9c9cd 100%);
+  --sidebar-capsule-foreground: #111113;
   --sidebar-duration: 300ms;
   --sidebar-ease: cubic-bezier(0.32, 0.72, 0, 1);
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --sidebar-glass-top: oklch(0.25 0.08 262 / 0.9);
-    --sidebar-glass-bottom: oklch(0.15 0.04 264 / 0.94);
-    --sidebar-border: oklch(1 0 0 / 0.12);
-  }
 }
 
 .fp-shell {
@@ -177,14 +214,18 @@
 
 .fp-sidebar {
   background:
-    radial-gradient(120% 60% at 0% 0%, var(--sidebar-glow), transparent 60%),
-    linear-gradient(180deg, var(--sidebar-glass-top), var(--sidebar-glass-bottom));
-  backdrop-filter: blur(20px) saturate(140%);
-  -webkit-backdrop-filter: blur(20px) saturate(140%);
+    radial-gradient(60% 220px at 50% 0%, var(--sidebar-sheen), transparent 70%),
+    linear-gradient(
+      180deg,
+      var(--sidebar-panel-top) 0%,
+      var(--sidebar-panel-mid) 45%,
+      var(--sidebar-panel-bottom) 100%
+    );
   border: 1px solid var(--sidebar-border);
   box-shadow:
-    0 24px 48px -16px oklch(0.2 0.08 262 / 0.45),
-    inset 0 1px 0 oklch(1 0 0 / 0.08);
+    0 30px 40px -20px rgb(0 0 0 / 0.6),
+    inset 0 1px 0 rgb(255 255 255 / 0.1),
+    inset 0 0 60px rgb(255 255 255 / 0.025);
   /* La visibilité bascule après la sortie du tiroir, et immédiatement à son ouverture. */
   transition:
     width var(--sidebar-duration) var(--sidebar-ease),

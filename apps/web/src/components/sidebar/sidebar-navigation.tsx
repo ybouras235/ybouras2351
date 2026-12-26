@@ -74,7 +74,7 @@ export function SidebarNavigation({ items, label, onNavigate }: SidebarNavigatio
           ref={capsuleRef}
           aria-hidden="true"
           data-testid="sidebar-capsule"
-          className="pointer-events-none absolute inset-x-0 top-0 z-0 rounded-2xl bg-[var(--sidebar-capsule)] opacity-0 shadow-[0_6px_16px_-6px_rgb(0_0_0/0.45)] transition-[transform,height,opacity] duration-300 ease-[cubic-bezier(0.32,0.72,0,1)] motion-reduce:transition-none"
+          className="pointer-events-none absolute inset-x-0 top-0 z-0 rounded-2xl [background:var(--sidebar-capsule)] opacity-0 shadow-[0_6px_16px_-6px_rgb(0_0_0/0.45)] transition-[transform,height,opacity] duration-300 ease-[cubic-bezier(0.32,0.72,0,1)] motion-reduce:transition-none"
         />
         <ul className="flex flex-col gap-1">
           {visible.map((item) => {

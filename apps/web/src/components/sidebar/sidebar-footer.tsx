@@ -38,7 +38,7 @@ export function SidebarFooter({ onNavigate }: { onNavigate?: (() => void) | unde
       <div className="fp-sidebar-stack mt-2 flex items-center gap-3 rounded-2xl bg-white/5 p-1.5 ps-2">
         <span
           aria-hidden="true"
-          className="flex size-9 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-indigo-400 to-sky-400 text-xs font-bold text-slate-900"
+          className="flex size-9 shrink-0 items-center justify-center rounded-full border border-white/15 bg-white/10 font-mono text-xs font-medium text-sidebar-foreground"
         >
           {initials(user.fullName)}
         </span>

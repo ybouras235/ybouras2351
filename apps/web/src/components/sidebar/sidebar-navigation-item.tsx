@@ -37,7 +37,7 @@ export function SidebarNavigationItem({
         className={cn(
           sidebarItemClass,
           active
-            ? 'font-semibold text-[var(--sidebar-capsule-foreground)] group-data-[ready=false]/nav:bg-[var(--sidebar-capsule)]'
+            ? 'font-semibold text-[var(--sidebar-capsule-foreground)] group-data-[ready=false]/nav:[background:var(--sidebar-capsule)]'
             : 'text-sidebar-muted hover:bg-[var(--sidebar-hover)] hover:text-white',
         )}
       >

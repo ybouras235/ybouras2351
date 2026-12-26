@@ -36,7 +36,7 @@ export function SidebarHeader() {
       <div className="flex h-11 items-center gap-3 ps-1.5">
         <span
           aria-hidden="true"
-          className="flex size-10 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-sky-300 via-blue-500 to-indigo-600 text-sm font-bold text-white shadow-[0_6px_16px_-4px_rgb(59_130_246/0.7)]"
+          className="flex size-10 shrink-0 items-center justify-center rounded-2xl text-sm font-semibold text-[var(--sidebar-capsule-foreground)] [background:var(--sidebar-capsule)] shadow-[0_6px_14px_-6px_rgb(0_0_0/0.6),inset_0_1px_0_#fff]"
         >
           FP
         </span>

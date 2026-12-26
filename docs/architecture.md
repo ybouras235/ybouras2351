@@ -153,6 +153,8 @@ src/modules/<module>/
 
 ## Frontend (`apps/web`)
 
+**Style visuel « Graphite »** (décembre 2026) : inspiré du modèle gratuit uberdesigner _budget-mixer_ (groupe Graphite tools). Gris calmes, filets d'un pixel, polices Geist et Geist Mono (licence SIL OFL, auto-hébergées par le paquet `geist` car la CSP n'autorise que les polices locales), menu latéral en « pupitre » graphite, élément actif en capuchon métal, montants et en-têtes de tableaux en Geist Mono. La couleur vive est réservée aux états (succès, alerte, dépassement) ; un seul accent (`--highlight`) pour le focus et la seconde série des graphiques. Tout passe par les jetons de `src/app/globals.css` (thème sombre graphite selon le système, variante claire sinon) ; les contrastes restent vérifiés par axe (WCAG 2.1 AA).
+
 - Routage `/[locale]/...` (`fr`, `en`, `ar`). La langue est détectée par `src/proxy.ts` (next-intl) et lue via `next/root-params`.
 - `<html lang dir>` est positionné selon la langue (`rtl` pour l'arabe). Seules les classes Tailwind **logiques** sont utilisées (`ms-*`, `start-*`, `border-e`…).
 - Design tokens dans `src/app/globals.css` (clair et sombre selon le système), exposés à Tailwind via `@theme`.
