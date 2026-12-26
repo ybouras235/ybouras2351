@@ -2,7 +2,7 @@
 
 import clsx from "clsx";
 import { X } from "lucide-react";
-import { useEffect, type ReactNode } from "react";
+import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { users } from "@/lib/seed";
 import type { Priority } from "@/lib/types";
 
@@ -33,7 +33,7 @@ export function AvatarStack({ ids, max = 3, size = 26 }: { ids: string[]; max?: 
       ))}
       {rest > 0 && (
         <span
-          className="inline-flex items-center justify-center rounded-full bg-indigo-50 text-[11px] font-semibold text-indigo-600 ring-2 ring-white"
+          className="inline-flex items-center justify-center rounded-full bg-indigo-50 font-mono text-[10px] font-semibold text-indigo-600 ring-2 ring-white"
           style={{ width: size, height: size }}
         >
           +{rest}
@@ -52,29 +52,29 @@ const PRIORITY_STYLE: Record<Priority, string> = {
 export const PRIORITY_LABEL: Record<Priority, string> = { urgent: "Urgent", high: "High", medium: "Medium", low: "Low" };
 
 export function PriorityBadge({ priority }: { priority: Priority }) {
-  return <span className={cn("rounded-md px-2 py-0.5 text-[11px] font-medium", PRIORITY_STYLE[priority])}>{PRIORITY_LABEL[priority]}</span>;
+  return <span className={cn("rounded-full px-2.5 py-0.5 text-[11px] font-medium", PRIORITY_STYLE[priority])}>{PRIORITY_LABEL[priority]}</span>;
 }
 
 export function Pill({ children, className }: { children: ReactNode; className?: string }) {
-  return <span className={cn("rounded-md px-2 py-0.5 text-[11px] font-medium", className)}>{children}</span>;
+  return <span className={cn("rounded-full px-2.5 py-0.5 text-[11px] font-medium", className)}>{children}</span>;
 }
 
-export function Progress({ value, color = "#6366F1", className }: { value: number; color?: string; className?: string }) {
+export function Progress({ value, color, className }: { value: number; color?: string; className?: string }) {
   return (
-    <div className={cn("h-1.5 w-full overflow-hidden rounded-full bg-slate-100", className)}>
-      <div className="h-full rounded-full transition-all duration-500" style={{ width: `${Math.min(100, value)}%`, background: color }} />
+    <div className={cn("well h-1.5 w-full overflow-hidden rounded-full", className)}>
+      <div className="h-full rounded-full transition-all duration-700" style={{ width: `${Math.min(100, value)}%`, background: color ?? "var(--violet-grad)" }} />
     </div>
   );
 }
 
 export function Card({ children, className }: { children: ReactNode; className?: string }) {
-  return <div className={cn("rounded-2xl border border-slate-200/70 bg-white p-5 shadow-[0_1px_2px_rgba(15,23,42,0.04)]", className)}>{children}</div>;
+  return <div className={cn("glass rounded-[28px] p-5", className)}>{children}</div>;
 }
 
 export function CardTitle({ children, action }: { children: ReactNode; action?: ReactNode }) {
   return (
     <div className="mb-4 flex items-center justify-between">
-      <h3 className="text-[15px] font-semibold text-slate-800">{children}</h3>
+      <h3 className="text-[15px] font-semibold tracking-tight text-slate-900">{children}</h3>
       {action}
     </div>
   );
@@ -87,10 +87,10 @@ export function Button({
     <button
       {...props}
       className={cn(
-        "inline-flex items-center justify-center gap-1.5 rounded-xl px-3.5 py-2 text-sm font-medium transition active:scale-[0.98] disabled:opacity-50",
-        variant === "primary" && "bg-indigo-500 text-white shadow-sm shadow-indigo-500/30 hover:bg-indigo-600",
-        variant === "ghost" && "text-slate-600 hover:bg-slate-100",
-        variant === "outline" && "border border-slate-200 bg-white text-slate-700 hover:bg-slate-50",
+        "btn inline-flex items-center justify-center gap-2 px-4 py-2 text-sm font-medium disabled:opacity-50",
+        variant === "primary" && "btn-smoke",
+        variant === "ghost" && "text-slate-600 hover:bg-white/60",
+        variant === "outline" && "btn-glass",
         variant === "danger" && "text-rose-600 hover:bg-rose-50",
         className,
       )}
@@ -101,7 +101,7 @@ export function Button({
 }
 
 const fieldBase =
-  "rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm text-slate-800 outline-none transition placeholder:text-slate-400 focus:border-indigo-400 focus:ring-4 focus:ring-indigo-100";
+  "rounded-2xl border border-white/70 bg-white/70 px-3.5 py-2 text-sm text-slate-900 shadow-[inset_0_1px_2px_rgba(20,30,60,0.06),0_0_0_0.5px_rgba(20,30,60,0.12)] outline-none backdrop-blur transition placeholder:text-slate-400 focus:bg-white focus:ring-4 focus:ring-indigo-100";
 export const inputCls = `w-full ${fieldBase}`;
 /** Compact field that sizes to its content (filters, toolbars). */
 export const compactCls = `w-auto ${fieldBase}`;
@@ -127,17 +127,17 @@ export function Modal({ open, onClose, title, children }: { open: boolean; onClo
   useEscape(onClose);
   if (!open) return null;
   return (
-    <div className="fixed inset-0 z-50 flex items-end justify-center bg-slate-900/30 backdrop-blur-[2px] sm:items-center" onClick={onClose}>
+    <div className="fixed inset-0 z-50 flex items-end justify-center bg-slate-900/20 backdrop-blur-[3px] sm:items-center" onClick={onClose}>
       <div
         role="dialog"
         aria-modal
         aria-label={title}
-        className="animate-pop w-full max-w-lg rounded-t-3xl bg-white p-6 shadow-2xl sm:rounded-3xl"
+        className="glass-strong animate-pop w-full max-w-lg rounded-t-[32px] p-6 sm:rounded-[32px]"
         onClick={(e) => e.stopPropagation()}
       >
         <div className="mb-5 flex items-center justify-between">
           <h2 className="text-lg font-semibold text-slate-800">{title}</h2>
-          <button aria-label="Close" onClick={onClose} className="rounded-lg p-1.5 text-slate-400 hover:bg-slate-100">
+          <button aria-label="Close" onClick={onClose} className="btn rounded-full p-1.5 text-slate-400 hover:bg-white">
             <X size={18} />
           </button>
         </div>
@@ -151,11 +151,11 @@ export function Drawer({ open, onClose, children }: { open: boolean; onClose: ()
   useEscape(onClose);
   if (!open) return null;
   return (
-    <div className="fixed inset-0 z-50 flex justify-end bg-slate-900/25 backdrop-blur-[2px]" onClick={onClose}>
+    <div className="fixed inset-0 z-50 flex justify-end bg-slate-900/15 backdrop-blur-[3px] sm:p-3" onClick={onClose}>
       <aside
         role="dialog"
         aria-modal
-        className="animate-slide-in h-full w-full max-w-xl overflow-y-auto bg-white shadow-2xl sm:rounded-l-3xl"
+        className="glass-strong animate-slide-in h-full w-full max-w-xl overflow-y-auto sm:rounded-[32px]"
         onClick={(e) => e.stopPropagation()}
       >
         {children}
@@ -166,11 +166,61 @@ export function Drawer({ open, onClose, children }: { open: boolean; onClose: ()
 
 export function EmptyState({ emoji, title, body, action }: { emoji: string; title: string; body: string; action?: ReactNode }) {
   return (
-    <div className="flex flex-col items-center justify-center rounded-2xl border border-dashed border-slate-200 bg-white/60 px-6 py-12 text-center">
+    <div className="glass flex flex-col items-center justify-center rounded-[28px] px-6 py-12 text-center">
       <div className="mb-3 text-4xl">{emoji}</div>
       <p className="font-semibold text-slate-700">{title}</p>
       <p className="mt-1 max-w-sm text-sm text-slate-500">{body}</p>
       {action && <div className="mt-4">{action}</div>}
+    </div>
+  );
+}
+
+/**
+ * Segmented control with a sliding glass indicator (the Monthly | Yearly switch of buttons-five-ways):
+ * the pill slides with a slight overshoot, 0.35 s cubic-bezier(.3, 1.2, .5, 1).
+ */
+export function Segmented<T extends string>({
+  options, value, onChange, className, size = "md",
+}: {
+  options: readonly { value: T; label: ReactNode }[];
+  value: T;
+  onChange: (v: T) => void;
+  className?: string;
+  size?: "sm" | "md";
+}) {
+  const track = useRef<HTMLDivElement>(null);
+  const [box, setBox] = useState<{ x: number; w: number } | null>(null);
+
+  useLayoutEffect(() => {
+    const measure = () => {
+      const el = track.current?.querySelector<HTMLButtonElement>(`[data-v="${CSS.escape(value)}"]`);
+      if (el) setBox({ x: el.offsetLeft, w: el.offsetWidth });
+    };
+    measure();
+    const ro = new ResizeObserver(measure);
+    if (track.current) ro.observe(track.current);
+    return () => ro.disconnect();
+  }, [value, options.length]);
+
+  return (
+    <div ref={track} role="tablist" className={cn("well relative inline-flex rounded-full p-1", className)}>
+      {box && <span aria-hidden className="seg-indicator pill-on" style={{ transform: `translateX(${box.x}px)`, width: box.w }} />}
+      {options.map((o) => (
+        <button
+          key={o.value}
+          data-v={o.value}
+          role="tab"
+          aria-selected={o.value === value}
+          onClick={() => onChange(o.value)}
+          className={cn(
+            "btn relative z-[1] flex items-center gap-1.5 whitespace-nowrap font-medium transition-colors",
+            size === "sm" ? "px-3 py-1 text-xs" : "px-3.5 py-1.5 text-sm",
+            o.value === value ? "text-slate-900" : "text-slate-500 hover:text-slate-800",
+          )}
+        >
+          {o.label}
+        </button>
+      ))}
     </div>
   );
 }

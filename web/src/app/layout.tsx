@@ -1,10 +1,11 @@
 import type { Metadata, Viewport } from "next";
-import { Inter } from "next/font/google";
+import { Geist, Geist_Mono } from "next/font/google";
 import { Suspense } from "react";
 import { AppShell } from "@/components/shell";
 import "./globals.css";
 
-const inter = Inter({ variable: "--font-inter", subsets: ["latin"] });
+const geist = Geist({ variable: "--font-geist", subsets: ["latin"] });
+const geistMono = Geist_Mono({ variable: "--font-geist-mono", subsets: ["latin"] });
 
 export const metadata: Metadata = {
   title: "Project Hub",
@@ -13,11 +14,11 @@ export const metadata: Metadata = {
   appleWebApp: { capable: true, title: "Project Hub", statusBarStyle: "default" },
 };
 
-export const viewport: Viewport = { themeColor: "#6366F1" };
+export const viewport: Viewport = { themeColor: "#eef0f3" };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="en" className={`${inter.variable} antialiased`}>
+    <html lang="en" className={`${geist.variable} ${geistMono.variable} antialiased`}>
       <body>
         <Suspense>
           <AppShell>{children}</AppShell>

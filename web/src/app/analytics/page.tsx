@@ -45,7 +45,7 @@ export default function AnalyticsPage() {
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h1 className="text-2xl font-semibold tracking-tight">Analytics</h1>
+          <h1 className="text-[28px] font-semibold tracking-[-0.03em] text-slate-900">Analytics</h1>
           <p className="text-sm text-slate-500">Built for steering the team as a whole, not for watching individuals.</p>
         </div>
         <div className="flex gap-2">
@@ -56,14 +56,14 @@ export default function AnalyticsPage() {
 
       <div className="grid gap-6 lg:grid-cols-3">
         <Card className="lg:col-span-2">
-          <CardTitle action={<div className="flex gap-3 text-[10px] text-slate-400"><span className="flex items-center gap-1"><span className="h-2 w-2 rounded-sm bg-amber-500" />Created</span><span className="flex items-center gap-1"><span className="h-2 w-2 rounded-sm bg-[#8B8CF5]" />Completed</span></div>}>
+          <CardTitle action={<div className="flex gap-3 text-[10px] text-slate-400"><span className="flex items-center gap-1"><span className="h-2 w-2 rounded-full bg-[#ffb27a]" />Created</span><span className="flex items-center gap-1"><span className="h-2 w-2 rounded-full bg-[#8A5BFF]" />Completed</span></div>}>
             Weekly throughput
           </CardTitle>
           <Bars data={weeks} height={200} />
         </Card>
         <Card>
           <CardTitle>Estimated vs. spent</CardTitle>
-          <p className="text-3xl font-semibold">{spent}h <span className="text-base font-normal text-slate-400">/ {estimate}h</span></p>
+          <p className="text-[44px] font-normal leading-none tracking-[-2px]">{spent}h <span className="text-base font-normal text-slate-400">/ {estimate}h</span></p>
           <Progress value={(spent / Math.max(1, estimate)) * 100} className="mt-3" />
           <p className="mt-3 text-xs text-slate-500">{Math.round((spent / Math.max(1, estimate)) * 100)}% of the estimated effort used across all tasks.</p>
         </Card>
@@ -81,7 +81,7 @@ export default function AnalyticsPage() {
                   const done = pt.filter(isDone);
                   const onTime = done.filter((t) => !t.dueDate || dayOf(t.completedAt!) <= t.dueDate).length;
                   return (
-                    <tr key={p.id} className="border-t border-slate-100">
+                    <tr key={p.id} className="border-t border-slate-900/[.06]">
                       <td className="py-2.5 font-medium">{p.icon} {p.name}</td>
                       <td className="py-2.5">{pt.length - done.length}</td>
                       <td className="py-2.5 text-rose-500">{pt.filter(isOverdue).length}</td>

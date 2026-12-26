@@ -27,15 +27,15 @@ export default function AchievementsPage() {
 
   return (
     <div className="space-y-6">
-      <h1 className="text-2xl font-semibold tracking-tight">Achievements</h1>
+      <h1 className="text-[28px] font-semibold tracking-[-0.03em] text-slate-900">Achievements</h1>
 
       <div className="grid gap-6 lg:grid-cols-3">
-        <Card className="bg-gradient-to-br from-indigo-500 via-violet-500 to-fuchsia-500 text-white lg:col-span-2">
-          <div className="flex flex-wrap items-center gap-6">
+        <Card className="jelly lg:col-span-2">
+          <div className="relative flex flex-wrap items-center gap-6">
             <div className="grid h-24 w-24 place-items-center rounded-3xl bg-white/15 text-5xl backdrop-blur">{["🌱", "🧭", "🛠️", "🎯", "🚀", "👑"][lv.index]}</div>
             <div className="flex-1">
               <p className="text-sm opacity-80">Level {lv.index + 1}</p>
-              <p className="text-3xl font-semibold">{lv.level}</p>
+              <p className="text-[44px] font-normal leading-none tracking-[-2px]">{lv.level}</p>
               <div className="mt-3 h-2.5 overflow-hidden rounded-full bg-white/25">
                 <div className="h-full rounded-full bg-white transition-all" style={{ width: `${lv.pct}%` }} />
               </div>
@@ -57,7 +57,7 @@ export default function AchievementsPage() {
             ))}
             <li className="flex justify-between"><span>Finished before due date</span><b>+{EARLY_BONUS}</b></li>
           </ul>
-          <p className="mt-4 rounded-xl bg-slate-50 p-3 text-xs text-slate-500">
+          <p className="well mt-4 rounded-[18px] p-3 text-xs text-slate-500">
             Fair play: each task pays once per person, deleted tasks pay nothing, and there is no public individual leaderboard.
           </p>
         </Card>
@@ -67,7 +67,7 @@ export default function AchievementsPage() {
         <CardTitle>Badges</CardTitle>
         <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
           {badges.map((b) => (
-            <div key={b.id} className={cn("relative rounded-2xl border p-4 text-center transition", b.earned ? "border-indigo-100 bg-indigo-50/50" : "border-slate-100 bg-slate-50/50")}>
+            <div key={b.id} className={cn("relative rounded-[24px] p-4 text-center transition", b.earned ? "pill-on" : "well")}>
               {!b.earned && <Lock size={12} className="absolute right-3 top-3 text-slate-300" />}
               <div className={cn("text-3xl", !b.earned && "opacity-30 grayscale")}>{b.emoji}</div>
               <p className="mt-2 text-sm font-semibold">{b.name}</p>
@@ -86,8 +86,8 @@ export default function AchievementsPage() {
             return (
               <div key={g.id}>
                 <div className="flex justify-between text-sm"><span className="font-medium">{g.title}</span><span className="text-slate-500">{Math.min(have, g.target)} / {g.target}</span></div>
-                <div className="mt-2 h-2.5 overflow-hidden rounded-full bg-slate-100">
-                  <div className="h-full rounded-full bg-gradient-to-r from-indigo-500 to-violet-500 transition-all" style={{ width: `${Math.min(100, (have / g.target) * 100)}%` }} />
+                <div className="well mt-2 h-2.5 overflow-hidden rounded-full">
+                  <div className="h-full rounded-full [background:var(--violet-grad)] transition-all" style={{ width: `${Math.min(100, (have / g.target) * 100)}%` }} />
                 </div>
                 {have >= g.target && <p className="mt-2 flex items-center gap-1 text-xs font-medium text-emerald-600"><Sparkles size={13} /> Reached — collective badge unlocked</p>}
               </div>
@@ -98,7 +98,7 @@ export default function AchievementsPage() {
           <CardTitle>XP history</CardTitle>
           <div className="max-h-72 space-y-2 overflow-y-auto">
             {history.map((r) => (
-              <div key={r.id} className="flex items-center justify-between rounded-xl px-2 py-1.5 text-sm hover:bg-slate-50">
+              <div key={r.id} className="flex items-center justify-between rounded-full px-3 py-1.5 text-sm hover:bg-white/60">
                 <div className="min-w-0">
                   <p className="truncate">{tasks.find((t) => t.id === r.taskId)?.title ?? "Task"}</p>
                   <p className="text-[11px] text-slate-400">{r.reason} · {timeAgo(r.createdAt)}</p>

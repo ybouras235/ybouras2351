@@ -6,7 +6,7 @@ import { useStore } from "@/lib/store";
 import { localISO as iso, users } from "@/lib/seed";
 import { todayISO } from "@/lib/selectors";
 import type { Task } from "@/lib/types";
-import { cn, compactCls } from "@/components/ui";
+import { Segmented, cn, compactCls } from "@/components/ui";
 
 const WEEKDAYS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
 
@@ -47,30 +47,26 @@ export default function CalendarPage() {
   return (
     <div className="space-y-5">
       <div className="flex flex-wrap items-center gap-3">
-        <h1 className="text-2xl font-semibold tracking-tight">Calendar</h1>
-        <div className="flex items-center gap-1 rounded-xl bg-white p-1 shadow-sm">
-          <button aria-label="Previous" onClick={() => shift(-1)} className="rounded-lg p-1.5 hover:bg-slate-100"><ChevronLeft size={16} /></button>
+        <h1 className="text-[28px] font-semibold tracking-[-0.03em] text-slate-900">Calendar</h1>
+        <div className="glass flex items-center gap-1 rounded-full p-1">
+          <button aria-label="Previous" onClick={() => shift(-1)} className="btn rounded-full p-1.5 hover:bg-white"><ChevronLeft size={16} /></button>
           <span className="min-w-36 text-center text-sm font-medium">{cursor.toLocaleDateString("en-US", { month: "long", year: "numeric" })}</span>
-          <button aria-label="Next" onClick={() => shift(1)} className="rounded-lg p-1.5 hover:bg-slate-100"><ChevronRight size={16} /></button>
+          <button aria-label="Next" onClick={() => shift(1)} className="btn rounded-full p-1.5 hover:bg-white"><ChevronRight size={16} /></button>
         </div>
-        <button onClick={() => setCursor(new Date())} className="rounded-xl bg-white px-3 py-2 text-sm shadow-sm">Today</button>
+        <button onClick={() => setCursor(new Date())} className="btn btn-glass px-4 py-2 text-sm font-medium">Today</button>
         <div className="ml-auto flex gap-2">
           <select aria-label="Project filter" className={compactCls} value={projectId} onChange={(e) => setProjectId(e.target.value)}>
             <option value="all">All projects</option>
             {projects.map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}
           </select>
-          <div className="flex rounded-xl bg-white p-1 shadow-sm">
-            {(["month", "week"] as const).map((m) => (
-              <button key={m} onClick={() => setMode(m)} className={cn("rounded-lg px-3 py-1.5 text-sm capitalize", mode === m ? "bg-indigo-50 font-medium text-indigo-600" : "text-slate-500")}>{m}</button>
-            ))}
-          </div>
+          <Segmented value={mode} onChange={setMode} options={[{ value: "month", label: "Month" }, { value: "week", label: "Week" }]} />
         </div>
       </div>
 
-      <div className="scrollbar-thin overflow-x-auto rounded-3xl border border-slate-200/70 bg-white">
+      <div className="glass scrollbar-thin overflow-x-auto rounded-[30px]">
         <div className="grid min-w-[720px] grid-cols-7">
           {WEEKDAYS.map((d) => (
-            <div key={d} className="border-b border-slate-100 px-3 py-2 text-xs font-medium text-slate-400">{d}</div>
+            <div key={d} className="border-b border-slate-900/[.06] px-3 py-2.5 font-mono text-[11px] uppercase tracking-wider text-slate-400">{d}</div>
           ))}
           {days.map((d) => {
             const key = iso(d);
@@ -85,10 +81,10 @@ export default function CalendarPage() {
                   if (dragId) updateTask(dragId, { dueDate: key });
                   setDragId(null);
                 }}
-                className={cn("border-b border-r border-slate-100 p-1.5 transition", mode === "month" ? "min-h-28" : "min-h-80", outside && "bg-slate-50/60", clash.length > 0 && "bg-amber-50/60")}
+                className={cn("border-b border-r border-slate-900/[.05] p-1.5 transition", mode === "month" ? "min-h-28" : "min-h-80", outside && "bg-slate-900/[.025]", clash.length > 0 && "bg-orange-400/10")}
               >
                 <div className="mb-1 flex items-center justify-between px-1">
-                  <span className={cn("grid h-6 w-6 place-items-center rounded-full text-xs", key === today ? "bg-indigo-500 font-semibold text-white" : outside ? "text-slate-300" : "text-slate-600")}>
+                  <span className={cn("grid h-6 w-6 place-items-center rounded-full text-xs", key === today ? "jelly font-semibold" : outside ? "text-slate-300" : "text-slate-600")}>
                     {d.getDate()}
                   </span>
                   {clash.length > 0 && (
@@ -102,7 +98,7 @@ export default function CalendarPage() {
                       draggable
                       onDragStart={() => setDragId(t.id)}
                       onClick={() => openTask(t.id)}
-                      className={cn("block w-full truncate rounded-md px-1.5 py-1 text-left text-[11px] font-medium", t.completedAt && "line-through opacity-50")}
+                      className={cn("btn block w-full truncate rounded-full px-2 py-1 text-left text-[11px] font-medium", t.completedAt && "line-through opacity-50")}
                       style={{ background: color(t) + "1F", color: color(t) }}
                     >
                       {t.title}

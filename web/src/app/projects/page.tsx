@@ -7,7 +7,7 @@ import { useStore } from "@/lib/store";
 import { teams, users } from "@/lib/seed";
 import { dueLabel, isOverdue, projectProgress } from "@/lib/selectors";
 import type { Priority, ProjectStatus } from "@/lib/types";
-import { AvatarStack, Button, Card, EmptyState, Field, Modal, PRIORITY_LABEL, PriorityBadge, Progress, cn, inputCls } from "@/components/ui";
+import { AvatarStack, Button, Card, EmptyState, Field, Modal, PRIORITY_LABEL, PriorityBadge, Progress, Segmented, cn, inputCls } from "@/components/ui";
 
 const STATUSES: ProjectStatus[] = ["planning", "active", "on_hold", "completed", "archived"];
 const COLORS = ["#6366F1", "#8B5CF6", "#F97362", "#10B981", "#F59E0B", "#0EA5E9"];
@@ -26,7 +26,7 @@ export default function ProjectsPage() {
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h1 className="text-2xl font-semibold tracking-tight">Projects</h1>
+          <h1 className="text-[28px] font-semibold tracking-[-0.03em] text-slate-900">Projects</h1>
           <p className="text-sm text-slate-500">{projects.filter((p) => p.status !== "archived").length} projects in this workspace</p>
         </div>
         <Button onClick={() => setCreating(true)}>
@@ -34,16 +34,12 @@ export default function ProjectsPage() {
         </Button>
       </div>
 
-      <div className="scrollbar-thin flex gap-2 overflow-x-auto">
-        {(["all", ...STATUSES] as const).map((s) => (
-          <button
-            key={s}
-            onClick={() => setFilter(s)}
-            className={cn("whitespace-nowrap rounded-full px-3.5 py-1.5 text-sm capitalize", filter === s ? "bg-slate-900 text-white" : "bg-white text-slate-500 hover:text-slate-800")}
-          >
-            {s.replace("_", " ")}
-          </button>
-        ))}
+      <div className="scrollbar-thin -mx-1 overflow-x-auto px-1 pb-1">
+        <Segmented
+          value={filter}
+          onChange={setFilter}
+          options={(["all", ...STATUSES] as const).map((s) => ({ value: s, label: <span className="capitalize">{s.replace("_", " ")}</span> }))}
+        />
       </div>
 
       {!list.length ? (
@@ -57,7 +53,7 @@ export default function ProjectsPage() {
             return (
               <Card key={p.id} className="relative flex flex-col">
                 <div className="flex items-start gap-3">
-                  <span className="grid h-11 w-11 place-items-center rounded-2xl text-xl" style={{ background: p.color + "1A" }}>
+                  <span className="grid h-12 w-12 place-items-center rounded-full text-xl shadow-[inset_0_1.5px_1px_#fff,0_0_0_0.5px_rgba(20,30,60,.1)]" style={{ background: p.color + "22" }}>
                     {p.icon}
                   </span>
                   <div className="min-w-0 flex-1">
@@ -66,18 +62,18 @@ export default function ProjectsPage() {
                     </Link>
                     <p className="line-clamp-2 text-xs text-slate-500">{p.description}</p>
                   </div>
-                  <button aria-label="Project actions" onClick={() => setMenu(menu === p.id ? null : p.id)} className="rounded-lg p-1 text-slate-400 hover:bg-slate-100">
+                  <button aria-label="Project actions" onClick={() => setMenu(menu === p.id ? null : p.id)} className="btn rounded-full p-1.5 text-slate-400 hover:bg-white">
                     <MoreHorizontal size={18} />
                   </button>
                   {menu === p.id && (
-                    <div className="animate-pop absolute right-4 top-12 z-10 w-44 rounded-xl border border-slate-200 bg-white p-1 text-sm shadow-xl" onMouseLeave={() => setMenu(null)}>
-                      <button onClick={() => { duplicateProject(p.id); setMenu(null); }} className="flex w-full items-center gap-2 rounded-lg px-2.5 py-2 hover:bg-slate-50">
+                    <div className="glass-strong animate-pop absolute right-4 top-14 z-10 w-44 rounded-[22px] p-1.5 text-sm" onMouseLeave={() => setMenu(null)}>
+                      <button onClick={() => { duplicateProject(p.id); setMenu(null); }} className="flex w-full items-center gap-2 rounded-full px-3 py-2 hover:bg-indigo-50">
                         <Copy size={14} /> Duplicate
                       </button>
-                      <button onClick={() => { archiveProject(p.id); setMenu(null); }} className="flex w-full items-center gap-2 rounded-lg px-2.5 py-2 hover:bg-slate-50">
+                      <button onClick={() => { archiveProject(p.id); setMenu(null); }} className="flex w-full items-center gap-2 rounded-full px-3 py-2 hover:bg-indigo-50">
                         <Archive size={14} /> Archive
                       </button>
-                      <button onClick={() => { setConfirm(p.id); setMenu(null); }} className="flex w-full items-center gap-2 rounded-lg px-2.5 py-2 text-rose-600 hover:bg-rose-50">
+                      <button onClick={() => { setConfirm(p.id); setMenu(null); }} className="flex w-full items-center gap-2 rounded-full px-3 py-2 text-rose-600 hover:bg-rose-50">
                         <Trash2 size={14} /> Delete
                       </button>
                     </div>
@@ -88,7 +84,7 @@ export default function ProjectsPage() {
                     aria-label="Project status"
                     value={p.status}
                     onChange={(e) => updateProject(p.id, { status: e.target.value as ProjectStatus })}
-                    className="rounded-md bg-slate-100 px-2 py-0.5 text-[11px] font-medium capitalize text-slate-600 outline-none"
+                    className="pill-on rounded-full px-2.5 py-0.5 text-[11px] font-medium capitalize text-slate-700 outline-none"
                   >
                     {STATUSES.map((s) => (
                       <option key={s} value={s}>
@@ -103,7 +99,7 @@ export default function ProjectsPage() {
                   <span className="text-slate-500">
                     {pt.filter((t) => t.completedAt).length}/{pt.length} tasks
                   </span>
-                  <span className="font-medium">{pct}%</span>
+                  <span className="font-mono font-medium">{pct}%</span>
                 </div>
                 <Progress value={pct} color={p.color} className="mt-1.5" />
                 <div className="mt-4 flex items-center justify-between">
@@ -175,7 +171,7 @@ function NewProjectModal({ open, onClose }: { open: boolean; onClose: () => void
             </select>
           </Field>
           <Field label="Owner">
-            <input disabled className={cn(inputCls, "bg-slate-50")} value={users[0].name} />
+            <input disabled className={cn(inputCls, "opacity-70")} value={users[0].name} />
           </Field>
         </div>
         <Field label="Color & icon">
@@ -185,7 +181,7 @@ function NewProjectModal({ open, onClose }: { open: boolean; onClose: () => void
             ))}
             <span className="mx-1 h-6 w-px bg-slate-200" />
             {ICONS.map((i) => (
-              <button type="button" key={i} onClick={() => set({ icon: i })} className={cn("grid h-8 w-8 place-items-center rounded-lg text-lg", form.icon === i ? "bg-indigo-50 ring-1 ring-indigo-300" : "hover:bg-slate-50")}>
+              <button type="button" key={i} onClick={() => set({ icon: i })} className={cn("btn grid h-9 w-9 place-items-center rounded-full text-lg", form.icon === i ? "pill-on ring-1 ring-indigo-300" : "hover:bg-slate-50")}>
                 {i}
               </button>
             ))}

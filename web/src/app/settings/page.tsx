@@ -9,7 +9,7 @@ export default function SettingsPage() {
   const [confirm, setConfirm] = useState(false);
   return (
     <div className="max-w-2xl space-y-6">
-      <h1 className="text-2xl font-semibold tracking-tight">Organization settings</h1>
+      <h1 className="text-[28px] font-semibold tracking-[-0.03em] text-slate-900">Organization settings</h1>
       <Card>
         <CardTitle>Gamification</CardTitle>
         <label className="flex cursor-pointer items-center justify-between gap-4">
@@ -21,9 +21,9 @@ export default function SettingsPage() {
             role="switch"
             aria-checked={gamificationEnabled}
             onClick={() => setGamification(!gamificationEnabled)}
-            className={`relative h-6 w-11 shrink-0 rounded-full transition ${gamificationEnabled ? "bg-indigo-500" : "bg-slate-300"}`}
+            className={`relative h-7 w-12 shrink-0 rounded-full transition ${gamificationEnabled ? "jelly" : "well"}`}
           >
-            <span className={`absolute top-0.5 h-5 w-5 rounded-full bg-white shadow transition-all ${gamificationEnabled ? "left-[22px]" : "left-0.5"}`} />
+            <span className={`pill-on absolute top-1 z-[1] h-5 w-5 rounded-full transition-all ${gamificationEnabled ? "left-6" : "left-1"}`} />
           </button>
         </label>
       </Card>

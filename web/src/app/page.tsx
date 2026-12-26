@@ -55,29 +55,29 @@ export default function Dashboard() {
   });
 
   const stats = [
-    { label: "Active projects", value: live.filter((p) => p.status === "active").length, icon: FolderOpen, tint: "bg-indigo-50 text-indigo-500" },
-    { label: "Tasks to do", value: open.length, icon: Clock, tint: "bg-amber-50 text-amber-500" },
-    { label: "Overdue", value: overdue.length, icon: AlertTriangle, tint: "bg-rose-50 text-rose-500" },
-    { label: "Completed", value: done.length, icon: CheckCircle2, tint: "bg-emerald-50 text-emerald-500" },
+    { label: "Active projects", value: live.filter((p) => p.status === "active").length, icon: FolderOpen, tint: "bg-[radial-gradient(circle_at_35%_30%,#e3d2ff,#8a5bff)] text-white" },
+    { label: "Tasks to do", value: open.length, icon: Clock, tint: "bg-[radial-gradient(circle_at_35%_30%,#ffe1c2,#ff8a3d)] text-white" },
+    { label: "Overdue", value: overdue.length, icon: AlertTriangle, tint: "bg-[radial-gradient(circle_at_35%_30%,#ffd0d6,#f43f5e)] text-white" },
+    { label: "Completed", value: done.length, icon: CheckCircle2, tint: "bg-[radial-gradient(circle_at_35%_30%,#b8ffe4,#2fd3a0)] text-white" },
   ];
 
   return (
     <div className="space-y-6">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <h1 className="text-2xl font-semibold tracking-tight">Welcome back, {users.find((u) => u.id === ME)!.name.split(" ")[0]} 👋</h1>
+          <h1 className="text-[28px] font-semibold tracking-[-0.03em] text-slate-900">Welcome back, {users.find((u) => u.id === ME)!.name.split(" ")[0]} 👋</h1>
           <p className="mt-1 text-sm text-slate-500">
-            Team productivity this week: <span className="font-medium text-slate-700">{overall}%</span> of all tasks done
+            Team progress: <span className="font-mono font-medium text-slate-800">{overall}%</span> of all tasks done
           </p>
         </div>
         <div className="relative">
-          <button onClick={() => setCustomize((c) => !c)} className="flex items-center gap-2 rounded-xl bg-slate-900 px-4 py-2.5 text-sm font-medium text-white">
+          <button onClick={() => setCustomize((c) => !c)} className="btn btn-smoke flex items-center gap-2 px-4 py-2.5 text-sm font-medium">
             <SlidersHorizontal size={15} /> Customize
           </button>
           {customize && (
-            <div className="animate-pop absolute right-0 top-12 z-20 w-56 rounded-2xl border border-slate-200 bg-white p-2 shadow-xl">
+            <div className="glass-strong animate-pop absolute right-0 top-12 z-20 w-56 rounded-[24px] p-2">
               {WIDGETS.map(([id, label]) => (
-                <label key={id} className="flex cursor-pointer items-center gap-2 rounded-lg px-2 py-1.5 text-sm hover:bg-slate-50">
+                <label key={id} className="flex cursor-pointer items-center gap-2 rounded-full px-3 py-1.5 text-sm hover:bg-indigo-50">
                   <input type="checkbox" checked={show(id)} onChange={() => toggleWidget(id)} className="accent-indigo-500" />
                   {label}
                 </label>
@@ -90,12 +90,12 @@ export default function Dashboard() {
       <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
         {stats.map(({ label, value, icon: Icon, tint }) => (
           <Card key={label} className="flex items-center gap-4 p-4">
-            <span className={cn("grid h-11 w-11 place-items-center rounded-xl", tint)}>
+            <span className={cn("grid h-11 w-11 place-items-center rounded-full shadow-[inset_0_1.5px_1px_rgba(255,255,255,.7),0_8px_16px_-8px_rgba(30,40,80,.4)]", tint)}>
               <Icon size={20} />
             </span>
             <div>
-              <p className="text-2xl font-semibold">{value}</p>
-              <p className="text-xs text-slate-500">{label}</p>
+              <p className="text-[28px] font-normal leading-none tracking-[-1px] text-slate-900">{value}</p>
+              <p className="mt-1 text-xs text-slate-500">{label}</p>
             </div>
           </Card>
         ))}
@@ -109,9 +109,9 @@ export default function Dashboard() {
             const pct = teamTasks.length ? Math.round((teamTasks.filter(isDone).length / teamTasks.length) * 100) : 0;
             const next = teamProjects.map((p) => p.dueDate).sort()[0];
             return (
-              <Card key={t.id} className={cn("min-w-[240px] p-4", i === 0 && "border-dashed border-indigo-300")}>
+              <Card key={t.id} className={cn("min-w-[240px] p-4", i === 0 && "outline-2 -outline-offset-4 outline-dashed outline-indigo-300/70")}>
                 <div className="flex items-start gap-3">
-                  <span className="grid h-9 w-9 place-items-center rounded-xl text-white" style={{ background: t.color }}>
+                  <span className="grid h-9 w-9 place-items-center rounded-full text-sm font-semibold text-white shadow-[inset_0_1.5px_1px_rgba(255,255,255,.6)]" style={{ background: t.color }}>
                     {t.name[0]}
                   </span>
                   <div className="min-w-0">
@@ -124,7 +124,7 @@ export default function Dashboard() {
                 </div>
                 <div className="mt-3 flex justify-between text-xs">
                   <span className="font-medium">Progress</span>
-                  <span className="text-slate-400">{pct}%</span>
+                  <span className="font-mono text-slate-400">{pct}%</span>
                 </div>
                 <Progress value={pct} color={t.color} className="mt-1.5" />
                 <div className="mt-3 flex items-center justify-between text-xs text-slate-500">
@@ -167,7 +167,7 @@ export default function Dashboard() {
                   {live.map((p) => {
                     const late = p.dueDate < today && projectProgress(p, tasks) < 100;
                     return (
-                      <tr key={p.id} className="border-t border-slate-100">
+                      <tr key={p.id} className="border-t border-slate-900/[.06]">
                         <td className="py-3">
                           <Link href="/board" onClick={() => useStore.getState().setActiveProject(p.id)} className="font-medium hover:text-indigo-600">
                             {p.icon} {p.name}
@@ -176,7 +176,7 @@ export default function Dashboard() {
                         <td className="py-3 text-slate-500">{users.find((u) => u.id === p.ownerId)?.name}</td>
                         <td className="py-3 text-slate-500">{fmtDate(p.dueDate)}</td>
                         <td className="py-3">
-                          <span className={cn("rounded-md px-2 py-0.5 text-[11px] font-medium capitalize", late ? "bg-rose-50 text-rose-600" : STATUS_PILL[p.status])}>
+                          <span className={cn("rounded-full px-2.5 py-0.5 text-[11px] font-medium capitalize", late ? "bg-rose-50 text-rose-600" : STATUS_PILL[p.status])}>
                             {late ? "At risk" : p.status.replace("_", " ")}
                           </span>
                         </td>
@@ -197,16 +197,16 @@ export default function Dashboard() {
         {show("progress") && (
           <Card>
             <CardTitle>Overall progress</CardTitle>
-            <Gauge value={overall} label="Completed" />
+            <Gauge value={overall} label="Goal completion" caption={<>Ahead of plan by <em className="not-italic font-medium text-indigo-600">+{Math.max(0, overall - 20)}%</em></>} />
             <div className="mt-5 grid grid-cols-4 text-center">
               {[
                 [tasks.length, "Total", "text-slate-800"],
                 [done.length, "Completed", "text-emerald-500"],
-                [overdue.length, "Delayed", "text-amber-500"],
-                [open.length - overdue.length, "Ongoing", "text-rose-400"],
+                [overdue.length, "Delayed", "text-orange-500"],
+                [open.length - overdue.length, "Ongoing", "text-indigo-500"],
               ].map(([v, l, c]) => (
                 <div key={l as string}>
-                  <p className={cn("text-xl font-semibold", c as string)}>{v}</p>
+                  <p className={cn("font-mono text-xl font-medium", c as string)}>{v}</p>
                   <p className="text-[11px] text-slate-400">{l}</p>
                 </div>
               ))}
@@ -219,7 +219,7 @@ export default function Dashboard() {
             <CardTitle action={<span className="text-xs text-slate-400">{myTasks.length} open</span>}>My tasks</CardTitle>
             <div className="space-y-2">
               {myTasks.slice(0, 5).map((t) => (
-                <button key={t.id} onClick={() => openTask(t.id)} className="flex w-full items-center gap-3 rounded-xl px-2 py-2 text-left hover:bg-slate-50">
+                <button key={t.id} onClick={() => openTask(t.id)} className="btn flex w-full items-center gap-3 px-3 py-2 text-left hover:bg-white/70">
                   <span className={cn("h-2 w-2 shrink-0 rounded-full", isOverdue(t) ? "bg-rose-500" : "bg-indigo-400")} />
                   <span className="flex-1 truncate text-sm">{t.title}</span>
                   <span className={cn("text-[11px]", isOverdue(t) ? "text-rose-500" : "text-slate-400")}>{dueLabel(t.dueDate)}</span>
@@ -236,9 +236,9 @@ export default function Dashboard() {
             <div className="space-y-3">
               {upcoming.map((t) => (
                 <button key={t.id} onClick={() => openTask(t.id)} className="flex w-full items-center gap-3 text-left">
-                  <div className="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-indigo-50 text-center leading-none text-indigo-600">
+                  <div className="glass grid h-11 w-11 shrink-0 place-items-center rounded-2xl text-center leading-none text-indigo-600">
                     <span className="text-[10px] uppercase">{new Date(t.dueDate! + "T00:00").toLocaleDateString("en-US", { month: "short" })}</span>
-                    <span className="text-sm font-semibold">{t.dueDate!.slice(8)}</span>
+                    <span className="font-mono text-sm font-semibold">{t.dueDate!.slice(8)}</span>
                   </div>
                   <div className="min-w-0 flex-1">
                     <p className="truncate text-sm font-medium">{t.title}</p>
@@ -256,8 +256,8 @@ export default function Dashboard() {
             <CardTitle
               action={
                 <div className="flex gap-3 text-[10px] text-slate-400">
-                  <span className="flex items-center gap-1"><span className="h-2 w-2 rounded-sm bg-amber-500" />Created</span>
-                  <span className="flex items-center gap-1"><span className="h-2 w-2 rounded-sm bg-[#8B8CF5]" />Completed</span>
+                  <span className="flex items-center gap-1"><span className="h-2 w-2 rounded-full bg-[#ffb27a]" />Created</span>
+                  <span className="flex items-center gap-1"><span className="h-2 w-2 rounded-full bg-[#8A5BFF]" />Completed</span>
                 </div>
               }
             >
@@ -289,18 +289,18 @@ export default function Dashboard() {
           goals.map((g) => {
             const have = countDoneSince(tasks, g.since);
             return (
-              <Card key={g.id} className="bg-gradient-to-br from-indigo-500 to-violet-500 text-white">
-                <div className="flex items-center gap-2 text-sm opacity-90">
+              <Card key={g.id} className="jelly">
+                <div className="relative flex items-center gap-2 text-sm opacity-90">
                   <Target size={16} /> Team goal
                 </div>
-                <p className="mt-2 text-lg font-semibold">{g.title}</p>
-                <p className="mt-4 text-3xl font-semibold">
+                <p className="relative mt-2 text-lg font-semibold tracking-tight">{g.title}</p>
+                <p className="relative mt-4 text-[44px] font-normal leading-none tracking-[-2px]">
                   {Math.min(have, g.target)} <span className="text-base opacity-70">/ {g.target}</span>
                 </p>
-                <div className="mt-3 h-2 overflow-hidden rounded-full bg-white/25">
+                <div className="relative mt-3 h-2 overflow-hidden rounded-full bg-white/25">
                   <div className="h-full rounded-full bg-white transition-all" style={{ width: `${Math.min(100, (have / g.target) * 100)}%` }} />
                 </div>
-                <p className="mt-2 text-xs opacity-80">{have >= g.target ? "Goal reached — nice work, team! 🎉" : `${g.target - have} tasks to go. Everyone counts.`}</p>
+                <p className="relative mt-2 text-xs opacity-85">{have >= g.target ? "Goal reached — nice work, team! 🎉" : `${g.target - have} tasks to go. Everyone counts.`}</p>
               </Card>
             );
           })}
@@ -315,8 +315,8 @@ export default function Dashboard() {
                   <div key={u.id} className="flex items-center gap-3">
                     <Avatar userId={u.id} size={26} ring={false} />
                     <span className="w-24 truncate text-[13px]">{u.name.split(" ")[0]}</span>
-                    <Progress value={(n / 6) * 100} color={n > 4 ? "#F97362" : "#6366F1"} />
-                    <span className="w-6 text-right text-xs text-slate-500">{n}</span>
+                    <Progress value={(n / 6) * 100} color={n > 4 ? "linear-gradient(90deg,#ffb27a,#ff8a3d)" : undefined} />
+                    <span className="w-6 text-right font-mono text-xs text-slate-500">{n}</span>
                   </div>
                 );
               })}

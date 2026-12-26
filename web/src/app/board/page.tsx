@@ -12,7 +12,7 @@ import { useStore } from "@/lib/store";
 import { users } from "@/lib/seed";
 import { dueLabel, fmtDate, isOverdue, todayISO, daysUntil } from "@/lib/selectors";
 import type { Priority, StatusColumn, Task } from "@/lib/types";
-import { AvatarStack, PRIORITY_LABEL, PriorityBadge, cn, inputCls, compactCls } from "@/components/ui";
+import { AvatarStack, PRIORITY_LABEL, PriorityBadge, Segmented, cn, inputCls, compactCls } from "@/components/ui";
 
 type DueFilter = "all" | "overdue" | "week" | "none";
 
@@ -50,13 +50,13 @@ export default function BoardPage() {
   return (
     <div className="flex h-full flex-col gap-5">
       <div className="flex flex-wrap items-center gap-3">
-        <span className="grid h-11 w-11 place-items-center rounded-2xl bg-white text-2xl shadow-sm">{project.icon}</span>
+        <span className="glass grid h-12 w-12 place-items-center rounded-full text-2xl">{project.icon}</span>
         <div className="min-w-0">
           <select
             aria-label="Project"
             value={project.id}
             onChange={(e) => setActiveProject(e.target.value)}
-            className="max-w-[80vw] cursor-pointer bg-transparent text-xl font-semibold tracking-tight outline-none"
+            className="max-w-[80vw] cursor-pointer bg-transparent text-[22px] font-semibold tracking-[-0.03em] text-slate-900 outline-none"
           >
             {projects.filter((p) => p.status !== "archived").map((p) => (
               <option key={p.id} value={p.id}>
@@ -68,17 +68,15 @@ export default function BoardPage() {
             {fmtDate(project.startDate)} → {fmtDate(project.dueDate)} · <span className="capitalize">{project.status.replace("_", " ")}</span>
           </p>
         </div>
-        <div className="ml-auto flex rounded-xl bg-white p-1 shadow-sm">
-          {([["board", Columns3, "Board"], ["list", List, "List"]] as const).map(([v, Icon, label]) => (
-            <button
-              key={v}
-              onClick={() => setView(v)}
-              className={cn("flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-sm", view === v ? "bg-indigo-50 font-medium text-indigo-600" : "text-slate-500")}
-            >
-              <Icon size={15} /> {label}
-            </button>
-          ))}
-        </div>
+        <Segmented
+          className="ml-auto"
+          value={view}
+          onChange={setView}
+          options={[
+            { value: "board", label: <><Columns3 size={15} /> Board</> },
+            { value: "list", label: <><List size={15} /> List</> },
+          ]}
+        />
       </div>
 
       <div className="flex flex-wrap gap-2">
@@ -148,7 +146,7 @@ function Kanban({ projectId, columns, tasks }: { projectId: string; columns: Sta
             const name = prompt("Column name");
             if (name?.trim()) addColumn(projectId, name.trim());
           }}
-          className="flex h-12 w-64 shrink-0 items-center justify-center gap-2 rounded-2xl border border-dashed border-slate-300 text-sm text-slate-500 hover:bg-white"
+          className="btn btn-glass flex h-12 w-64 shrink-0 items-center justify-center gap-2 text-sm text-slate-500"
         >
           <Plus size={16} /> Add column
         </button>
@@ -170,14 +168,14 @@ function Column({ projectId, col, tasks }: { projectId: string; col: StatusColum
     <section
       ref={setNodeRef}
       className={cn(
-        "flex w-[82vw] shrink-0 snap-start flex-col rounded-3xl border bg-slate-100/60 p-3 transition sm:w-72",
-        isOver ? "border-indigo-300 bg-indigo-50/60" : "border-slate-200/70",
-        overLimit && "border-rose-300 bg-rose-50/50",
+        "well flex w-[82vw] shrink-0 snap-start flex-col rounded-[30px] p-2.5 transition sm:w-[290px]",
+        isOver && "!bg-indigo-500/10 outline-2 outline-indigo-300/70",
+        overLimit && "!bg-rose-500/[.07] outline-2 outline-rose-300/70",
       )}
     >
-      <header className="mb-3 flex items-center gap-2 px-1">
-        <span className="h-2 w-2 rounded-full" style={{ background: col.color }} />
-        <h3 className="text-sm font-semibold">{col.name}</h3>
+      <header className="mb-2.5 flex items-center gap-2 px-2 pt-1">
+        <span className="h-2.5 w-2.5 rounded-full shadow-[0_0_0_3px_rgba(255,255,255,.8)]" style={{ background: col.color }} />
+        <h3 className="text-sm font-semibold tracking-tight text-slate-900">{col.name}</h3>
         <button
           title="Set WIP limit"
           onClick={() => {
@@ -185,7 +183,7 @@ function Column({ projectId, col, tasks }: { projectId: string; col: StatusColum
             if (v === null) return;
             setWipLimit(projectId, col.id, v.trim() ? Math.max(1, parseInt(v, 10) || 1) : undefined);
           }}
-          className={cn("ml-auto rounded-md border px-1.5 py-0.5 text-[10px] font-medium", overLimit ? "border-rose-300 bg-rose-100 text-rose-600" : "border-slate-200 bg-white text-slate-500")}
+          className={cn("btn ml-auto px-2 py-0.5 font-mono text-[10px] font-medium", overLimit ? "bg-rose-500 text-white" : "pill-on text-slate-500")}
         >
           {tasks.length}
           {col.wipLimit !== undefined ? ` / ${col.wipLimit} WIP` : " total"}
@@ -193,10 +191,9 @@ function Column({ projectId, col, tasks }: { projectId: string; col: StatusColum
       </header>
       <button
         onClick={() => setAdding(true)}
-        className="mb-3 flex items-center justify-center gap-1.5 rounded-xl py-2 text-xs font-medium text-white shadow-sm"
-        style={{ background: col.color }}
+        className="btn btn-glass mb-2.5 flex items-center justify-center gap-1.5 py-2 text-xs font-medium text-slate-600"
       >
-        <Plus size={14} /> Add new task
+        <Plus size={14} style={{ color: col.color }} /> Add new task
       </button>
       {adding && (
         <form
@@ -240,28 +237,28 @@ function TaskCard({ task, overlay }: { task: Task; overlay?: boolean }) {
     <article
       onClick={() => openTask(task.id)}
       className={cn(
-        "cursor-grab rounded-2xl border border-slate-200/70 bg-white p-3.5 shadow-[0_1px_2px_rgba(15,23,42,0.05)] transition hover:border-indigo-200 hover:shadow-md active:cursor-grabbing",
-        overlay && "rotate-2 shadow-xl ring-2 ring-indigo-300",
+        "glass cursor-grab rounded-[22px] p-3.5 transition-transform hover:-translate-y-0.5 active:cursor-grabbing",
+        overlay && "rotate-2 scale-[1.03] ring-2 ring-indigo-300",
         task.completedAt && "opacity-80",
       )}
     >
       <div className="flex items-center gap-1.5">
         <PriorityBadge priority={task.priority} />
         {task.dueDate && (
-          <span className={cn("flex items-center gap-1 rounded-md px-1.5 py-0.5 text-[11px]", late ? "bg-rose-50 font-medium text-rose-600" : "bg-slate-50 text-slate-500")}>
+          <span className={cn("flex items-center gap-1 rounded-full px-2 py-0.5 text-[11px]", late ? "bg-rose-500/10 font-medium text-rose-600" : "bg-slate-900/[.04] text-slate-500")}>
             <CalendarDays size={11} /> {task.completedAt ? fmtDate(task.dueDate).replace(/, \d+$/, "") : dueLabel(task.dueDate)}
           </span>
         )}
       </div>
-      <p className={cn("mt-2 text-sm font-medium leading-snug text-slate-800", task.completedAt && "line-through decoration-slate-300")}>{task.title}</p>
+      <p className={cn("mt-2.5 text-[14px] font-medium leading-snug tracking-tight text-slate-900", task.completedAt && "line-through decoration-slate-300")}>{task.title}</p>
       {task.subtasks.length > 0 && (
-        <div className="mt-2.5 h-1 overflow-hidden rounded-full bg-slate-100">
-          <div className="h-full rounded-full bg-indigo-400" style={{ width: `${(subDone / task.subtasks.length) * 100}%` }} />
+        <div className="well mt-2.5 h-1 overflow-hidden rounded-full">
+          <div className="h-full rounded-full [background:var(--violet-grad)]" style={{ width: `${(subDone / task.subtasks.length) * 100}%` }} />
         </div>
       )}
       <div className="mt-3 flex items-center justify-between">
         <AvatarStack ids={task.assigneeIds} size={24} />
-        <div className="flex items-center gap-2.5 text-[11px] text-slate-400">
+        <div className="flex items-center gap-2.5 font-mono text-[11px] text-slate-400">
           {task.subtasks.length > 0 && (
             <span className="flex items-center gap-1">
               <CheckSquare size={12} /> {subDone}/{task.subtasks.length}
@@ -289,8 +286,8 @@ function ListView({ columns, tasks }: { columns: StatusColumn[]; tasks: Task[] }
       {columns.map((col) => {
         const rows = tasks.filter((t) => t.statusId === col.id);
         return (
-          <div key={col.id} className="overflow-hidden rounded-2xl border border-slate-200/70 bg-white">
-            <div className="flex items-center gap-2 border-b border-slate-100 px-4 py-3">
+          <div key={col.id} className="glass overflow-hidden rounded-[28px]">
+            <div className="flex items-center gap-2 border-b border-slate-900/[.06] px-5 py-3">
               <span className="h-2 w-2 rounded-full" style={{ background: col.color }} />
               <h3 className="text-sm font-semibold">{col.name}</h3>
               <span className="text-xs text-slate-400">{rows.length}</span>
@@ -299,7 +296,7 @@ function ListView({ columns, tasks }: { columns: StatusColumn[]; tasks: Task[] }
               <table className="w-full min-w-[640px] text-[13px]">
                 <tbody>
                   {rows.map((t) => (
-                    <tr key={t.id} className="border-b border-slate-50 last:border-0 hover:bg-slate-50/60">
+                    <tr key={t.id} className="border-b border-slate-900/[.04] last:border-0 hover:bg-white/50">
                       <td className="px-4 py-2.5">
                         <button onClick={() => openTask(t.id)} className="text-left font-medium hover:text-indigo-600">
                           {t.title}

@@ -48,12 +48,12 @@ function TaskDetails({ taskId }: { taskId: string }) {
 
   return (
     <div className="flex min-h-full flex-col">
-      <div className="flex items-center gap-2 border-b border-slate-100 px-6 py-4">
+      <div className="flex items-center gap-2 border-b border-slate-900/[.06] px-6 py-4">
         <select
           aria-label="Status"
           value={task.statusId}
           onChange={(e) => update({ statusId: e.target.value })}
-          className="rounded-lg border px-2.5 py-1 text-xs font-medium outline-none"
+          className="pill-on rounded-full border px-3 py-1 text-xs font-medium outline-none"
           style={{ borderColor: status?.color, color: status?.color }}
         >
           {project.statuses.map((c) => (
@@ -66,20 +66,20 @@ function TaskDetails({ taskId }: { taskId: string }) {
           {project.icon} {project.name}
         </span>
         <div className="ml-auto flex items-center gap-1">
-          <button aria-label="Duplicate task" title="Duplicate" onClick={() => s.duplicateTask(task.id)} className="rounded-lg p-2 text-slate-400 hover:bg-slate-100">
+          <button aria-label="Duplicate task" title="Duplicate" onClick={() => s.duplicateTask(task.id)} className="btn rounded-full p-2 text-slate-400 hover:bg-white">
             <Copy size={16} />
           </button>
           <button aria-label="Delete task" title="Delete" onClick={() => setConfirmDelete(true)} className="rounded-lg p-2 text-slate-400 hover:bg-rose-50 hover:text-rose-500">
             <Trash2 size={16} />
           </button>
-          <button aria-label="Close" onClick={close} className="rounded-lg p-2 text-slate-400 hover:bg-slate-100">
+          <button aria-label="Close" onClick={close} className="btn rounded-full p-2 text-slate-400 hover:bg-white">
             <X size={18} />
           </button>
         </div>
       </div>
 
       {confirmDelete && (
-        <div className="mx-6 mt-4 flex items-center justify-between rounded-xl bg-rose-50 px-4 py-3 text-sm text-rose-700">
+        <div className="mx-6 mt-4 flex items-center justify-between rounded-[20px] bg-rose-500/10 px-4 py-3 text-sm text-rose-700">
           Delete this task permanently?
           <div className="flex gap-2">
             <Button variant="ghost" onClick={() => setConfirmDelete(false)}>
@@ -113,7 +113,7 @@ function TaskDetails({ taskId }: { taskId: string }) {
                   }
                   className={cn(
                     "flex items-center gap-1.5 rounded-full border py-0.5 pl-0.5 pr-2.5 text-xs transition",
-                    on ? "border-indigo-200 bg-indigo-50 text-indigo-700" : "border-slate-200 text-slate-500 hover:bg-slate-50",
+                    on ? "pill-on border-indigo-200 text-indigo-700" : "border-white/70 bg-white/40 text-slate-500 hover:bg-white/80",
                   )}
                 >
                   <Avatar userId={u.id} size={22} ring={false} />
@@ -174,7 +174,7 @@ function TaskDetails({ taskId }: { taskId: string }) {
           </div>
           <div className="space-y-2">
             {task.subtasks.map((st) => (
-              <div key={st.id} className="group flex items-center gap-2.5 rounded-xl border border-slate-200 px-3 py-2.5">
+              <div key={st.id} className="glass group flex items-center gap-2.5 rounded-full px-4 py-2.5">
                 <button aria-label={st.done ? "Mark not done" : "Mark done"} onClick={() => s.toggleSubtask(task.id, st.id)}>
                   {st.done ? <CheckCircle2 size={18} className="text-emerald-500" /> : <Circle size={18} className="text-slate-300" />}
                 </button>
@@ -214,7 +214,7 @@ function TaskDetails({ taskId }: { taskId: string }) {
             {task.comments.map((c) => (
               <div key={c.id} className="flex gap-2.5">
                 <Avatar userId={c.authorId} size={28} ring={false} />
-                <div className="flex-1 rounded-2xl rounded-tl-sm bg-slate-50 px-3 py-2">
+                <div className="well flex-1 rounded-[20px] rounded-tl-md px-3.5 py-2">
                   <p className="text-xs">
                     <span className="font-medium">{users.find((u) => u.id === c.authorId)?.name}</span>
                     <span className="ml-2 text-slate-400">{timeAgo(c.createdAt)}</span>

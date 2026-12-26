@@ -12,7 +12,7 @@ export default function TeamsPage() {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-2xl font-semibold tracking-tight">Teams</h1>
+        <h1 className="text-[28px] font-semibold tracking-[-0.03em] text-slate-900">Teams</h1>
         <p className="text-sm text-slate-500">Who works on what, and how loaded each person is.</p>
       </div>
       <div className="grid gap-5 lg:grid-cols-2">
@@ -23,7 +23,7 @@ export default function TeamsPage() {
           return (
             <Card key={t.id}>
               <div className="flex items-center gap-3">
-                <span className="grid h-11 w-11 place-items-center rounded-2xl text-lg font-semibold text-white" style={{ background: t.color }}>{t.name[0]}</span>
+                <span className="grid h-11 w-11 place-items-center rounded-full text-lg font-semibold text-white shadow-[inset_0_1.5px_1px_rgba(255,255,255,.6)]" style={{ background: t.color }}>{t.name[0]}</span>
                 <div className="flex-1">
                   <p className="font-semibold">{t.name}</p>
                   <p className="text-xs text-slate-400">{t.stack}</p>
@@ -59,8 +59,8 @@ export default function TeamsPage() {
               <p className="mb-2 mt-5 text-xs font-medium uppercase tracking-wide text-slate-400">Projects</p>
               <div className="flex flex-wrap gap-2">
                 {teamProjects.map((p) => (
-                  <Link key={p.id} href="/board" onClick={() => setActiveProject(p.id)} className="flex items-center gap-2 rounded-xl border border-slate-200 px-3 py-1.5 text-xs hover:border-indigo-200 hover:bg-indigo-50/50">
-                    {p.icon} {p.name} <span className="text-slate-400">{projectProgress(p, tasks)}%</span>
+                  <Link key={p.id} href="/board" onClick={() => setActiveProject(p.id)} className="btn btn-glass flex items-center gap-2 px-3 py-1.5 text-xs">
+                    {p.icon} {p.name} <span className="font-mono text-slate-400">{projectProgress(p, tasks)}%</span>
                   </Link>
                 ))}
                 {!teamProjects.length && <span className="text-xs text-slate-400">No active projects</span>}
