@@ -1,0 +1,213 @@
+@import "tailwindcss";
+
+/*
+ * Project Hub look: uberdesigner "Soft light components" (lead: buttons-five-ways, Liquid glass style).
+ * Pale grey canvas #eef0f3, a dot grid, four soft colour orbs behind frosted-glass surfaces, Geist,
+ * pill buttons, a smoked-glass primary and violet accents.
+ */
+
+@theme inline {
+  --font-sans: var(--font-geist), system-ui, sans-serif;
+  --font-mono: var(--font-geist-mono), ui-monospace, monospace;
+}
+
+/* Violet accent ramp. The app's existing `indigo-*` classes now resolve to it. */
+@theme {
+  --color-indigo-50: #f4f0ff;
+  --color-indigo-100: #ebe3ff;
+  --color-indigo-200: #d9ccff;
+  --color-indigo-300: #c2adff;
+  --color-indigo-400: #a68cff;
+  --color-indigo-500: #8a5bff;
+  --color-indigo-600: #7444f0;
+  --color-indigo-700: #5b3fe0;
+}
+
+:root {
+  --bg: #eef0f3;
+  --fg: #15171c;
+  --dot: rgba(20, 30, 50, 0.12);
+
+  /* glass orbs */
+  --orb-mint: radial-gradient(circle at 35% 30%, #b8ffe4, #2fd3a0);
+  --orb-violet: radial-gradient(circle at 35% 30%, #e3d2ff, #8a5bff);
+  --orb-sky: radial-gradient(circle at 35% 30%, #c8ecff, #3aa8ff);
+  --orb-amber: radial-gradient(circle at 35% 30%, #ffe1c2, #ff8a3d);
+
+  /* motion */
+  --indicator-slide: transform 0.35s cubic-bezier(0.3, 1.2, 0.5, 1), width 0.35s cubic-bezier(0.3, 1.2, 0.5, 1);
+  --press: transform 0.12s ease-out;
+
+  /* violet progress gradient (arc #5b3fe0 → #a68cff) */
+  --violet-grad: linear-gradient(90deg, #5b3fe0, #8a5bff 55%, #a68cff);
+}
+
+html {
+  background: var(--bg);
+}
+body {
+  color: var(--fg);
+  background: var(--bg);
+  letter-spacing: -0.01em;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* ---------- the canvas: dot grid + four orbs, fixed behind everything ---------- */
+.canvas {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  overflow: hidden;
+  background-image: radial-gradient(var(--dot) 1.1px, transparent 1.3px);
+  background-size: 22px 22px;
+}
+.canvas i {
+  position: absolute;
+  border-radius: 50%;
+  filter: blur(70px);
+  opacity: 0.55;
+  animation: drift 26s ease-in-out infinite alternate;
+}
+.canvas i:nth-child(1) { width: 420px; height: 420px; left: -80px; top: 18%; background: var(--orb-mint); opacity: 0.38; }
+.canvas i:nth-child(2) { width: 520px; height: 520px; right: -120px; top: -140px; background: var(--orb-violet); animation-delay: -6s; }
+.canvas i:nth-child(3) { width: 380px; height: 380px; left: 42%; bottom: -160px; background: var(--orb-sky); opacity: 0.42; animation-delay: -12s; }
+.canvas i:nth-child(4) { width: 260px; height: 260px; right: 12%; bottom: 10%; background: var(--orb-amber); opacity: 0.35; animation-delay: -18s; }
+@keyframes drift {
+  from { transform: translate3d(0, 0, 0) scale(1); }
+  to { transform: translate3d(40px, -30px, 0) scale(1.08); }
+}
+
+/* ---------- surfaces ---------- */
+/* frosted glass over the orbs (Liquid glass .button surface, made a little denser for reading) */
+.glass {
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.66), rgba(255, 255, 255, 0.34));
+  backdrop-filter: blur(16px) saturate(190%);
+  box-shadow:
+    inset 0 1.5px 1px rgba(255, 255, 255, 1),
+    inset 0 -1.5px 1px rgba(255, 255, 255, 0.55),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.55),
+    inset 0 -10px 20px -10px rgba(120, 140, 180, 0.25),
+    0 0 0 0.5px rgba(20, 30, 60, 0.12),
+    0 18px 34px -18px rgba(30, 40, 80, 0.28);
+}
+/* for overlays (menus, drawer, modals) where text sits over busy content */
+.glass-strong {
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.9), rgba(250, 251, 253, 0.8));
+  backdrop-filter: blur(24px) saturate(190%);
+  box-shadow:
+    inset 0 1.5px 1px #fff,
+    inset 0 0 0 1px rgba(255, 255, 255, 0.7),
+    0 0 0 0.5px rgba(20, 30, 60, 0.14),
+    0 30px 60px -20px rgba(30, 40, 80, 0.35);
+}
+/* a pressed-in well: board columns, segmented tracks */
+.well {
+  background: rgba(20, 30, 60, 0.045);
+  box-shadow:
+    inset 0 1px 2px rgba(20, 30, 60, 0.06),
+    inset 0 0 0 1px rgba(20, 30, 60, 0.04),
+    0 1px 0 rgba(255, 255, 255, 0.8);
+}
+/* the indicator / active pill: Liquid glass .indicator */
+.pill-on {
+  background: rgba(255, 255, 255, 0.9);
+  box-shadow:
+    inset 0 1px 1px #fff,
+    0 4px 12px -4px rgba(30, 40, 80, 0.3),
+    0 0 0 0.5px rgba(20, 30, 60, 0.08);
+}
+
+/* ---------- buttons ---------- */
+.btn {
+  border-radius: 999px;
+  transition: var(--press), box-shadow 0.2s, background 0.2s;
+}
+.btn:active:not(:disabled) {
+  transform: scale(0.95);
+}
+/* smoked glass primary */
+.btn-smoke {
+  color: #fff;
+  background: linear-gradient(180deg, rgba(40, 42, 50, 0.86), rgba(10, 11, 14, 0.94));
+  box-shadow:
+    inset 0 1.5px 1px rgba(255, 255, 255, 0.45),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.12),
+    0 14px 28px -12px rgba(10, 12, 20, 0.55);
+}
+.btn-smoke:hover { background: linear-gradient(180deg, rgba(56, 58, 68, 0.9), rgba(18, 19, 24, 0.95)); }
+/* frosted secondary */
+.btn-glass {
+  color: var(--fg);
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.7), rgba(255, 255, 255, 0.3));
+  backdrop-filter: blur(16px) saturate(190%);
+  box-shadow:
+    inset 0 1.5px 1px #fff,
+    inset 0 0 0 1px rgba(255, 255, 255, 0.55),
+    0 0 0 0.5px rgba(20, 30, 60, 0.14),
+    0 10px 22px -14px rgba(30, 40, 80, 0.35);
+}
+.btn-glass:hover { background: linear-gradient(180deg, rgba(255, 255, 255, 0.9), rgba(255, 255, 255, 0.5)); }
+/* violet jelly (playful accent: XP, celebrations) — Jelly style in violet. Wins over .glass when both are set. */
+.jelly,
+.glass.jelly {
+  position: relative;
+  color: #fff;
+  background: radial-gradient(120% 150% at 50% -10%, #d9ccff 0%, #8a5bff 45%, #6a3df0 80%, #5b3fe0 100%);
+  box-shadow:
+    inset 0 2px 1px rgba(240, 230, 255, 0.9),
+    inset 0 -12px 18px rgba(200, 180, 255, 0.45),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.25),
+    0 18px 34px -12px rgba(110, 70, 240, 0.6);
+}
+.jelly::before {
+  content: "";
+  position: absolute;
+  left: 10%;
+  right: 10%;
+  top: 4px;
+  height: min(30%, 36px);
+  border-radius: 999px;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.4), rgba(255, 255, 255, 0));
+  pointer-events: none;
+}
+
+/* ---------- segmented control (Monthly | Yearly) ---------- */
+.seg-indicator {
+  position: absolute;
+  top: 4px;
+  bottom: 4px;
+  left: 0;
+  border-radius: 999px;
+  transition: var(--indicator-slide);
+}
+
+/* ---------- motion ---------- */
+@keyframes pop {
+  from { opacity: 0; transform: translateY(6px) scale(0.98); filter: blur(4px); }
+  to { opacity: 1; transform: none; filter: none; }
+}
+@keyframes slide-in {
+  from { transform: translateX(40px); opacity: 0; }
+  to { transform: none; opacity: 1; }
+}
+@keyframes fall {
+  from { transform: translateY(-10vh) rotate(0); opacity: 1; }
+  to { transform: translateY(105vh) rotate(540deg); opacity: 0.6; }
+}
+@keyframes rise {
+  from { opacity: 0; transform: translateY(10px); filter: blur(6px); }
+  to { opacity: 1; transform: none; filter: none; }
+}
+.animate-pop { animation: pop 0.22s ease-out; }
+.animate-slide-in { animation: slide-in 0.25s cubic-bezier(0.3, 1.2, 0.5, 1); }
+.animate-rise { animation: rise 0.5s cubic-bezier(0.22, 1, 0.36, 1) both; }
+.confetti { top: 0; animation: fall 2.2s ease-in forwards; }
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-pop, .animate-slide-in, .animate-rise, .confetti, .canvas i { animation: none; }
+  .seg-indicator, .btn { transition: none; }
+}
+
+.scrollbar-thin::-webkit-scrollbar { height: 8px; width: 8px; }
+.scrollbar-thin::-webkit-scrollbar-thumb { background: rgba(20, 30, 60, 0.12); border-radius: 8px; }
