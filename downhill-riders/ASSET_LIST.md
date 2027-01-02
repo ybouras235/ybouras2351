@@ -16,6 +16,8 @@ Tous les fichiers sont dans `docs/concept/`. Images en 2K, 16:9. Les référence
 | `UI_HUD_Mockup.jpg` | Interface et cadrage de caméra (4 repères dessinés au lieu de 5) | `b2218b44-fd05-4170-80b9-5b355d00d2af` |
 | `CIN_Teaser_v1.mp4` | Présentation cinématique, 15 s, 720p | `e07f21c5-72a2-4228-9239-593f6da1e95c` |
 
+**Défauts connus de `CIN_Teaser_v1` :** faux lettrages sur les bannières de l'arrivée, et pilote qui saute dos à l'arche. À corriger avant toute diffusion publique.
+
 Le prompt complet de chaque image est conservé dans votre historique Higgsfield sous son identifiant.
 
 **Utiliser ces fichiers dans Unreal :** les images servent de modèle visuel, hors du dossier `Content`. Pour le menu, convertir la vidéo en MP4 H.264, la placer dans `Content/Movies`, puis la lire avec Media Player.
